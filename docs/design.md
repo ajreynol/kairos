@@ -25,6 +25,7 @@ by the generated code and is no longer in the tree.
 | Lifted programs | A program the generator does not compile yet runs Logos's own function on the decoded arguments. The generated file lists them | The checker covers all of CPC before the generator compiles every program |
 | Native programs | Twenty of Eunoia's builtins (every recursive list operation, `__eo_is_list`, Logos's term order `__eo_cmp`, and the small `__eo_mk_apply`, `__eo_eq`, `__eo_requires` and `__eo_is_ok`, which are inlined) are hand-written on ids (`Kairos/Runtime/Lists.lean`), each with a proof against Logos's definition (`verification/KairosVerification/Runtime/Lists.lean`); `kairos-eoc` calls them in place of compiling those definitions (its `natives` table), and compiles a program as usual if its arguments are not the expected ones | Compiled, they rebuild every cell and check the cache at each one; native, they reuse the cells they keep and compare by id, about twice as fast on resolution proofs |
 | Not cached | Eunoia's list walkers (`__eo_list_*`, `__eo_get_elements_rec`) are not cached | Their hit rate is low and every miss costs a lookup and an insert |
+| Compaction | Between commands, once the store has more than twice its live size plus 4M ids, the checker keeps the input's ids (every command argument is one of them, so the commands are not renamed) and what the checker state refers to, interning it again above them and renaming the state; cache entries on input ids survive (`Kairos/Runtime/Compact.lean`, `k_compact`) | The store forgets nothing, and long proofs build hundreds of millions of intermediate nodes that are never used again; Logos frees its by reference counting. What is copied is interned like any node, so it reads as it did (`compact_spec`); nothing is proven of the marking, since an id it misses is not renamed and the checker gives up |
 | Translation side conditions | `__eo_to_smt` and `__smtx_typeof` run on the parser's terms (not on ids), memoized by address like `internShared`: an application by the addresses of its two sides, so the applications `__eo_to_smt`'s patterns rebuild are found. Each step is one level of Logos's own function, a copy made from its unfolding equation by `derive_open` (`Kairos/Translate/`), whose recursive calls go back to the memo | No restatement of Logos's 183 translation and 148 typing cases, so nothing to keep in sync; `derive_open` proves each copy and checks that no tree walk is left in it. The answer is Logos's by construction (`kairos_check_translation_eq`) |
 
 ## How a generated proof goes
@@ -83,6 +84,9 @@ distinct node.
 - `DatatypeDecl` is stored by value with a constant hash
   (`Kairos/Gen/Term.lean`). It should be interned.
 - A benchmark of the current checker. It needs a parser first.
+- Compaction runs between commands only, so a single step's garbage stays
+  until the step ends: on the Sturm-MBO proofs one `arith_poly_norm` step
+  builds up to ~40M nodes, and as many cache entries.
 - The translation check does not memoize `__eo_to_smt_type` (on type terms,
   which are small) or the comparison of `SmtType`s. Both are trees, not DAGs,
   in practice; if large shared types appear, they should go through the memo too.

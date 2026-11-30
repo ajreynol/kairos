@@ -4,6 +4,7 @@ lists, and the end-to-end theorem.
 -/
 import Kairos.Checker.Main
 import KairosVerification.Gen.Dispatch
+import KairosVerification.Runtime.Compact
 
 set_option linter.unusedVariables false
 
@@ -132,21 +133,102 @@ theorem k_invoke_cmd_sim (fuel : Nat) (hI : Inv sem σ) (S : KState) (c : KCmd) 
       rw [__eo_invoke_cmd.eq_5 _ _ _ _ hne]
       exact k_invoke_cmd_step_pop_sim fuel hI hS r hc prems
 
-theorem k_invoke_cmd_list_sim (fuel : Nat) :
-    ∀ (cs : KCmdList) {σ : Store} {S : KState}, Inv sem σ → S.valid σ → cs.valid σ →
-      SimR stateRep sem σ (k_invoke_cmd_list fuel S cs) (__eo_invoke_cmd_list (S.dec σ) (cs.dec σ))
-  | .nil, σ, S, hI, hS, _ => by
+/-! ## Compaction keeps the state -/
+
+theorem KStateObj.rename?_spec {f : Id → Option Id} {so so' : KStateObj}
+    (h : so.rename? f = some so') :
+    f so.id = some so'.id ∧ ∀ σ τ : Store, τ.decode so'.id = σ.decode so.id → so'.dec τ = so.dec σ := by
+  cases so <;> simp only [KStateObj.rename?, Option.map_eq_some_iff] at h <;>
+    obtain ⟨j, hj, rfl⟩ := h <;> exact ⟨hj, fun σ τ hd => by simp [KStateObj.dec, KStateObj.id] at hd ⊢; exact hd⟩
+
+theorem renameObjs_spec {σ τ : Store} {f : Id → Option Id}
+    (hf : ∀ c c', f c = some c' → c' < τ.size ∧ τ.decode c' = σ.decode c) :
+    ∀ (l acc l' : List KStateObj), renameObjs f l acc = some l' → (∀ so ∈ acc, so.valid τ) →
+      (∀ so ∈ l', so.valid τ) ∧
+        l'.map (KStateObj.dec τ) = acc.reverse.map (KStateObj.dec τ) ++ l.map (KStateObj.dec σ)
+  | [], acc, l', h, hacc => by
+    simp only [renameObjs, Option.some.injEq] at h; subst h
+    exact ⟨fun so hso => hacc so (List.mem_reverse.mp hso), by simp⟩
+  | so :: l, acc, l', h, hacc => by
+    unfold renameObjs at h
+    split at h
+    · rename_i so' hso
+      have hs := KStateObj.rename?_spec hso
+      have hv := hf _ _ hs.1
+      have ih := renameObjs_spec hf l (so' :: acc) l' h (fun x hx => by
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact hv.1
+        · exact hacc x hx)
+      refine ⟨ih.1, ?_⟩
+      rw [ih.2]; simp [hs.2 σ τ hv.2]
+    · cases h
+
+theorem KState.decL_congr {σ τ : Store} (b : Bool) :
+    ∀ (l l' : List KStateObj), l'.map (KStateObj.dec τ) = l.map (KStateObj.dec σ) →
+      KState.decL τ b l' = KState.decL σ b l
+  | [], [], _ => rfl
+  | so :: l, so' :: l', h => by
+    simp only [List.map_cons, List.cons.injEq] at h
+    simp only [KState.decL, h.1, KState.decL_congr b l l' h.2]
+  | [], _ :: _, h => by simp at h
+  | _ :: _, [], h => by simp at h
+
+/-- **Compacting keeps the state:** it reads in the new store as it did. -/
+theorem k_compact_spec {σ : Store} {n0 : Nat} (hI : Inv sem σ) (h3 : 3 ≤ n0) (hn : n0 ≤ σ.size)
+    {S : KState} :
+    Ok (k_compact n0 S) σ (fun S' τ =>
+      Inv sem τ ∧ n0 ≤ τ.size ∧ (∀ i, i < n0 → τ.nodes[i]? = σ.nodes[i]?) ∧
+        S'.valid τ ∧ S'.dec τ = S.dec σ) := by
+  unfold k_compact
+  apply Ok.bind
+  apply Ok.mono (compact_spec _ hI h3 hn)
+  intro map τ ⟨hIτ, hP, hpre, hren⟩
+  split
+  · rename_i l hl
+    have h := renameObjs_spec hren S.objs.toList [] l hl (fun _ h => by simp at h)
+    refine ⟨hIτ, hP.1, hpre, fun so hso => h.1 so (by simpa using hso), ?_⟩
+    simp only [KState.dec]
+    apply KState.decL_congr
+    simp [List.map_reverse, h.2]
+  · exact Ok.throw
+
+theorem Ok.withStore_bind {α β : Type} {f : Store → K α} {k : α → K β} {σ : Store}
+    {Q : β → Store → Prop} (h : Ok (f σ >>= k) σ Q) : Ok (withStore f >>= k) σ Q := h
+
+/-- The commands, with compaction, from a store whose first ids are those of
+`P`, which holds the commands' arguments. -/
+theorem k_invoke_cmd_list_sim (fuel : Nat) (P : Store) (h3 : 3 ≤ P.size) :
+    ∀ (cs : KCmdList) (lim : Nat) {σ : Store} {S : KState}, Inv sem σ → Extends P σ →
+      S.valid σ → cs.valid P →
+      Ok (k_invoke_cmd_list fuel P.size lim S cs) σ (fun S' σ' =>
+        Inv sem σ' ∧ Extends P σ' ∧ S'.valid σ' ∧
+          S'.dec σ' = __eo_invoke_cmd_list (S.dec σ) (cs.dec P))
+  | .nil, lim, σ, S, hI, hP, hS, _ => by
     simp only [k_invoke_cmd_list, KCmdList.dec]
     rw [__eo_invoke_cmd_list.eq_1]
-    exact SimR.pure hI hS rfl
-  | .cons c cs, σ, S, hI, hS, ⟨hc, hcs⟩ => by
-    have hΓ := Ctx.cons (f := ⟨cmdsRep, cs, cs.dec σ⟩) ⟨hcs, rfl⟩ (Ctx.nil σ)
+    exact ⟨hI, hP, hS, rfl⟩
+  | .cons c cs, lim, σ, S, hI, hP, hS, ⟨hc, hcs⟩ => by
+    have hcσ := KCmd.mono hP c hc
     simp only [k_invoke_cmd_list, KCmdList.dec]
-    rw [__eo_invoke_cmd_list.eq_2]
-    refine SimR.step hΓ (k_invoke_cmd_sim fuel hI S c hS hc) fun S' σ1 hI1 hΓ1 => ?_
-    have hS' := Ctx.state hΓ1 (.head _)
-    have hcs1 : cs.valid σ1 ∧ cs.dec σ1 = cs.dec σ := hΓ1 _ (.tail _ (.head _))
-    exact (k_invoke_cmd_list_sim fuel cs hI1 hS'.1 hcs1.1).congr (by rw [hS'.2, hcs1.2])
+    rw [__eo_invoke_cmd_list.eq_2, ← hcσ.2]
+    apply Ok.bind
+    apply Ok.mono (k_invoke_cmd_sim fuel hI S c hS hcσ.1)
+    intro S' σ1 p1
+    have hP1 := hP.trans p1.ext
+    apply Ok.withStore_bind
+    show Ok (if σ1.nodes.size > lim then _ else _) σ1 _
+    split
+    · apply Ok.bind
+      apply Ok.mono (k_compact_spec p1.inv h3 hP1.size_le)
+      intro S'' τ ⟨hIτ, hnτ, hpre, hvτ, hdτ⟩
+      apply Ok.withStore_bind
+      have hPτ : Extends P τ := ⟨hnτ, fun i hi => by rw [hpre i hi]; exact hP1.same i hi⟩
+      refine Ok.mono (k_invoke_cmd_list_sim fuel P h3 cs _ hIτ hPτ hvτ hcs) ?_
+      intro S3 σ3 ⟨hI3, hE3, hv3, hd3⟩
+      exact ⟨hI3, hE3, hv3, by rw [hd3, hdτ]; exact congrArg (__eo_invoke_cmd_list · _) p1.dec⟩
+    · refine Ok.mono (k_invoke_cmd_list_sim fuel P h3 cs _ p1.inv hP1 p1.valid hcs) ?_
+      intro S3 σ3 ⟨hI3, hE3, hv3, hd3⟩
+      exact ⟨hI3, hE3, hv3, by rw [hd3]; exact congrArg (__eo_invoke_cmd_list · _) p1.dec⟩
 
 theorem k_state_is_refutation_sim (fuel : Nat) (hI : Inv sem σ) {s : KState} (hs : s.valid σ) :
     SimR (natRep Bool) sem σ (k_state_is_refutation fuel s) (__eo_state_is_refutation (s.dec σ)) := by
@@ -188,15 +270,22 @@ theorem k_checker_is_refutation_sim (fuel : Nat) (hI : Inv sem σ) {as : KArgLis
     (has : as.valid σ) (hcs : cs.valid σ) :
     SimR (natRep Bool) sem σ (k_checker_is_refutation fuel as cs)
       (__eo_checker_is_refutation (as.dec σ) (cs.dec σ)) := by
-  have hΓ := Ctx.cons (f := ⟨cmdsRep, cs, cs.dec σ⟩) ⟨hcs, rfl⟩ (Ctx.nil σ)
-  rw [__eo_checker_is_refutation]
-  refine SimR.step hΓ (k_invoke_assume_list_sim fuel as hI (KState.valid_nil σ) has) fun s σ1 hI1 hΓ1 => ?_
-  have hs := Ctx.state hΓ1 (.head _)
-  have hcs1 : cs.valid σ1 ∧ cs.dec σ1 = cs.dec σ := hΓ1 _ (.tail _ (.head _))
-  refine SimR.step hΓ1 ((k_invoke_cmd_list_sim fuel cs hI1 hs.1 hcs1.1).congr
-    (by rw [hs.2, hcs1.2] <;> rfl)) fun s' σ2 hI2 hΓ2 => ?_
-  have hs' := Ctx.state hΓ2 (.head _)
-  exact (k_state_is_refutation_sim fuel hI2 hs'.1).congr (by rw [hs'.2] <;> rfl)
+  have h3 : 3 ≤ σ.size := (Array.getElem?_eq_some_iff.mp hI.false2).1
+  unfold k_checker_is_refutation SimR
+  apply Ok.withStore_bind
+  apply Ok.bind
+  apply Ok.pure
+  apply Ok.bind
+  apply Ok.mono (k_invoke_assume_list_sim fuel as hI (KState.valid_nil σ) has)
+  intro s σ1 p1
+  apply Ok.bind
+  apply Ok.mono (k_invoke_cmd_list_sim fuel σ h3 cs _ p1.inv p1.ext p1.valid hcs)
+  intro s' σ2 ⟨hI2, hE2, hv2, hd2⟩
+  apply Ok.mono (k_state_is_refutation_sim fuel hI2 hv2)
+  intro b σ3 p3
+  refine ⟨p3.inv, hE2.trans p3.ext, trivial, ?_⟩
+  have h1 : KState.dec σ1 s = __eo_invoke_assume_list CState.nil (as.dec σ) := p1.dec
+  rw [p3.dec, hd2, h1, __eo_checker_is_refutation]
 
 /-! ## The theorem -/
 /-- On a store: if Kairos's checker accepts ids standing for assumptions and

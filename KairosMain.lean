@@ -43,6 +43,7 @@ structure Opts where
   time : Bool := false
   compare : Bool := false
   translation : Bool := true
+  stats : Bool := false
 
 /-- Run `f` and return its result with the elapsed time in milliseconds. -/
 def timed (f : Unit → α) : IO (α × Float) := do
@@ -72,6 +73,44 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
     return 1
   | .ok (assums, cmds) =>
     let F := logos_assumption_arglist assums
+    if o.stats then
+      match sharedInput F cmds with
+      | ⟨(as, cs), σ0, _, _⟩ =>
+        err.putStrLn s!"input store: {σ0.nodes.size} nodes"
+        -- run the commands one at a time, charging new nodes, cache entries
+        -- and time to each command's rule
+        let rec go (S : Kairos.KState) (σ : Kairos.Store) (cs : Kairos.KCmdList)
+            (acc : Std.HashMap String (Nat × Nat × Nat × Nat)) :
+            IO (Kairos.Store × Std.HashMap String (Nat × Nat × Nat × Nat)) := do
+          match cs with
+          | .nil => pure (σ, acc)
+          | .cons c cs =>
+            let key := match c with
+              | .step r _ _ => reprStr r
+              | .step_pop r _ _ => reprStr r ++ " (pop)"
+              | .assume_push _ => "assume_push"
+              | .check_proven _ => "check_proven"
+            let n0 := σ.nodes.size
+            let c0 := σ.cache.size
+            let t0 ← IO.monoNanosNow
+            match Kairos.Checker.k_invoke_cmd defaultFuel S c σ with
+            | .ok S' σ' =>
+              let t1 ← IO.monoNanosNow
+              let (k, n, ce, t) := acc.getD key (0, 0, 0, 0)
+              let acc := acc.insert key
+                (k + 1, n + (σ'.nodes.size - n0), ce + (σ'.cache.size - c0), t + (t1 - t0))
+              if σ'.nodes.size - n0 > 1000000 then
+                err.putStrLn s!"  big step: {key} (+{σ'.nodes.size - n0} nodes, {(t1 - t0) / 1000000} ms)"
+              go S' σ' cs acc
+            | .error _ σ' => pure (σ', acc)
+        match Kairos.Checker.k_invoke_assume_list defaultFuel .nil as σ0 with
+        | .ok S σ1 =>
+          let (σ, acc) ← go S σ1 cs {}
+          err.putStrLn s!"final store: {σ.nodes.size} nodes, {σ.cache.size} cache entries"
+          let rows := acc.toList.toArray.qsort (fun a b => a.2.2.1 > b.2.2.1)
+          for (name, (k, n, ce, t)) in rows.toList.take 25 do
+            err.putStrLn s!"  {name}: {k} steps, {n} nodes, {ce} cache, {t / 1000000} ms"
+        | .error _ _ => err.putStrLn "out of fuel in the assumptions"
     let (ok, tK) ← timed fun _ => kairos_checker_is_refutation F cmds
     note s!"kairos:      {ms tK}  ({ok})"
     if o.compare then
@@ -97,6 +136,7 @@ def parseArgs : List String → Opts → Option (Opts × String)
   | "--time" :: r, o => parseArgs r { o with time := true }
   | "--compare" :: r, o => parseArgs r { o with compare := true }
   | "--no-translation" :: r, o => parseArgs r { o with translation := false }
+  | "--stats" :: r, o => parseArgs r { o with stats := true }
   | [p], o => if p.startsWith "--" then none else some (o, p)
   | _, _ => none
 
