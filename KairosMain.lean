@@ -1,4 +1,5 @@
 import Kairos.Checker.Api
+import Kairos.Translate.Check
 import Cpc.Api
 
 /-!
@@ -9,9 +10,11 @@ Logos's.
 * Parsing is Logos's parser (`Eo.parseProof`), unchanged.
 * The refutation check is `kairos_checker_is_refutation`, which
   `kairos_refines_logos` proves accepts only what Logos's checker accepts.
-* The two translation side conditions of Logos's theorem are Logos's own
-  checks (`logos_check_translatableAssumptionList`,
-  `logos_check_cmdListTranslationOk`), unchanged.
+* The two translation side conditions of Logos's theorem are decided by
+  `kairos_check_translation`, which `kairos_check_translation_eq` proves
+  equal to Logos's checks (`logos_check_translatableAssumptionList`,
+  `logos_check_cmdListTranslationOk`); unlike them, it visits each shared
+  term once.
 
 So the verdicts and exit codes are Logos's: `correct` (0), `incorrect` (1),
 `incomplete` (2); a parse error exits 1.
@@ -82,7 +85,7 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
       else if !o.translation then pure Verdict.correct
       else
         let (tr, tT) ← timed fun _ =>
-          logos_check_translatableAssumptionList assums && logos_check_cmdListTranslationOk cmds
+          Kairos.Translate.kairos_check_translation assums cmds
         note s!"translation: {ms tT}  ({tr})"
         pure (if tr then Verdict.correct else Verdict.incomplete)
     let out ← IO.getStdout

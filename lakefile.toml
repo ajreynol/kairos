@@ -16,7 +16,9 @@ rev = "b255319462b94af99364499454a31d92e6f5cc84"
 name = "Kairos"
 # The checker. Its proofs are in verification/, except those of the interning
 # table, which the definition of interning by address needs (Kairos/Runtime/Table.lean).
-moreLeanArgs = ["-DwarningAsError=true", "-DmaxRecDepth=100000"]
+# maxHeartbeats: Lean unfolds Logos's `__eo_to_smt` for Kairos/Translate/Copies.lean
+# with the command line's options, as it does for any imported definition.
+moreLeanArgs = ["-DwarningAsError=true", "-DmaxRecDepth=100000", "-DmaxHeartbeats=10000000"]
 
 
 

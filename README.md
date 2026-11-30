@@ -45,13 +45,47 @@ lake exe kairos [--time] [--compare] [--no-translation] proof.cpc
 ```
 
 `kairos` reads a CPC proof in s-expression syntax with Logos's parser, checks
-it with Kairos's checker, and runs Logos's two translation side conditions, so
+it with Kairos's checker, and decides Logos's two translation side conditions
+(`Kairos/Translate/`, below), so
 its verdicts and exit codes are those of Logos's `logos`: `correct` (0),
 `incorrect` (1), `incomplete` (2). `--time` reports each phase on stderr;
 `--compare` also runs Logos's checker in the same process and exits 3 if they
 disagree; `--no-translation` skips the side conditions, to time the checker
 alone. `scripts/compare-logos.sh [paths]` runs both executables over a set of
 proofs and reports any difference (CI runs it on Logos's regressions).
+
+## The translation side conditions
+
+Logos's theorem has two hypotheses besides the refutation: every assumption
+and rule argument has an SMT-LIB translation (`TranslatableAssumptionList`,
+`CmdListTranslationOk`). Logos decides them by computing
+`__smtx_typeof (__eo_to_smt t)`, which walks `t` as a tree; on real proofs,
+whose terms are DAGs, that tree can have 10^40 nodes and more. Kairos decides
+the same propositions (`kairos_check_translation`) with each shared object
+translated and typed once:
+
+```lean
+theorem kairos_check_translation_eq (assums : List Term) (cmds : CCmdList) :
+    kairos_check_translation assums cmds =
+      (logos_check_translatableAssumptionList assums && logos_check_cmdListTranslationOk cmds)
+```
+
+* `Kairos/Translate/Open.lean`: `derive_open` makes a one-level copy of a
+  Logos function from its unfolding equation (`f.eq_def`), with the recursive
+  calls as parameters, and proves that it is the function when they are
+  instantiated with Logos's own. It fails if anything left in the copy can
+  still reach one of those calls, so no tree walk can hide in it.
+* `Kairos/Translate/Copies.lean`: the copies of `__eo_to_smt`,
+  `__smtx_typeof` and the helpers through which they recurse.
+* `Kairos/Translate/Check.lean`: the memo (by address, as for interning,
+  `Kairos/Runtime/Share.lean`), whose entries carry the proof that they are
+  Logos's values; filling it once per shared node; and the decision procedures,
+  re-derived from Logos's definitions with the memo deciding each argument.
+  The theorem above holds by construction.
+
+`soundness/` composes it with Logos's lemmas on the two checks:
+`correct___kairos_check` states that what `kairos` reports as `correct` is
+unsatisfiable.
 
 ## Three projects
 
@@ -72,6 +106,7 @@ Laid out like Logos (checker apart from verification):
 | `eoc/kairos_meta/` | The stage (`kairos_meta_reduce.{h,cpp}`) and its Lean templates |
 | `eoc/FORK_BASE` | The upstream Ethos files the stage is forked from, and the commit they were forked at |
 | `Kairos/Runtime/`, `Kairos/Checker/` | Hand-written code: the store, matching and program primitives; the checker's datatypes and functions |
+| `Kairos/Translate/` | The translation side conditions, decided once per shared term: one-level copies of Logos's `__eo_to_smt` and `__smtx_typeof` derived from their unfolding equations (`derive_open`), run through a memo by address |
 | `Kairos/Gen/` | Generated code, committed, never edited by hand |
 | `verification/KairosVerification/` | The proofs: the same layout, `Gen/` generated |
 | `soundness/` | The opt-in composition with Logos's soundness theorem |
