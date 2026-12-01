@@ -210,14 +210,63 @@ def fuel : Nat := 2 ^ 62
 
 /-! ## Filling the memo -/
 
+/-! ### Typing the inside of a translation
+
+One level of `__eo_to_smt` can build more than a node over memoized children:
+`__eo_to_smt_quantifiers_skolemize` builds, for the `n`-th skolem, a tower of
+`n` binders whose levels each hold the one below twice
+(`bind [s := choice s (exists vs G)] G`). That is a DAG of size `n` but a tree
+of size `2^n`, so it is typed node by node, children first, each shared object
+once, before the translation is (`fillY`). Only the binders and applications
+such towers are made of are entered; any other node is typed as a whole, its
+children being translations already in the memo. -/
+
+/-- Add the type of `s`, computed from `m`. -/
+@[inline] def addY (m : Memo) (s : SmtTerm) : Squash Memo :=
+  let T := typeofF m fuel s
+  withPtrAddr s (fun a => Squash.mk (m.insert ⟨a, a, true⟩ (.smt s T.1 T.2)))
+    (fun _ _ => Subsingleton.elim _ _)
+
+/-- Unless `s` is in the memo already, mark it, fill its children (`kids`) and
+add its type. -/
+@[inline] def nodeY (s : SmtTerm) (kids : Squash Memo → Squash Memo) (M : Squash Memo) :
+    Squash Memo :=
+  M.lift fun m =>
+    withPtrAddr s (fun a =>
+      if m.contains ⟨a, a, true⟩ then Squash.mk m
+      else (kids (Squash.mk (m.insert ⟨a, a, true⟩ .pending))).lift fun m' => addY m' s)
+      (fun _ _ => Subsingleton.elim _ _)
+
+mutual
+
+/-- Type the binders and applications of `s`, children first, each shared
+object once. -/
+def fillY : SmtTerm → Squash Memo → Squash Memo
+  | s@(.bind bs b), M => nodeY s (fun M => fillY b (fillB bs M)) M
+  | s@(.choice _ _ x), M => nodeY s (fillY x) M
+  | s@(.exists _ _ x), M => nodeY s (fillY x) M
+  | s@(.forall _ _ x), M => nodeY s (fillY x) M
+  | s@(.lam _ _ x), M => nodeY s (fillY x) M
+  | s@(.not x), M => nodeY s (fillY x) M
+  | s@(.Apply f x), M => nodeY s (fun M => fillY x (fillY f M)) M
+  | _, M => M
+
+/-- `fillY` on the bound terms. -/
+def fillB : SmtBindings → Squash Memo → Squash Memo
+  | .nil, M => M
+  | .cons _ _ t bs, M => fillB bs (fillY t M)
+
+end
+
 /-- Add the translation of `t` and its type, computed from `m`. -/
 @[inline] def add (m : Memo) (t : Term) : Squash Memo :=
   let r := toSmtF m fuel t
-  let T := typeofF m fuel r.1
-  withKey t fun k =>
-    withPtrAddr r.1 (fun a =>
-      Squash.mk ((m.insert k (.term t r.1 r.2)).insert ⟨a, a, true⟩ (.smt r.1 T.1 T.2)))
-      (fun _ _ => Subsingleton.elim _ _)
+  (fillY r.1 (Squash.mk m)).lift fun m =>
+    let T := typeofF m fuel r.1
+    withKey t fun k =>
+      withPtrAddr r.1 (fun a =>
+        Squash.mk ((m.insert k (.term t r.1 r.2)).insert ⟨a, a, true⟩ (.smt r.1 T.1 T.2)))
+        (fun _ _ => Subsingleton.elim _ _)
 
 /-- Unless `t` is in the memo already, mark it, fill its children (`kids`) and
 add it. (Marking it first also makes the memo flow into `insert`, so that Lean
