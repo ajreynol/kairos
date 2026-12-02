@@ -3454,6 +3454,42 @@ void KairosMetaReduce::emitTermModules()
   }
 }
 
+Expr KairosMetaReduce::embedVars(const Expr& e)
+{
+  // (eo::var s T) is the term Term.Var s T: as `$emb_Var s T`, patterns and
+  // bodies compile it like any other embedded constructor
+  auto it = d_embedVarsCache.find(e);
+  if (it != d_embedVarsCache.end())
+  {
+    return it->second;
+  }
+  Expr r = e;
+  size_t n = e.getNumChildren();
+  if (n > 0)
+  {
+    std::vector<Expr> cs;
+    bool changed = false;
+    for (size_t i = 0; i < n; i++)
+    {
+      cs.push_back(embedVars(e[i]));
+      changed |= (cs.back() != e[i]);
+    }
+    if (e.getKind() == Kind::VARIABLE && n == 2)
+    {
+      Expr ev = d_state.getVar("$emb_Var");
+      Assert(!ev.isNull());
+      cs.insert(cs.begin(), ev);
+      r = d_state.mkExpr(Kind::APPLY_OPAQUE, cs);
+    }
+    else if (changed)
+    {
+      r = d_state.mkExpr(e.getKind(), cs);
+    }
+  }
+  d_embedVarsCache[e] = r;
+  return r;
+}
+
 void KairosMetaReduce::finalize()
 {
   for (const auto& [cname, types] : d_termCons)
@@ -3486,7 +3522,7 @@ void KairosMetaReduce::finalize()
     }
     Prog p;
     p.v = v;
-    p.def = d_progDef[v];
+    p.def = embedVars(d_progDef[v]);
     p.ename = ename;
     p.lname = cleanId(ename);
     p.isDefine = d_isDefine.count(v) > 0;

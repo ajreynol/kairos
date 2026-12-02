@@ -74,6 +74,9 @@ class KairosMetaReduce : public MetaReducePlugin
     /** For CASE: the case index in the program. */
     size_t ci = 0;
   };
+  /** Rewrites each (eo::var s T) in e to ($emb_Var s T). */
+  Expr embedVars(const Expr& e);
+  std::map<Expr, Expr> d_embedVarsCache;
   struct Prog
   {
     Expr v;
