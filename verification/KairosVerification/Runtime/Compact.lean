@@ -53,10 +53,30 @@ theorem Node.mapIds?_spec {f : Id → Option Id} {n n' : Node} (h : n.mapIds? f 
 theorem CKey.ids_ckey (p : Nat) (args : List Id) : (ckey p args).ids = args := by
   unfold ckey; split <;> rfl
 
+theorem shrink_map_entry (lists : Array Nat) (n0 l f : Nat)
+    (hl : ((lists.shrink n0).map fun g => if g ≤ n0 then g else 0)[l]? = some (f + 1)) :
+    l < n0 ∧ lists[l]? = some (f + 1) ∧ f < n0 := by
+  rw [Array.getElem?_map] at hl
+  cases hg : (lists.shrink n0)[l]? with
+  | none => rw [hg] at hl; simp at hl
+  | some g =>
+    rw [hg] at hl
+    simp only [Option.map_some, Option.some.injEq] at hl
+    have hlt := (Array.getElem?_eq_some_iff.mp hg).1
+    simp only [Array.size_shrink] at hlt
+    have hln : l < n0 := Nat.lt_of_lt_of_le hlt (Nat.min_le_left _ _)
+    have hll : l < lists.size := Nat.lt_of_lt_of_le hlt (Nat.min_le_right _ _)
+    have hg' : lists[l]? = some g := by
+      rw [← hg, Array.getElem?_eq_getElem (Array.getElem?_eq_some_iff.mp hg).1,
+        Array.getElem_shrink, Array.getElem?_eq_getElem hll]
+    split at hl
+    · subst hl; exact ⟨hln, hg', by omega⟩
+    · simp at hl
+
 theorem truncate_spec {σ : Store} {n0 : Nat} (hI : Inv sem σ) (h3 : 3 ≤ n0)
     (hn : n0 ≤ σ.size) :
     Inv sem (truncate n0 σ) ∧ (truncate n0 σ).size = n0 ∧ Extends (truncate n0 σ) σ := by
-  obtain ⟨nodes, heads, next, cache⟩ := σ
+  obtain ⟨nodes, heads, next, cache, lists⟩ := σ
   have hs : next.size = nodes.size := hI.next_size
   simp only [Store.size] at hn
   -- the nodes kept, and the table rebuilt over them
@@ -80,13 +100,13 @@ theorem truncate_spec {σ : Store} {n0 : Nat} (hI : Inv sem σ) (h3 : 3 ≤ n0)
     · intro i h1 h2; omega
   have hR := rehash_linked (nodes := nodes.shrink n0) 3 hL0 (by decide) (by omega)
     (by rw [hsz, Array.size_shrink, hs]; omega)
-  have htsz : (truncate n0 ⟨nodes, heads, next, cache⟩).size = n0 := hsz
-  have hE : Extends (truncate n0 ⟨nodes, heads, next, cache⟩) ⟨nodes, heads, next, cache⟩ :=
+  have htsz : (truncate n0 ⟨nodes, heads, next, cache, lists⟩).size = n0 := hsz
+  have hE : Extends (truncate n0 ⟨nodes, heads, next, cache, lists⟩) ⟨nodes, heads, next, cache, lists⟩ :=
     ⟨by rw [htsz]; exact hn, fun i hi => by
       rw [htsz] at hi
       show nodes[i]? = (nodes.shrink n0)[i]?
       rw [hget]; simp [hi]⟩
-  refine ⟨⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩, htsz, hE⟩
+  refine ⟨⟨⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩, htsz, hE⟩
   · simp only [truncate, hget]; simp [show 0 < n0 by omega]; exact hI.stuck0
   · simp only [truncate, hget]; simp [show 1 < n0 by omega]; exact hI.true1
   · simp only [truncate, hget]; simp [show 2 < n0 by omega]; exact hI.false2
@@ -113,6 +133,12 @@ theorem truncate_spec {σ : Store} {n0 : Nat} (hI : Inv sem σ) (h3 : 3 ≤ n0)
     rw [← decode_extends hE r (by rw [hsz']; exact hr0),
       List.map_congr_left (fun a ha => (decode_extends hE a (by rw [hsz']; exact hargs a ha)).symm)]
     exact hsem
+  · intro l f hl
+    obtain ⟨hln, hg', hfn⟩ := shrink_map_entry lists n0 l f hl
+    obtain ⟨_, _, hf0, hok⟩ := hI.lists l f hg'
+    refine ⟨by rw [htsz]; exact hln, by rw [htsz]; exact hfn, hf0, ?_⟩
+    rw [← decode_extends hE f (by rw [htsz]; exact hfn), ← decode_extends hE l (by rw [htsz]; exact hln)]
+    exact hok
 
 /-! ## Copying -/
 

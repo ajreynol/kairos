@@ -59,13 +59,16 @@ structure Store where
   next : Array Id
   /-- Program results, by `ckey` of the program id and argument ids. -/
   cache : Std.HashMap CKey Id
+  /-- Known lists: `lists[l] = f + 1` when `__eo_is_list f l` is true; 0 when
+  nothing is known. It may be shorter than `nodes`. -/
+  lists : Array Id
 
 namespace Store
 
 /-- The first store: `Stuck` at id 0, `true` at 1 and `false` at 2. These are not
 in the table; interning one answers its id at once. -/
 def init : Store :=
-  { nodes := #[.Stuck, .Boolean true, .Boolean false], heads := Array.replicate 1024 0, next := #[0, 0, 0], cache := ∅ }
+  { nodes := #[.Stuck, .Boolean true, .Boolean false], heads := Array.replicate 1024 0, next := #[0, 0, 0], cache := ∅, lists := #[] }
 
 def size (σ : Store) : Nat := σ.nodes.size
 

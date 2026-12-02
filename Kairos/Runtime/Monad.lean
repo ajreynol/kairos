@@ -76,17 +76,17 @@ termination_by nodes.size - i
 
 /-- Use four times as many buckets. -/
 @[noinline] def grow (σ : Store) : Store :=
-  let ⟨nodes, heads, next, cache⟩ := σ
+  let ⟨nodes, heads, next, cache, lists⟩ := σ
   let (heads, next) := rehash nodes 3 (Array.replicate (heads.size * 4) 0) next
-  ⟨nodes, heads, next, cache⟩
+  ⟨nodes, heads, next, cache, lists⟩
 
 /-- Add `n`, which is new, to bucket `k`. Taking the store apart lets its
 arrays be updated in place. -/
 @[inline] def addNode (n : Node) (k : Nat) (σ : Store) : EStateM.Result Err Store Id :=
-  let ⟨nodes, heads, next, cache⟩ := σ
+  let ⟨nodes, heads, next, cache, lists⟩ := σ
   let i := nodes.size
   let o := heads[k]!
-  let σ : Store := ⟨nodes.push n, heads.set! k i, next.push o, cache⟩
+  let σ : Store := ⟨nodes.push n, heads.set! k i, next.push o, cache, lists⟩
   .ok i (if i ≥ σ.heads.size then grow σ else σ)
 
 def internNode (n : Node) : K Id := fun σ =>
@@ -124,7 +124,7 @@ def cachedK (k : CKey) (body : K Id) : K Id := fun σ =>
   | some r => .ok r σ
   | none =>
     match body σ with
-    | .ok r ⟨nodes, heads, next, cache⟩ => .ok r ⟨nodes, heads, next, cache.insert k r⟩
+    | .ok r ⟨nodes, heads, next, cache, lists⟩ => .ok r ⟨nodes, heads, next, cache.insert k r, lists⟩
     | .error e σ' => .error e σ'
 
 /-- Run `body` for program `p` on `args`, unless the result is cached. -/

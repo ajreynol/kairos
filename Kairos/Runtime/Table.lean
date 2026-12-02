@@ -204,16 +204,17 @@ structure Interned (σ : Store) (n : Node) (r : Id) (σ' : Store) : Prop where
   inv : TInv σ'
   node : σ'.nodes[r]? = some n
   cache : σ'.cache = σ.cache
+  lists : σ'.lists = σ.lists
   nodes : σ' = σ ∨ σ'.nodes = σ.nodes.push n
 
 theorem TInv.add {σ σ' : Store} {n : Node} (hI : TInv σ) (hnew : ∀ i : Id, σ.nodes[i]? ≠ some n)
     (hnodes : σ'.nodes = σ.nodes.push n) (hcache : σ'.cache = σ.cache)
-    (hL : Linked σ'.nodes σ'.heads σ'.next σ'.nodes.size)
+    (hlists : σ'.lists = σ.lists) (hL : Linked σ'.nodes σ'.heads σ'.next σ'.nodes.size)
     (hs : σ'.next.size = σ'.nodes.size) : Interned σ n σ.nodes.size σ' := by
   have h0 : 0 < σ.nodes.size := (Array.getElem?_eq_some_iff.mp hI.stuck0).1
   have h1 : 1 < σ.nodes.size := (Array.getElem?_eq_some_iff.mp hI.true1).1
   have h2 : 2 < σ.nodes.size := (Array.getElem?_eq_some_iff.mp hI.false2).1
-  refine ⟨⟨?_, ?_, ?_, hs, hL, ?_⟩, by simp [hnodes], hcache, .inr hnodes⟩
+  refine ⟨⟨?_, ?_, ?_, hs, hL, ?_⟩, by simp [hnodes], hcache, hlists, .inr hnodes⟩
   · rw [hnodes, Array.getElem?_push_lt h0, ← Array.getElem?_eq_getElem h0]; exact hI.stuck0
   · rw [hnodes, Array.getElem?_push_lt h1, ← Array.getElem?_eq_getElem h1]; exact hI.true1
   · rw [hnodes, Array.getElem?_push_lt h2, ← Array.getElem?_eq_getElem h2]; exact hI.false2
@@ -245,10 +246,10 @@ theorem addNode_table {σ : Store} {n : Node} (hI : TInv σ) (hnew : ∀ i : Id,
   split
   · obtain ⟨hL', hs'⟩ := grow_linked (σ := ⟨σ.nodes.push n,
       σ.heads.set! (bucket (nhash n) σ.heads.size) σ.nodes.size,
-      σ.next.push σ.heads[bucket (nhash n) σ.heads.size]!, σ.cache⟩)
+      σ.next.push σ.heads[bucket (nhash n) σ.heads.size]!, σ.cache, σ.lists⟩)
       (by simp; omega) (by simp [hs]) (by simpa using hL)
-    exact hI.add hnew rfl rfl hL' hs'
-  · exact hI.add hnew rfl rfl (by simpa using hL) (by simp [hs])
+    exact hI.add hnew rfl rfl rfl hL' hs'
+  · exact hI.add hnew rfl rfl rfl (by simpa using hL) (by simp [hs])
 
 /-- Look `n` up, with any test for being `n`, and add it if it is not there. -/
 theorem lookup_table {σ : Store} {p : Node → Bool} {n : Node} (hI : TInv σ)
@@ -261,7 +262,7 @@ theorem lookup_table {σ : Store} {p : Node → Bool} {n : Node} (hI : TInv σ)
   · simp only [h, ↓reduceIte]
     exact addNode_table hI (find_new hI hp hn hb h)
   · simp only [h, ↓reduceIte]
-    exact ⟨_, _, rfl, hI, find_node hI hp _ h, rfl, .inl rfl⟩
+    exact ⟨_, _, rfl, hI, find_node hI hp _ h, rfl, rfl, .inl rfl⟩
 
 /-- `true` and `false` are at their ids. -/
 theorem bool_table {σ : Store} (hI : TInv σ) (b : Bool) :
@@ -274,10 +275,10 @@ theorem internNode_table {σ : Store} {n : Node} (hI : TInv σ) :
     ∃ r σ', internNode n σ = .ok r σ' ∧ Interned σ n r σ' := by
   by_cases hn : n = .Stuck
   · subst hn
-    exact ⟨0, σ, rfl, hI, hI.stuck0, rfl, .inl rfl⟩
+    exact ⟨0, σ, rfl, hI, hI.stuck0, rfl, rfl, .inl rfl⟩
   · by_cases hb : ∃ b, n = .Boolean b
     · obtain ⟨b, rfl⟩ := hb
-      exact ⟨_, σ, rfl, hI, bool_table hI b, rfl, .inl rfl⟩
+      exact ⟨_, σ, rfl, hI, bool_table hI b, rfl, rfl, .inl rfl⟩
     · have hb : ∀ b, n ≠ .Boolean b := fun b e => hb ⟨b, e⟩
       have h := lookup_table (p := fun m => decide (m = n)) hI (fun m => by simp) hn hb
       cases n <;> first | exact absurd rfl hn | exact absurd rfl (hb _) | exact h
@@ -292,7 +293,7 @@ theorem intern_table {σ : Store} (n : Node) (hI : TInv σ) :
   · rename_i o
     exact lookup_table (p := isUOp o) (n := .UOp o) hI
       (fun m => by cases m <;> simp [isUOp]) (by simp) (by simp)
-  · exact ⟨_, σ, rfl, hI, bool_table hI _, rfl, .inl rfl⟩
+  · exact ⟨_, σ, rfl, hI, bool_table hI _, rfl, rfl, .inl rfl⟩
   · exact internNode_table hI
 
 /-- A node that is in the store is found, and nothing changes. -/

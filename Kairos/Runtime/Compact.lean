@@ -88,10 +88,11 @@ def bucketsFor (n : Nat) : Nat := Nat.max 1024 (2 ^ (Nat.log2 n + 1))
 /-- The store cut back to its first `n0` ids, with the interning table rebuilt
 and the cache entries on those ids only. -/
 def truncate (n0 : Nat) (σ : Store) : Store :=
-  let ⟨nodes, _, next, cache⟩ := σ
+  let ⟨nodes, _, next, cache, lists⟩ := σ
   let nodes := nodes.shrink n0
   let t := rehash nodes 3 (Array.replicate (bucketsFor n0) 0) (next.shrink n0)
-  ⟨nodes, t.1, t.2, cache.filter fun k r => r < n0 && k.ids.all (· < n0)⟩
+  ⟨nodes, t.1, t.2, cache.filter fun k r => r < n0 && k.ids.all (· < n0),
+    (lists.shrink n0).map fun g => if g ≤ n0 then g else 0⟩
 
 /-- The renaming so far: ids below `n0` are themselves; a copied id is in `map`. -/
 @[inline] def rename (n0 : Nat) (map : @& Array Id) (c : Id) : Option Id :=

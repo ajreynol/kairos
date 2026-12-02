@@ -92,7 +92,7 @@ theorem Interned.inv' {σ σ' : Store} {n : Node} {r : Id} (hI : Inv sem σ)
   have hext : Extends σ σ' :=
     ⟨by simp [Store.size, hnodes], fun i hi => by
       rw [hnodes, Array.getElem?_push_lt hi, Array.getElem?_eq_getElem hi]⟩
-  refine ⟨⟨h.inv, ?_, ?_⟩, hext, hr, view_of_node h.node⟩
+  refine ⟨⟨h.inv, ?_, ?_, ?_⟩, hext, hr, view_of_node h.node⟩
   · intro i m hm j hj
     simp only [hnodes, Array.getElem?_push] at hm
     split at hm
@@ -107,6 +107,9 @@ theorem Interned.inv' {σ σ' : Store} {n : Node} {r : Id} (hI : Inv sem σ)
     rw [decode_extends hext r h1,
       List.map_congr_left (fun a ha => decode_extends hext a (h2 a ha))]
     exact h3
+  · intro l f hl
+    rw [h.lists] at hl
+    exact (hI.lists l f hl).extends hext
 
 theorem intern_spec {σ : Store} {n : Node} (hI : Inv sem σ)
     (hc : ∀ j ∈ n.children, j < σ.size) :
@@ -176,7 +179,8 @@ theorem cached_sim {σ : Store} {p : Nat} {args : List Id} {body : K Id} {t : Te
       have hE' : Extends σ { σ' with cache := σ'.cache.insert (ckey p args) r } :=
         ⟨hE.size_le, hE.same⟩
       refine ⟨?_, hE', hr, hd⟩
-      refine ⟨⟨hI'.stuck0, hI'.true1, hI'.false2, hI'.next_size, hI'.linked, hI'.uniq⟩, hI'.wf, ?_⟩
+      refine ⟨⟨hI'.stuck0, hI'.true1, hI'.false2, hI'.next_size, hI'.linked, hI'.uniq⟩, hI'.wf, ?_,
+        fun l f h => hI'.lists l f h⟩
       intro p' args' r' h
       simp only [Std.HashMap.getElem?_insert] at h
       split at h

@@ -6,6 +6,7 @@ those breaks this file, not the checker.
 -/
 import Kairos.Runtime.Lists
 import KairosVerification.Gen.Intern
+import KairosVerification.Runtime.ListModel
 
 namespace Kairos.Native
 open Eo Kairos Store SmtEval
@@ -375,9 +376,9 @@ theorem setofR_spec :
         refine Ok.pure (OPost.none_of hI ?_ hl0)
         rw [__eo_list_setof_rec.eq_3 _ (ns hI hl hl0) (not_cell_of_view hI fun fx y h => hv fx y h)]
 
-theorem setof_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l : Id} (hl : l < σ.size) :
-    Sim sem σ (setof n l) (__eo_list_setof_rec (σ.decode l)) := by
-  unfold setof
+theorem setofRec_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l : Id} (hl : l < σ.size) :
+    Sim sem σ (setof.setofRec n l) (__eo_list_setof_rec (σ.decode l)) := by
+  unfold setof.setofRec
   apply Ok.bind
   apply Ok.mono (setofR_spec n hI hl)
   intro r? σ1 hp
@@ -486,15 +487,303 @@ theorem diffR_spec :
         rw [__eo_list_diff_rec.eq_4 _ _ (ns hI hl hl0)
           (not_cell_of_view hI fun fx y h => hv fx y h) hB]
 
-theorem diff_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l b : Id} (hl : l < σ.size)
+theorem diffRec_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l b : Id} (hl : l < σ.size)
     (hb : b < σ.size) :
-    Sim sem σ (diff n l b) (__eo_list_diff_rec (σ.decode l) (σ.decode b)) := by
-  unfold diff
+    Sim sem σ (diff.diffRec n l b) (__eo_list_diff_rec (σ.decode l) (σ.decode b)) := by
+  unfold diff.diffRec
   apply Ok.bind
   apply Ok.mono (diffR_spec n hI hl hb)
   intro r? σ1 hp
   have := hp.sim hl
   cases r? <;> exact Ok.pure this
+
+/-! ## The linear versions -/
+open Model in
+/-- What `elemsOf` finds: the cells of a clean list and its end. -/
+theorem elemsOf_spec {σ : Store} (hI : Inv sem σ) :
+    ∀ (n : Nat) (l : Id) (acc xs : Array Id), l < σ.size → elemsOf σ n l acc = some xs →
+      ∃ (cs : List (Id × Id)) (e : Id), xs.toList = acc.toList ++ cs.map Prod.snd ∧
+        σ.decode l = mkL σ.decode cs (σ.decode e) ∧ IsEnd (σ.decode e) ∧
+        (∀ p ∈ cs, p.1 < σ.size ∧ p.2 < σ.size ∧ p.1 ≠ 0 ∧ p.2 ≠ 0)
+  | 0, _, _, _, _, h => by simp [elemsOf] at h
+  | n + 1, l, acc, xs, hl, h => by
+    unfold elemsOf at h
+    have hend : l ≠ 0 → (∀ F X Y, σ.decode l = .Apply (.Apply F X) Y → False) →
+        (if l = 0 then none else some acc) = some xs →
+        ∃ (cs : List (Id × Id)) (e : Id), xs.toList = acc.toList ++ cs.map Prod.snd ∧
+          σ.decode l = mkL σ.decode cs (σ.decode e) ∧ IsEnd (σ.decode e) ∧
+          (∀ p ∈ cs, p.1 < σ.size ∧ p.2 < σ.size ∧ p.1 ≠ 0 ∧ p.2 ≠ 0) := by
+      intro hl0 hnc h
+      simp only [hl0, ↓reduceIte, Option.some.injEq] at h
+      subst h
+      exact ⟨[], l, by simp, rfl, ⟨ns hI hl hl0, hnc⟩, by simp⟩
+    split at h
+    · rename_i fx y hv
+      split at h
+      · rename_i f x hfx
+        split at h
+        · simp at h
+        · rename_i h0
+          obtain ⟨_, hy, hf, hx⟩ := cell_valid hI hl hv hfx
+          obtain ⟨cs, e, h1, h2, h3, h4⟩ := elemsOf_spec hI n y (acc.push x) xs hy h
+          refine ⟨(f, x) :: cs, e, by simp [h1], ?_, h3, ?_⟩
+          · rw [cell_dec hI hv hfx, h2]; rfl
+          · intro p hp
+            simp only [List.mem_cons] at hp
+            rcases hp with rfl | hp
+            · exact ⟨hf, hx, fun e => h0 (.inl e), fun e => h0 (.inr e)⟩
+            · exact h4 p hp
+      · rename_i hfx
+        by_cases hl0 : l = 0
+        · simp [hl0] at h
+        exact hend hl0 (not_cell_of_head hI hv fun f x h => hfx f x h) h
+    · rename_i hv
+      by_cases hl0 : l = 0
+      · simp [hl0] at h
+      exact hend hl0 (not_cell_of_view hI fun fx y h => hv fx y h) h
+
+open Model in
+theorem clean_of {σ : Store} (hI : Inv sem σ) {cs : List (Id × Id)}
+    (h : ∀ p ∈ cs, p.1 < σ.size ∧ p.2 < σ.size ∧ p.1 ≠ 0 ∧ p.2 ≠ 0) : Clean σ.decode cs :=
+  fun p hp => have ⟨h1, h2, h3, h4⟩ := h p hp; ⟨ns hI h1 h3, ns hI h2 h4⟩
+
+open Model in
+theorem injAll_of {σ : Store} (hI : Inv sem σ) {cs : List (Id × Id)}
+    (h : ∀ p ∈ cs, p.1 < σ.size ∧ p.2 < σ.size ∧ p.1 ≠ 0 ∧ p.2 ≠ 0) : InjAll σ.decode cs :=
+  fun p hp q hq e => decode_inj hI _ _ (h p hp).2.1 (h q hq).2.1 e
+
+open Model in
+theorem select_drop (keep : Array Bool) (i : Nat) (c : Id × Id) (cs : List (Id × Id)) :
+    select (keep.toList.drop i) (c :: cs) =
+      if keep[i]?.getD true then c :: select (keep.toList.drop (i + 1)) cs
+      else select (keep.toList.drop (i + 1)) cs := by
+  by_cases hi : i < keep.size
+  · rw [List.drop_eq_getElem_cons (by simpa using hi)]
+    simp [select, Array.getElem?_eq_getElem hi]
+  · have h1 : keep.toList.drop i = [] := List.drop_eq_nil_of_le (by simp; omega)
+    have h2 : keep.toList.drop (i + 1) = [] := List.drop_eq_nil_of_le (by simp; omega)
+    rw [h1, h2, Array.getElem?_eq_none (by omega)]
+    simp [select]
+
+open Model in
+theorem select_nil (bs : List Bool) : select bs [] = [] := by
+  cases bs <;> rfl
+
+open Model in
+theorem keepR_spec (keep : Array Bool) :
+    ∀ (n i : Nat) {σ : Store} {l : Id} (cs : List (Id × Id)) {E : Term}, Inv sem σ → l < σ.size →
+      IsEnd E → σ.decode l = mkL σ.decode cs E →
+      Ok (keepR keep n i l) σ (OPost sem σ l (mkL σ.decode (select (keep.toList.drop i) cs) E))
+  | 0, _, _, _, _, _, _, _, _, _ => Ok.throw
+  | n + 1, i, σ, l, cs, E, hI, hl, hE, hd => by
+    unfold keepR
+    apply Ok.withStore'
+    -- not a cell: `cs` is empty, and the list is its end
+    have atEnd : (∀ F X Y, σ.decode l = .Apply (.Apply F X) Y → False) →
+        Ok (pure none : K (Option Id)) σ
+          (OPost sem σ l (mkL σ.decode (select (keep.toList.drop i) cs) E)) := by
+      intro hnc
+      cases cs with
+      | cons c cs => exact absurd (by rw [hd]; rfl) (hnc _ _ (mkL σ.decode cs E))
+      | nil =>
+        rw [select_nil]
+        have hd' : σ.decode l = E := hd
+        have hl0 : l ≠ 0 := fun e => hE.1 (by rw [← hd', e, decode_zero hI])
+        exact Ok.pure (OPost.none_of hI hd hl0)
+    split
+    · rename_i fx y hv
+      split
+      · rename_i f x hfx
+        obtain ⟨hfxv, hy, _, _⟩ := cell_valid hI hl hv hfx
+        rw [cell_dec hI hv hfx] at hd
+        cases cs with
+        | nil => exact absurd hd.symm (fun h => hE.2 _ _ _ h)
+        | cons c cs =>
+          obtain ⟨f', x'⟩ := c
+          simp only [mkL, Term.Apply.injEq] at hd
+          obtain ⟨⟨hf', hx'⟩, hy'⟩ := hd
+          rw [select_drop]
+          apply Ok.bind
+          apply Ok.mono (keepR_spec keep n (i + 1) cs hI hy hE hy')
+          intro r? σ1 hp
+          have hfxd : σ.decode fx = .Apply (σ.decode f') (σ.decode x') := by
+            rw [decode_of_view hI hfx, ← hf', ← hx']; rfl
+          by_cases hk : keep[i]?.getD true
+          · simp only [hk, ↓reduceIte]
+            cases r? with
+            | none =>
+              obtain ⟨hI1, hE1, hd1, _⟩ := hp
+              refine Ok.pure ⟨hI1, hE1, ?_, ne_zero_of_app hI hv⟩
+              rw [cell_dec hI hv hfx, hd1, hf', hx']; rfl
+            | some r =>
+              obtain ⟨hI1, hE1, hr, hrd⟩ := hp
+              refine intern_cell hI1 hE1 hfxv hr ?_
+              rw [hfxd, hrd]; rfl
+          · simp only [hk, ↓reduceIte, Bool.false_eq_true]
+            obtain ⟨hI1, hE1, hv1, hd1⟩ := hp.getD hy
+            exact Ok.pure ⟨hI1, hE1, hv1, hd1⟩
+      · rename_i hfx
+        exact atEnd (not_cell_of_head hI hv fun f x h => hfx f x h)
+    · rename_i hv
+      exact atEnd (not_cell_of_view hI fun fx y h => hv fx y h)
+
+theorem setof_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l : Id} (hl : l < σ.size) :
+    Sim sem σ (setof n l) (__eo_list_setof_rec (σ.decode l)) := by
+  unfold setof
+  apply Ok.withStore'
+  split
+  · rename_i xs hxs
+    split
+    · exact setofRec_sim hI hl
+    · obtain ⟨cs, e, hx, hd, hend, hv⟩ := elemsOf_spec hI n l #[] xs hl hxs
+      apply Ok.bind
+      apply Ok.mono (keepR_spec (setofKeep xs) n 0 cs hI hl hend hd)
+      intro r? σ1 hp
+      rw [List.drop_zero, Model.select_setof xs cs (by simpa using hx),
+        ← Model.setof_mkL hend cs (clean_of hI hv) (injAll_of hI hv), ← hd] at hp
+      have := hp.sim hl
+      cases r? <;> exact Ok.pure this
+  · exact setofRec_sim hI hl
+
+/-- The keys of a fold of inserts of 0 are the elements, all counted 0. -/
+theorem zeros_fold : ∀ (xs : List Id) (m : Std.HashMap Id Nat),
+    (∀ x ∈ m, m.getD x 0 = 0) →
+    (∀ x ∈ xs.foldl (fun m x => m.insert x 0) m, (xs.foldl (fun m x => m.insert x 0) m).getD x 0 = 0) ∧
+      (∀ x, x ∈ xs ∨ x ∈ m → x ∈ xs.foldl (fun m x => m.insert x 0) m)
+  | [], m, h => ⟨h, fun x hx => by simpa using hx⟩
+  | y :: xs, m, h => by
+    simp only [List.foldl_cons]
+    have h' : ∀ x ∈ m.insert y 0, (m.insert y 0).getD x 0 = 0 := by
+      intro x hx
+      rw [Std.HashMap.getD_insert]
+      split
+      · rfl
+      · exact h x (by rw [Std.HashMap.mem_insert] at hx; simp_all)
+    obtain ⟨h1, h2⟩ := zeros_fold xs (m.insert y 0) h'
+    refine ⟨h1, fun x hx => h2 x ?_⟩
+    simp only [List.mem_cons] at hx
+    rw [Std.HashMap.mem_insert]
+    rcases hx with (rfl | hx) | hx
+    · exact .inr (.inl (by simp))
+    · exact .inl hx
+    · exact .inr (.inr hx)
+
+open Model in
+/-- What `countIn` finds: the cells of a clean list, and each key of `m`
+counted once more for each of its occurrences. -/
+theorem countIn_spec {σ : Store} (hI : Inv sem σ) :
+    ∀ (n : Nat) (b : Id) (m m' : Std.HashMap Id Nat), b < σ.size → countIn σ n b m = some m' →
+      ∃ (qs : List (Id × Id)) (e : Id), σ.decode b = mkL σ.decode qs (σ.decode e) ∧
+        IsEnd (σ.decode e) ∧ (∀ p ∈ qs, p.1 < σ.size ∧ p.2 < σ.size ∧ p.1 ≠ 0 ∧ p.2 ≠ 0) ∧
+        ∀ x ∈ m, x ∈ m' ∧ m'.getD x 0 = m.getD x 0 + cnt x qs
+  | 0, _, _, _, _, h => by simp [countIn] at h
+  | n + 1, b, m, m', hb, h => by
+    unfold countIn at h
+    have hend : b ≠ 0 → (∀ F X Y, σ.decode b = .Apply (.Apply F X) Y → False) →
+        (if b = 0 then none else some m) = some m' →
+        ∃ (qs : List (Id × Id)) (e : Id), σ.decode b = mkL σ.decode qs (σ.decode e) ∧
+          IsEnd (σ.decode e) ∧ (∀ p ∈ qs, p.1 < σ.size ∧ p.2 < σ.size ∧ p.1 ≠ 0 ∧ p.2 ≠ 0) ∧
+          ∀ x ∈ m, x ∈ m' ∧ m'.getD x 0 = m.getD x 0 + cnt x qs := by
+      intro hb0 hnc h
+      simp only [hb0, ↓reduceIte, Option.some.injEq] at h
+      subst h
+      exact ⟨[], b, rfl, ⟨ns hI hb hb0, hnc⟩, by simp, fun x hx => ⟨hx, by simp [cnt]⟩⟩
+    split at h
+    · rename_i fx y hv
+      split at h
+      · rename_i f x hfx
+        split at h
+        · simp at h
+        · rename_i h0
+          obtain ⟨_, hy, hf, hx⟩ := cell_valid hI hb hv hfx
+          have hcell : ∀ (m1 : Std.HashMap Id Nat), countIn σ n y m1 = some m' →
+              (∀ z ∈ m, z ∈ m1 ∧ m1.getD z 0 = m.getD z 0 + (if z = x then 1 else 0)) →
+              ∃ (qs : List (Id × Id)) (e : Id), σ.decode b = mkL σ.decode qs (σ.decode e) ∧
+                IsEnd (σ.decode e) ∧ (∀ p ∈ qs, p.1 < σ.size ∧ p.2 < σ.size ∧ p.1 ≠ 0 ∧ p.2 ≠ 0) ∧
+                ∀ z ∈ m, z ∈ m' ∧ m'.getD z 0 = m.getD z 0 + cnt z qs := by
+            intro m1 h1 hm1
+            obtain ⟨qs, e, d1, d2, d3, d4⟩ := countIn_spec hI n y m1 m' hy h1
+            refine ⟨(f, x) :: qs, e, ?_, d2, ?_, ?_⟩
+            · rw [cell_dec hI hv hfx, d1]; rfl
+            · intro p hp
+              simp only [List.mem_cons] at hp
+              rcases hp with rfl | hp
+              · exact ⟨hf, hx, fun e => h0 (.inl e), fun e => h0 (.inr e)⟩
+              · exact d3 p hp
+            · intro z hz
+              obtain ⟨hz1, hz2⟩ := hm1 z hz
+              obtain ⟨hz3, hz4⟩ := d4 z hz1
+              refine ⟨hz3, ?_⟩
+              rw [hz4, hz2]
+              simp only [cnt, List.map_cons, List.count_cons]
+              by_cases hzx : z = x
+              · subst hzx; simp; omega
+              · have : (x == z) = false := by simp [Ne.symm hzx]
+                simp [hzx, this]
+          split at h
+          · rename_i c hc
+            refine hcell _ h fun z hz => ⟨Std.HashMap.mem_insert.mpr (.inr hz), ?_⟩
+            rw [Std.HashMap.getD_insert]
+            by_cases hzx : z = x
+            · subst hzx
+              simp [Std.HashMap.getD_eq_getD_getElem?, hc]
+            · have : (x == z) = false := by simp [Ne.symm hzx]
+              simp [this, hzx]
+          · rename_i hc
+            refine hcell _ h fun z hz => ⟨hz, ?_⟩
+            by_cases hzx : z = x
+            · subst hzx
+              rw [Std.HashMap.mem_iff_isSome_getElem?, hc] at hz
+              simp at hz
+            · simp [hzx]
+      · rename_i hfx
+        by_cases hb0 : b = 0
+        · simp [hb0] at h
+        exact hend hb0 (not_cell_of_head hI hv fun f x h => hfx f x h) h
+    · rename_i hv
+      by_cases hb0 : b = 0
+      · simp [hb0] at h
+      exact hend hb0 (not_cell_of_view hI fun fx y h => hv fx y h) h
+
+theorem diff_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l b : Id} (hl : l < σ.size)
+    (hb : b < σ.size) :
+    Sim sem σ (diff n l b) (__eo_list_diff_rec (σ.decode l) (σ.decode b)) := by
+  unfold diff
+  apply Ok.withStore'
+  split
+  · rename_i xs hxs
+    split
+    · exact diffRec_sim hI hl hb
+    · split
+      · exact diffRec_sim hI hl hb
+      · rename_i counts hc
+        obtain ⟨cs, e, hx, hd, hend, hv⟩ := elemsOf_spec hI n l #[] xs hl hxs
+        obtain ⟨qs, e', hd', hend', hv', hcnt⟩ := countIn_spec hI n b _ counts hb hc
+        have hx' : xs.toList = cs.map Prod.snd := by simpa using hx
+        have hz := zeros_fold xs.toList ∅ (by simp)
+        have hM : xs.foldl (fun (m : Std.HashMap Id Nat) x => m.insert x 0) ∅ =
+            xs.toList.foldl (fun (m : Std.HashMap Id Nat) x => m.insert x 0) ∅ :=
+          (Array.foldl_toList ..).symm
+        rw [hM] at hcnt
+        apply Ok.bind
+        apply Ok.mono (keepR_spec (diffKeep xs counts) n 0 cs hI hl hend hd)
+        intro r? σ1 hp
+        have hm : ∀ x ∈ cs.map Prod.snd, counts.getD x 0 = Model.cnt x qs := by
+          intro x hxm
+          have hk := hz.2 x (.inl (by rw [hx']; exact hxm))
+          obtain ⟨_, h2⟩ := hcnt x hk
+          rw [h2, hz.1 x hk, Nat.zero_add]
+        have hall : ∀ p ∈ cs ++ qs, p.1 < σ.size ∧ p.2 < σ.size ∧ p.1 ≠ 0 ∧ p.2 ≠ 0 := by
+          intro p hp
+          rcases List.mem_append.mp hp with h | h
+          · exact hv p h
+          · exact hv' p h
+        rw [List.drop_zero, Model.select_diff xs cs qs counts hx' hm,
+          ← Model.diff_mkL hend hend' cs qs (clean_of hI hv) (clean_of hI hv') (injAll_of hI hall),
+          ← hd, ← hd'] at hp
+        have := hp.sim hl
+        cases r? <;> exact Ok.pure this
+  · exact diffRec_sim hI hl hb
 
 /-! ## `__eo_get_nil_rec` -/
 theorem requires_self {F t : Term} (hF : F = .Stuck → False) : __eo_requires F F t = t := by
@@ -594,6 +883,31 @@ theorem is_ok_stuck : __eo_is_ok .Stuck = .Boolean false := by
 theorem is_ok_of {t : Term} (h : t ≠ .Stuck) : __eo_is_ok t = .Boolean true := by
   simp [__eo_is_ok, native_teq, native_not, h]
 
+/-- Recording a list keeps the invariant and the nodes. -/
+theorem markList_spec {σ : Store} (hI : Inv sem σ) {f l : Id} (h : ListOk σ f l) :
+    Ok (markList f l) σ (fun _ σ' => Inv sem σ' ∧ σ'.nodes = σ.nodes) := by
+  obtain ⟨nodes, heads, next, cache, lists⟩ := σ
+  unfold Ok markList
+  refine ⟨⟨⟨hI.stuck0, hI.true1, hI.false2, hI.next_size, hI.linked, hI.uniq⟩, hI.wf, hI.cache, ?_⟩, rfl⟩
+  intro l' f' hl'
+  suffices hs : ListOk ⟨nodes, heads, next, cache, lists⟩ f' l' from hs
+  rw [Array.set!_eq_setIfInBounds, Array.getElem?_setIfInBounds] at hl'
+  by_cases he : l = l'
+  · subst he
+    simp only [↓reduceIte] at hl'
+    split at hl'
+    · have : f = f' := by simp at hl'; omega
+      subst this; exact h
+    · simp at hl'; rw [← hl'.2]; exact h
+  · simp only [he, ↓reduceIte] at hl'
+    by_cases hs : l < lists.size
+    · simp only [hs, ↓reduceIte] at hl'; exact hI.lists l' f' hl'
+    · simp only [hs, ↓reduceIte, Array.getElem?_append] at hl'
+      split at hl'
+      · exact hI.lists l' f' hl'
+      · rw [Array.getElem?_replicate] at hl'
+        split at hl' <;> simp at hl'
+
 theorem isListR_spec {isNil : Id → Id → K Id}
     (hNil : ∀ {σ : Store} {a b : Id}, Inv sem σ → a < σ.size → b < σ.size →
       Sim sem σ (isNil a b) (__eo_is_list_nil (σ.decode a) (σ.decode b))) {f : Id} :
@@ -604,6 +918,12 @@ theorem isListR_spec {isNil : Id → Id → K Id}
     have hF := ns hI hf hf0
     unfold isListR
     apply Ok.withStore'
+    by_cases hm : σ.lists[l]?.getD 0 = f + 1
+    · simp only [hm, ↓reduceIte]
+      have hm' : σ.lists[l]? = some (f + 1) := by
+        cases h : σ.lists[l]? <;> simp_all
+      exact bool_sim hI true (hI.lists l f hm').2.2.2
+    simp only [hm, ↓reduceIte]
     have atNil : (∀ F X Y, σ.decode l = .Apply (.Apply F X) Y → False) →
         Sim sem σ (isListR.isNilB isNil f l)
           (__eo_is_ok (__eo_get_nil_rec (σ.decode f) (σ.decode l))) := by
@@ -636,13 +956,39 @@ theorem isListR_spec {isNil : Id → Id → K Id}
       split
       · rename_i g x hgx
         obtain ⟨_, hy, hg, _⟩ := cell_valid hI hl hv hgx
-        rw [cell_dec hI hv hgx, __eo_get_nil_rec.eq_3 _ _ _ _ hF]
+        have hrec : __eo_get_nil_rec (σ.decode f) (σ.decode l) =
+            __eo_get_nil_rec (σ.decode f) (σ.decode y) ∨ g ≠ f := by
+          by_cases hgf : g = f
+          · left; subst hgf
+            rw [cell_dec hI hv hgx, __eo_get_nil_rec.eq_3 _ _ _ _ hF, requires_self hF]
+          · exact .inr hgf
         by_cases hgf : g = f
         · simp only [hgf, ↓reduceIte]
-          rw [requires_self hF]
-          exact isListR_spec hNil n hI hy hf hf0
+          have he := (hrec.resolve_right (fun h => h hgf))
+          rw [he]
+          apply Ok.bind
+          apply Ok.mono (isListR_spec hNil n hI hy hf hf0)
+          intro r σ1 hP
+          by_cases hr1 : r = 1
+          · simp only [hr1, ↓reduceIte]
+            have hok : ListOk σ1 f l := by
+              refine ⟨Nat.lt_of_lt_of_le hl hP.ext.size_le, Nat.lt_of_lt_of_le hf hP.ext.size_le,
+                hf0, ?_⟩
+              rw [decode_extends hP.ext f hf, decode_extends hP.ext l hl, he, ← hP.dec, hr1]
+              have : σ1.view 1 = .Boolean true := (view_bool_iff (b := true) hP.inv).mpr rfl
+              rw [decode_of_view hP.inv this]; rfl
+            apply Ok.bind
+            apply Ok.mono (markList_spec hP.inv hok)
+            rintro _ σ2 ⟨hI2, hn2⟩
+            have hE2 : Extends σ1 σ2 := ⟨by simp [Store.size, hn2], fun i _ => by rw [hn2]⟩
+            refine ⟨hI2, hP.ext.trans hE2, ?_, ?_⟩
+            · rw [← hr1]; exact Nat.lt_of_lt_of_le hP.valid hE2.size_le
+            · rw [← hr1, decode_extends hE2 r hP.valid]; exact hP.dec
+          · simp only [hr1, ↓reduceIte]
+            exact hP
         · simp only [hgf, ↓reduceIte]
-          rw [requires_ne (fun e => hgf ((dec_eq_iff hI hf hg).mp e).symm)]
+          rw [cell_dec hI hv hgx, __eo_get_nil_rec.eq_3 _ _ _ _ hF,
+            requires_ne (fun e => hgf ((dec_eq_iff hI hf hg).mp e).symm)]
           exact bool_sim hI false is_ok_stuck
       · rename_i hgx
         exact atNil (not_cell_of_head hI hv fun g x h => hgx g x h)

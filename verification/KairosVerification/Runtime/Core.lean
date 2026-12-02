@@ -30,12 +30,18 @@ open Store
 arguments. Generated per signature from Logos's definitions. -/
 abbrev Sem := Nat → List Term → Option Term
 
+/-- `l` is a list of `f`: what an entry `f + 1` of `σ.lists` at `l` says. -/
+def ListOk (σ : Store) (f l : Id) : Prop :=
+  l < σ.size ∧ f < σ.size ∧ f ≠ 0 ∧
+    __eo_is_ok (__eo_get_nil_rec (σ.decode f) (σ.decode l)) = .Boolean true
+
 /-- The store invariant. -/
 structure Inv (sem : Sem) (σ : Store) : Prop extends TInv σ where
   wf : ∀ (i : Id) (n : Node), σ.nodes[i]? = some n → ∀ j ∈ n.children, j < i
   cache : ∀ (p : Nat) (args : List Id) (r : Id), σ.cache[ckey p args]? = some r →
     r < σ.size ∧ (∀ a ∈ args, a < σ.size) ∧
       sem p (args.map σ.decode) = some (σ.decode r)
+  lists : ∀ (l f : Id), σ.lists[l]? = some (f + 1) → ListOk σ f l
 
 /-- `σ'` extends `σ`: every id of `σ` keeps its node. -/
 structure Extends (σ σ' : Store) : Prop where
@@ -96,6 +102,12 @@ theorem decode_extends {σ' : Store} (hE : Extends σ σ') :
       · simp [hji, ih j hji (Nat.lt_trans hji hi)]
       · simp [hji]
 
+theorem ListOk.extends {σ' : Store} (hE : Extends σ σ') {f l : Id} (h : ListOk σ f l) :
+    ListOk σ' f l := by
+  obtain ⟨hl, hf, hf0, hok⟩ := h
+  refine ⟨Nat.lt_of_lt_of_le hl hE.size_le, Nat.lt_of_lt_of_le hf hE.size_le, hf0, ?_⟩
+  rw [decode_extends hE f hf, decode_extends hE l hl]; exact hok
+
 /-- Equal ids ⇔ equal terms: the table makes the store injective. -/
 theorem decode_inj (hI : Inv sem σ) :
     ∀ i j, i < σ.size → j < σ.size → σ.decode i = σ.decode j → i = j := by
@@ -142,5 +154,6 @@ theorem Inv.init (sem : Sem) : Inv sem Store.init where
     | 2, h => cases h; simp [Store.init, Node.children] at hj
     | i + 3, h => simp [Store.init] at h
   cache := by simp [Store.init]
+  lists := by simp [Store.init]
 
 end Kairos
