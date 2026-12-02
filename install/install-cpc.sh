@@ -133,6 +133,12 @@ echo "==> [3/3] kairos-eoc on Cpc"
 KAIROS_CALC=Cpc ETHOS_PLUGIN_OUTPUT_DIR="${OUT}" "${KAIROS_EOC}" "${STAGE}/lean-cpc-final.eo" >/dev/null
 [ -d "${OUT}/${GEN_REL}" ] || { echo "error: kairos-eoc wrote nothing" >&2; exit 1; }
 sed -n 's/^\/-! \(Generated .*\)\. Left out:$/    \1/p' "${OUT}/${GEN_REL}/Programs.lean"
+# Equation lemmas Lean cannot generate, for the Logos functions whose proofs
+# use them (install/gen-eqns.py)
+PROOF_GEN="${OUT}/kairos/verification/KairosVerification/Gen"
+eqn_names=$(grep -o 'Eqns\.[A-Za-z0-9_]*_eq_[0-9]*' "${PROOF_GEN}/Programs.lean" \
+  | sed 's/^Eqns\.\(.*\)_eq_[0-9]*$/\1/' | sort -u)
+python3 "${script_dir}/gen-eqns.py" "${L}/Cpc/Logos.lean" "${PROOF_GEN}/Eqns.lean" ${eqn_names}
 
 # The generated code goes to the checker, its proofs to the verification
 # project.

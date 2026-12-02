@@ -1034,7 +1034,7 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
   zero += " => by simp only [" + kf + "]; exact Ok.throw";
   if (p.native)
   {
-    codeOut << "/-- Native: Kairos/Runtime/Lists.lean. -/\n";
+    codeOut << "/-- Native: Kairos/Runtime/Lists.lean or Datatypes.lean. -/\n";
     codeOut << (p.nativeInline ? "@[inline] def " : "def ") << kf << " : Nat";
     for (size_t i = 0; i < nargs; i++)
     {
@@ -2375,7 +2375,11 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
   {
     const Alt& alt = p.alts[ai];
     size_t eqIdx = ai + 1;
-    std::string eqName = f + ".eq_" + std::to_string(eqIdx);
+    // Lean cannot generate the equation lemmas of a few of Logos's functions;
+    // install/gen-eqns.py writes them (KairosVerification/Gen/Eqns.lean)
+    static const std::set<std::string> ownEqns = {"__eo_prog_bv_extract_mult_leading_bit"};
+    std::string eqName = ownEqns.count(f) ? "Eqns." + f + "_eq_" + std::to_string(eqIdx)
+                                          : f + ".eq_" + std::to_string(eqIdx);
     std::string pi = indent(2);
     std::string ci = indent(base);
     Expr hd, body;
@@ -3573,7 +3577,7 @@ void KairosMetaReduce::finalize()
   // Lean's equation lemmas for a program with many stuck guards (one per term
   // argument a case matches with a variable) take it minutes to generate;
   // such programs are lifted instead, which needs none.
-  const size_t maxGuards = 8;
+  const size_t maxGuards = 10;
   for (const std::string& n : d_names)
   {
     Prog& p = d_progs[n];
@@ -3616,6 +3620,9 @@ void KairosMetaReduce::finalize()
     bool lastNat = false;
     /** Small enough to inline at every call. */
     bool inlined = false;
+    /** If not empty, each argument's type: "Term" for a term, otherwise its
+     * native type (as kType prints it). */
+    std::vector<std::string> argTypes = {};
   };
   const std::map<std::string, NativeImpl> natives = {
       {"__eo_list_erase_rec",
@@ -3657,6 +3664,22 @@ void KairosMetaReduce::finalize()
       {"__eo_requires",
        {3, "Native.requires arg1 arg2 arg3", "Native.requires_sim hI h1 h2 h3", {}, false, true}},
       {"__eo_is_ok", {1, "Native.isOk arg1", "Native.isOk_sim hI h1", {}, false, true}},
+      // the datatype helpers (Kairos/Runtime/Datatypes.lean), over native
+      // declarations
+      {"__eo_typeof_dt_sel_return",
+       {3, "Native.dtSelReturn arg1 arg2 arg3", "Native.dtSelReturn_sim hI arg1 arg2 arg3", {},
+        false, false, {"Datatype", "native_Nat", "native_Nat"}}},
+      {"__eo_typeof_dt_cons_rec",
+       {3, "Native.dtConsType arg1 arg2 arg3", "Native.dtConsType_sim hI h1 arg2 arg3", {},
+        false, false, {"Term", "Datatype", "native_Nat"}}},
+      {"__eo_datatype_constructors_rec",
+       {4, "Native.dtConstructors arg1 arg2 arg3 arg4",
+        "Native.dtConstructors_sim arg1 arg2 arg3 arg4 hI", {}, false, false,
+        {"native_String", "DatatypeDecl", "Datatype", "native_Nat"}}},
+      {"__eo_datatype_cons_selectors_rec",
+       {6, "Native.dtSelectors arg1 arg2 arg3 arg4 arg5 arg6",
+        "Native.dtSelectors_sim arg1 arg2 arg3 arg4 arg5 arg6 hI", {}, false, false,
+        {"native_String", "DatatypeDecl", "native_Nat", "Datatype", "native_Nat", "native_Nat"}}},
   };
   for (const std::string& n : d_names)
   {
@@ -3670,6 +3693,13 @@ void KairosMetaReduce::finalize()
     bool allTerms = true;
     for (size_t i = 0; i < p.args.size(); i++)
     {
+      const std::vector<std::string>& ts = it->second.argTypes;
+      if (!ts.empty())
+      {
+        allTerms &= ts[i] == "Term" ? p.args[i].sort == Sort::TERM
+                                    : p.args[i].kType == ts[i];
+        continue;
+      }
       bool nat = it->second.lastNat && i + 1 == p.args.size();
       allTerms &= nat ? p.args[i].kType == "native_Nat" : p.args[i].sort == Sort::TERM;
     }
@@ -3691,7 +3721,7 @@ void KairosMetaReduce::finalize()
     p.supported = true;
     p.lifted = true;
     p.native = true;
-    p.why = "native (Kairos/Runtime/Lists.lean)";
+    p.why = "native (Kairos/Runtime/Lists.lean or Datatypes.lean)";
     p.nativeCode = it->second.code;
     p.nativeProof = it->second.proof;
     p.nativeCallees = callees;
@@ -3996,16 +4026,18 @@ void KairosMetaReduce::finalize()
           << " over native values are Logos's own. Left out:\n"
           << skipped.str() << "\nLifted (Logos computes them on decoded arguments):\n"
           << lifted.str()
-          << "\nNative (hand-written, Kairos/Runtime/Lists.lean, with their proofs):\n"
+          << "\nNative (hand-written, Kairos/Runtime/Lists.lean and Datatypes.lean, with their"
+          << " proofs):\n"
           << natived.str() << "-/\n\n";
   std::stringstream outText, proofText;
-  outText << hdr << "import Kairos.Gen.Intern\nimport Kairos.Runtime.Lists\n\n" << opts
+  outText << hdr << "import Kairos.Gen.Intern\nimport Kairos.Runtime.Datatypes\n\n" << opts
           << "namespace Kairos.Gen\nopen Eo Kairos Store SmtEval\n\n" << summary.str()
           << "/-! ## Matchers -/\n\n" << matchers.str()
           << "/-! ## Programs, by component of the call graph (" << nmutual
           << " recursive) -/\n\n" << codeBody.str() << "end Kairos.Gen\n";
   proofText << hdr << "import Kairos.Gen.Programs\nimport KairosVerification.Gen.Intern\n"
-            << "import KairosVerification.Runtime.Lists\n"
+            << "import KairosVerification.Runtime.Datatypes\n"
+            << "import KairosVerification.Gen.Eqns\n"
             << "import KairosVerification.Runtime.Val\n\n" << opts
             << "namespace Kairos.Gen\nopen Eo Kairos Store SmtEval\n\n"
             << "/-- Cached programs, by id, with their Logos meaning. -/\n"
