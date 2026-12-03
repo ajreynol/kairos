@@ -5,17 +5,22 @@ unsatisfiable. This composes Kairos's refinement theorem
 soundness theorem (`correct___eo_is_refutation`, in Logos's verification
 project), and, for what the `kairos` executable checks, Kairos's translation
 check (`Kairos.Translate.kairos_check_translation_eq`) with Logos's lemmas on
-its two translation checks (`Cpc/ApiChecks.lean`). Nothing else is proved here.
+its two translation checks (`Cpc/ApiChecks.lean`). With a reference input
+(`--reference`), the same holds of the reference's assertions
+(`correct___kairos_check_reference`), which takes in addition that a
+conjunction of Booleans with a `false` conjunct is `false`.
 
 Not built by CI: it needs Logos's verification project and Mathlib.
 -/
 import KairosVerification
 import Kairos.Translate.Check
 import Cpc.Proofs.Checker
+import Cpc.Proofs.Common
+import Cpc.Proofs.ModelEval
 import Cpc.ApiChecks
 
 namespace Kairos.Soundness
-open Eo Kairos Kairos.Checker
+open Eo Kairos Kairos.Checker SmtEval Smtm
 
 /-- **Kairos is sound.** If Kairos's checker accepts the assumptions `F` and
 the commands `C`, the assumptions are unsatisfiable, provided they are in the
@@ -41,5 +46,113 @@ theorem correct___kairos_check (assums : List Term) (cmds : CCmdList)
   rw [Kairos.Translate.kairos_check_translation_eq, Bool.and_eq_true] at hT
   exact correct___kairos_is_refutation _ _
     (translatableAssumptionList_of_check _ hT.1) (cmdListTranslationOk_of_check _ hT.2) hK
+
+/-! ## Checking against a reference input
+
+With `--reference`, the conclusion is about the reference's assertions. If the
+proof's assumptions are unsatisfiable, every assumption is an assertion
+(`kairos_in_reference_mem`, ../verification), and every assertion is Boolean,
+then the assertions are unsatisfiable: in a model where the conjunction of the
+assumptions is `false`, one assumption is `false`, so the conjunction of the
+assertions, a conjunction of Booleans with that conjunct, is `false` too. -/
+
+/-- The conjunction of an argument list, evaluated. -/
+abbrev evalConj (M : SmtModel) (X : CArgList) : SmtValue :=
+  __smtx_model_eval M (__eo_to_smt (argListAssumes X))
+
+theorem evalConj_nil (M : SmtModel) : evalConj M .nil = SmtValue.Boolean true := by
+  show __smtx_model_eval M (SmtTerm.Boolean true) = _
+  exact RuleProofs.model_eval_boolean_eq M true
+
+theorem evalConj_cons (M : SmtModel) (a : Term) (r : CArgList) :
+    evalConj M (.cons a r) =
+      __smtx_model_eval_and (__smtx_model_eval M (__eo_to_smt a)) (evalConj M r) := by
+  show __smtx_model_eval M (SmtTerm.and (__eo_to_smt a) (__eo_to_smt (argListAssumes r))) = _
+  exact RuleProofs.model_eval_and_eq M _ _
+
+theorem and_eq_false {v w : SmtValue} (h : __smtx_model_eval_and v w = SmtValue.Boolean false) :
+    ∃ x y, v = SmtValue.Boolean x ∧ w = SmtValue.Boolean y ∧ native_and x y = false := by
+  unfold __smtx_model_eval_and at h
+  split at h
+  · refine ⟨_, _, rfl, rfl, ?_⟩
+    injection h with h
+    exact h
+  · cases h
+
+/-- A conjunction that is `false` has a conjunct that is `false`. -/
+theorem false_conjunct (M : SmtModel) :
+    ∀ X : CArgList, evalConj M X = SmtValue.Boolean false →
+      ∃ a, CArgList.Mem a X ∧ __smtx_model_eval M (__eo_to_smt a) = SmtValue.Boolean false
+  | .nil, h => by rw [evalConj_nil] at h; cases h
+  | .cons a r, h => by
+    rw [evalConj_cons] at h
+    obtain ⟨x, y, hx, hy, hxy⟩ := and_eq_false h
+    cases x with
+    | false => exact ⟨a, Or.inl rfl, hx⟩
+    | true =>
+      cases y with
+      | false =>
+        obtain ⟨b, hb, he⟩ := false_conjunct M r hy
+        exact ⟨b, Or.inr hb, he⟩
+      | true => exact absurd hxy (by decide)
+
+/-- A conjunction of Booleans is a Boolean. -/
+theorem conj_bool (M : SmtModel) :
+    ∀ X : CArgList,
+      (∀ a, CArgList.Mem a X → ∃ b, __smtx_model_eval M (__eo_to_smt a) = SmtValue.Boolean b) →
+      ∃ b, evalConj M X = SmtValue.Boolean b
+  | .nil, _ => ⟨true, evalConj_nil M⟩
+  | .cons a r, hB => by
+    obtain ⟨b1, hb1⟩ := hB a (Or.inl rfl)
+    obtain ⟨b2, hb2⟩ := conj_bool M r (fun x hx => hB x (Or.inr hx))
+    exact ⟨native_and b1 b2, by rw [evalConj_cons, hb1, hb2]; rfl⟩
+
+/-- A conjunction of Booleans with a conjunct that is `false` is `false`. -/
+theorem conj_false (M : SmtModel) :
+    ∀ X : CArgList,
+      (∀ a, CArgList.Mem a X → ∃ b, __smtx_model_eval M (__eo_to_smt a) = SmtValue.Boolean b) →
+      ∀ c, CArgList.Mem c X → __smtx_model_eval M (__eo_to_smt c) = SmtValue.Boolean false →
+      evalConj M X = SmtValue.Boolean false
+  | .nil, _, c, hc, _ => (hc : False).elim
+  | .cons a r, hB, c, hc, hf => by
+    rw [evalConj_cons]
+    obtain ⟨b, hb⟩ := hB a (Or.inl rfl)
+    obtain ⟨b', hb'⟩ := conj_bool M r (fun x hx => hB x (Or.inr hx))
+    rw [hb, hb']
+    rcases (hc : c = a ∨ CArgList.Mem c r) with h | h
+    · subst h
+      rw [hf] at hb
+      cases hb
+      rfl
+    · have hr := conj_false M r (fun x hx => hB x (Or.inr hx)) c h hf
+      rw [hb'] at hr
+      cases hr
+      cases b <;> rfl
+
+/-- **What the `kairos` executable reports as `correct` against a reference
+input is unsatisfiable.** With `--reference`, it reports `correct` when every
+assumption of the proof is an assertion of the reference
+(`kairos_in_reference`), Kairos's checker accepts the proof, and the
+translation check accepts it, every assertion translating to a Boolean
+(`KairosMain.lean`); then the reference's assertions are unsatisfiable. -/
+theorem correct___kairos_check_reference (assertions assums : List Term) (cmds : CCmdList)
+    (hR : kairos_in_reference assertions assums = true)
+    (hK : kairos_checker_is_refutation (logos_assumption_arglist assums) cmds = true)
+    (hT : Kairos.Translate.kairos_check_reference_translation assertions assums cmds = true) :
+    eo_satisfiability (argListAssumes (logos_assumption_arglist assertions)) false := by
+  rw [Kairos.Translate.kairos_check_reference_translation_eq, Bool.and_eq_true,
+    Bool.and_eq_true] at hT
+  obtain ⟨⟨hA, hF⟩, hC⟩ := hT
+  have hUnsat := correct___kairos_is_refutation _ _
+    (translatableAssumptionList_of_check _ hF) (cmdListTranslationOk_of_check _ hC) hK
+  unfold eo_satisfiability at hUnsat ⊢
+  cases hUnsat with
+  | intro_false _ hAll =>
+    refine smt_satisfiability.intro_false _ fun M hM => ?_
+    obtain ⟨c, hc, hf⟩ := false_conjunct M _ (hAll M hM)
+    refine conj_false M _ (fun a ha => ?_) c (kairos_in_reference_mem _ _ hR c hc) hf
+    have ha' := (mem_logos_assumption_arglist a _).mp ha
+    exact RuleProofs.eo_eval_is_boolean_of_has_bool_type M hM a
+      (by simpa using List.all_eq_true.mp hA a ha')
 
 end Kairos.Soundness

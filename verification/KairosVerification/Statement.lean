@@ -11,6 +11,7 @@ none of them. (Proofs are not walked: what a theorem's proof uses is checked
 by Lean, not trusted.)
 -/
 import KairosVerification.Checker.Api
+import KairosVerification.Checker.Reference
 import Kairos.Translate.Check
 import Lean
 
@@ -44,3 +45,5 @@ elab "#check_statement_base " id:ident : command => do
 
 #check_statement_base Kairos.Checker.kairos_refines_logos
 #check_statement_base Kairos.Translate.kairos_check_translation_eq
+#check_statement_base Kairos.Checker.kairos_in_reference_sound
+#check_statement_base Kairos.Translate.kairos_check_reference_translation_eq

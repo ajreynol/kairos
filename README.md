@@ -42,7 +42,7 @@ mirrored by hand (`Kairos/Checker/`).
 
 ```sh
 lake build kairos
-lake exe kairos [--time] [--compare] [--no-translation] proof.cpc
+lake exe kairos [--time] [--compare] [--no-translation] [--reference=problem.smt2] proof.cpc
 ```
 
 `kairos` reads a CPC proof in s-expression syntax with Logos's parser, checks
@@ -54,6 +54,37 @@ its verdicts and exit codes are those of Logos's `logos`: `correct` (0),
 disagree; `--no-translation` skips the side conditions, to time the checker
 alone. `scripts/compare-logos.sh [paths]` runs both executables over a set of
 proofs and reports any difference (CI runs it on Logos's regressions).
+
+## Checking against the input problem
+
+```sh
+lake exe kairos --reference=problem.smt2 proof.cpc
+```
+
+Without a reference, `correct` is about the assumptions the parser read out of
+the proof, so the parser of proofs must be trusted to have read the intended
+ones. With `--reference`, as with Ethos's option of the same name, it is about
+the assertions of the SMT-LIB input instead, and the proof's own text no longer
+matters to what is concluded:
+
+* `Kairos/Reference.lean` reads the `*.smt2` file, following Ethos: it
+  translates it into the Eunoia commands Logos's parser reads, and parses that
+  and the proof in one parser state. So the reference declares the symbols, and
+  the proof must not declare them again. Its user manual lists the commands and
+  syntax supported (`define-fun` is asserted as an equation, numerals are
+  rationals in real-only logics, `:named` labels are definitions).
+* Every assumption must be an assertion, compared by interned id
+  (`kairos_in_reference`, `Kairos/Checker/Reference.lean`), and every
+  assertion must translate to a Boolean SMT term
+  (`kairos_check_reference_translation`). An assumption that is not an
+  assertion makes the verdict `incorrect`.
+
+`kairos_in_reference_sound` (verification) proves that an accepted assumption
+is an assertion; `correct___kairos_check_reference` (soundness) that the
+assertions are then unsatisfiable. What is trusted becomes the reading of the
+reference: `Kairos/Reference.lean` and Logos's parser of terms. A
+`(reference ...)` command inside a proof is not supported yet; such a proof
+is refused.
 
 ## The translation side conditions
 

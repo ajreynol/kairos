@@ -417,4 +417,43 @@ theorem kairos_check_translation_eq (assums : List Term) (cmds : CCmdList) :
       (logos_check_translatableAssumptionList assums && logos_check_cmdListTranslationOk cmds) :=
   (checkTranslation assums cmds).2
 
+/-! ## The check against a reference input
+
+With a reference input, the conclusion is about its assertions rather than the
+proof's assumptions, so each assertion must translate to a Boolean SMT term:
+Logos's soundness theorem, which is about the assumptions, says nothing about
+an assertion the proof does not assume, and a conjunction with a conjunct of
+another sort is not `false` in any model. The proof's assumptions and commands
+are checked as without a reference, for Logos's theorem. -/
+
+/-- Every assertion translates to a Boolean SMT term, and Logos's two
+translation checks, decided from one memo of the terms they ask about. -/
+def checkReferenceTranslation (assertions assums : List Term) (cmds : CCmdList) :
+    {b // b = (assertions.all (fun a => __smtx_typeof (__eo_to_smt a) == SmtType.Bool) &&
+      logos_check_translatableAssumptionList assums &&
+      logos_check_cmdListTranslationOk cmds)} :=
+  (fillCmds cmds (fillList assums (fillList assertions (Squash.mk {})))).lift fun m =>
+    ⟨assertions.all (fun a => (tyOf m a).1 == SmtType.Bool) && assums.all (hasB m) &&
+        cmdsB m cmds, by
+      unfold logos_check_translatableAssumptionList logos_check_cmdListTranslationOk
+      have hy : (fun a => (tyOf m a).1 == SmtType.Bool) =
+          fun a => __smtx_typeof (__eo_to_smt a) == SmtType.Bool :=
+        funext fun a => by rw [(tyOf m a).2]
+      have h : hasB m = fun A => decide (eoHasSmtTranslation A) :=
+        funext fun A => Bool.eq_iff_iff.mpr ((hasB_iff m A).trans decide_eq_true_iff.symm)
+      rw [hy, h, cmdsB_eq]⟩
+
+/-- `checkReferenceTranslation`'s answer (`kairos_check_reference_translation_eq`). -/
+def kairos_check_reference_translation (assertions assums : List Term) (cmds : CCmdList) :
+    Bool :=
+  (checkReferenceTranslation assertions assums cmds).1
+
+theorem kairos_check_reference_translation_eq (assertions assums : List Term)
+    (cmds : CCmdList) :
+    kairos_check_reference_translation assertions assums cmds =
+      (assertions.all (fun a => __smtx_typeof (__eo_to_smt a) == SmtType.Bool) &&
+        logos_check_translatableAssumptionList assums &&
+        logos_check_cmdListTranslationOk cmds) :=
+  (checkReferenceTranslation assertions assums cmds).2
+
 end Kairos.Translate

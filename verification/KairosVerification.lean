@@ -1,2 +1,3 @@
 import KairosVerification.Checker.Api
+import KairosVerification.Checker.Reference
 import KairosVerification.Statement

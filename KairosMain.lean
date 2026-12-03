@@ -1,5 +1,7 @@
 import Kairos.Checker.Api
+import Kairos.Checker.Reference
 import Kairos.Translate.Check
+import Kairos.Reference
 import Cpc.Api
 
 /-!
@@ -25,6 +27,18 @@ Options:
   if the two checkers disagree.
 * `--no-translation`: skip the translation checks (report `correct` when the
   checker accepts), to time the checker alone.
+* `--reference=<file.smt2>`: check the proof against its input problem, as
+  Ethos's option of the same name does (`Kairos/Reference.lean`). The
+  reference is read first and declares the symbols, which the proof then must
+  not declare again. Each assumption of the proof must be one of the
+  reference's assertions (`kairos_in_reference`), and each assertion must
+  translate to a Boolean SMT term; then `correct` means that the assertions
+  are unsatisfiable. An assumption that is not an assertion is reported and
+  the proof is `incorrect`.
+
+A `(reference ...)` command in the proof is not supported yet: Logos's parser
+ignores it, so a proof with one is refused rather than checked without its
+reference.
 -/
 
 open Eo Kairos.Checker
@@ -44,6 +58,7 @@ structure Opts where
   compare : Bool := false
   translation : Bool := true
   stats : Bool := false
+  reference : Option String := none
 
 /-- Run `f` and return its result with the elapsed time in milliseconds. -/
 def timed (f : Unit → α) : IO (α × Float) := do
@@ -65,13 +80,36 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
     let t1 ← IO.monoNanosNow
     pure (s, (t1 - t0).toFloat / 1.0e6)
   note s!"read:        {ms tRead}"
-  let (parsed, tParse) ← timed fun _ => Eo.parseProof proof
+  if proof.startsWith "(reference" || proof.contains "\n(reference" then
+    IO.eprintln "Error: the proof has a reference command, which kairos does not \
+      support; give the reference with --reference=<file> instead"
+    return 1
+  let reference ← o.reference.mapM IO.FS.readFile
+  let (parsed, tParse) ← timed fun _ =>
+    (match reference with
+    | none => (Eo.parseProof proof).map fun (assums, cmds) => (none, assums, cmds)
+    | some r => (Kairos.Reference.parseProof r proof).map fun p =>
+        (some p.assertions, p.assums, p.cmds) :
+      Except String (Option (List Term) × List Term × CCmdList))
   note s!"parse:       {ms tParse}"
   match parsed with
   | .error e =>
     IO.eprintln s!"Error parsing proof: {e}"
     return 1
-  | .ok (assums, cmds) =>
+  | .ok (assertions, assums, cmds) =>
+    if let some assertions := assertions then
+      let (inRef, tRef) ← timed fun _ => kairos_in_reference assertions assums
+      note s!"reference:   {ms tRef}  ({inRef})"
+      if !inRef then
+        let which := match firstNotInReference assertions assums with
+          | some i => s!"assumption {i + 1}"
+          | none => "an assumption"
+        IO.eprintln s!"Error: {which} of the proof is not an assertion of the reference \
+          (the proof must not declare the reference's symbols again)"
+        let out ← IO.getStdout
+        out.putStrLn Verdict.incorrect.word
+        out.flush
+        return Verdict.incorrect.status
     let F := logos_assumption_arglist assums
     if o.stats then
       match sharedInput F cmds with
@@ -124,7 +162,10 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
       else if !o.translation then pure Verdict.correct
       else
         let (tr, tT) ← timed fun _ =>
-          Kairos.Translate.kairos_check_translation assums cmds
+          match assertions with
+          | none => Kairos.Translate.kairos_check_translation assums cmds
+          | some assertions =>
+            Kairos.Translate.kairos_check_reference_translation assertions assums cmds
         note s!"translation: {ms tT}  ({tr})"
         pure (if tr then Verdict.correct else Verdict.incomplete)
     let out ← IO.getStdout
@@ -137,11 +178,17 @@ def parseArgs : List String → Opts → Option (Opts × String)
   | "--compare" :: r, o => parseArgs r { o with compare := true }
   | "--no-translation" :: r, o => parseArgs r { o with translation := false }
   | "--stats" :: r, o => parseArgs r { o with stats := true }
-  | [p], o => if p.startsWith "--" then none else some (o, p)
-  | _, _ => none
+  | a :: r, o =>
+    if a.startsWith "--reference=" then
+      if o.reference.isSome then none
+      else parseArgs r { o with reference := some (a.drop "--reference=".length).toString }
+    else match r with
+      | [] => if a.startsWith "--" then none else some (o, a)
+      | _ => none
+  | [], _ => none
 
 def main (args : List String) : IO UInt32 := do
   let some (o, path) := parseArgs args {}
-    | IO.eprintln "usage: kairos [--time] [--compare] [--no-translation] <path-to-proof-file>"
+    | IO.eprintln "usage: kairos [--time] [--compare] [--no-translation] [--reference=<file.smt2>] <path-to-proof-file>"
       return 1
   checkProof o path
