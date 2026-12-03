@@ -31,7 +31,7 @@ not trusted. `verification/KairosVerification/Statement.lean` checks in the
 build that the central statement depends on no definition of the verification
 project.
 
-`kairos-eoc` generates the term programs (1116 of 1145; none lifted, i.e.
+`kairos-eoc` generates the term programs (1131 of 1174; none lifted, i.e.
 computed by Logos on decoded arguments, and 24 native, i.e. Eunoia builtins
 and datatype helpers hand-written in `Kairos/Runtime/Lists.lean` and
 `Kairos/Runtime/Datatypes.lean` with their proofs; the generated file lists
