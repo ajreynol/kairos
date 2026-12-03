@@ -36,9 +36,8 @@ Options:
   are unsatisfiable. An assumption that is not an assertion is reported and
   the proof is `incorrect`.
 
-A `(reference ...)` command in the proof is not supported yet: Logos's parser
-ignores it, so a proof with one is refused rather than checked without its
-reference.
+A `(reference ...)` command in the proof is not supported: it is a parse error
+(Logos's parser rejects it); the reference is given only on the command line.
 -/
 
 open Eo Kairos.Checker
@@ -80,10 +79,6 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
     let t1 ← IO.monoNanosNow
     pure (s, (t1 - t0).toFloat / 1.0e6)
   note s!"read:        {ms tRead}"
-  if proof.startsWith "(reference" || proof.contains "\n(reference" then
-    IO.eprintln "Error: the proof has a reference command, which kairos does not \
-      support; give the reference with --reference=<file> instead"
-    return 1
   let reference ← o.reference.mapM IO.FS.readFile
   let (parsed, tParse) ← timed fun _ =>
     (match reference with

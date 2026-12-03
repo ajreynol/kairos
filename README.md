@@ -83,8 +83,8 @@ matters to what is concluded:
 is an assertion; `correct___kairos_check_reference` (soundness) that the
 assertions are then unsatisfiable. What is trusted becomes the reading of the
 reference: `Kairos/Reference.lean` and Logos's parser of terms. A
-`(reference ...)` command inside a proof is not supported yet; such a proof
-is refused.
+`(reference ...)` command inside a proof is not supported: it is a parse
+error, and the reference is given only with `--reference`.
 
 ## The translation side conditions
 

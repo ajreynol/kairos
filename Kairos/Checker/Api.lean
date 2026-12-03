@@ -35,7 +35,7 @@ def internCmds : CCmdList → K KCmdList
     pure (.cons c' cs')
 
 /-- Fuel for the checker: enough for any proof that fits in memory. -/
-def defaultFuel : Nat := 2 ^ 62
+@[noinline] def defaultFuel : Nat := 2 ^ 62
 
 /-- Intern the assumptions and the commands, then check. -/
 def kairos_check (fuel : Nat) (F : CArgList) (C : CCmdList) : K Bool := do

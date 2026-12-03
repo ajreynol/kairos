@@ -201,7 +201,8 @@ def prependF (m : @& Memo) : Nat → (h : SmtTerm) → (hT : SmtType) → (tail 
 end
 
 /-- Fuel for a run of misses: more than any term can need. -/
-def fuel : Nat := 2 ^ 62
+-- not inlined: the literal is a bignum to the compiler, built again from its digits at each use
+@[noinline] def fuel : Nat := 2 ^ 62
 
 /-- The type of the translation of `t`. -/
 @[inline] def tyOf (m : @& Memo) (t : Term) : {T // T = __smtx_typeof (__eo_to_smt t)} :=
