@@ -1113,13 +1113,6 @@ def kr__eo_cmd_step_proven_alpha_equiv (fuel : Nat) (S : KState) : KArgList → 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ _) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
-def kr__eo_cmd_step_proven_beta_reduce (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
-  | KArgList.nil, _ => pure 0
-  | (KArgList.cons a1 KArgList.nil), CIndexList.nil => do
-    k__eo_prog_beta_reduce fuel a1
-  | (KArgList.cons a1 KArgList.nil), (CIndexList.cons _ _) => pure 0
-  | (KArgList.cons _ (KArgList.cons _ _)), _ => pure 0
-
 def kr__eo_cmd_step_proven_quant_var_reordering (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
   | (KArgList.cons a1 KArgList.nil), CIndexList.nil => do
@@ -3635,38 +3628,6 @@ def kr__eo_cmd_step_proven_bv_sign_extend_eq_const_2 (fuel : Nat) (S : KState) :
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 (KArgList.cons a7 KArgList.nil))))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))))), _ => pure 0
 
-def kr__eo_cmd_step_proven_bv_zero_extend_eq_const_1 (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
-  | KArgList.nil, _ => pure 0
-  | (KArgList.cons _ KArgList.nil), _ => pure 0
-  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil)))), _ => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))))), _ => pure 0
-  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), CIndexList.nil => pure 0
-  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ CIndexList.nil) => pure 0
-  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1068 ← (k_state_proven_nth S n1)
-    let kt1072 ← (k_state_proven_nth S n2)
-    k__eo_prog_bv_zero_extend_eq_const_1 fuel a1 a2 a3 a4 a5 a6 kt1068 kt1072
-  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))))), _ => pure 0
-
-def kr__eo_cmd_step_proven_bv_zero_extend_eq_const_2 (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
-  | KArgList.nil, _ => pure 0
-  | (KArgList.cons _ KArgList.nil), _ => pure 0
-  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil)))), _ => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))))), _ => pure 0
-  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), CIndexList.nil => pure 0
-  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ CIndexList.nil) => pure 0
-  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1076 ← (k_state_proven_nth S n1)
-    let kt1080 ← (k_state_proven_nth S n2)
-    k__eo_prog_bv_zero_extend_eq_const_2 fuel a1 a2 a3 a4 a5 a6 kt1076 kt1080
-  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))))), _ => pure 0
-
 def kr__eo_cmd_step_proven_bv_zero_extend_ult_const_1 (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
   | (KArgList.cons _ KArgList.nil), _ => pure 0
@@ -3676,9 +3637,9 @@ def kr__eo_cmd_step_proven_bv_zero_extend_ult_const_1 (fuel : Nat) (S : KState) 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1084 ← (k_state_proven_nth S n1)
-    let kt1088 ← (k_state_proven_nth S n2)
-    k__eo_prog_bv_zero_extend_ult_const_1 fuel a1 a2 a3 a4 a5 kt1084 kt1088
+    let kt1068 ← (k_state_proven_nth S n1)
+    let kt1072 ← (k_state_proven_nth S n2)
+    k__eo_prog_bv_zero_extend_ult_const_1 fuel a1 a2 a3 a4 a5 kt1068 kt1072
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -3691,9 +3652,9 @@ def kr__eo_cmd_step_proven_bv_zero_extend_ult_const_2 (fuel : Nat) (S : KState) 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1092 ← (k_state_proven_nth S n1)
-    let kt1096 ← (k_state_proven_nth S n2)
-    k__eo_prog_bv_zero_extend_ult_const_2 fuel a1 a2 a3 a4 a5 kt1092 kt1096
+    let kt1076 ← (k_state_proven_nth S n1)
+    let kt1080 ← (k_state_proven_nth S n2)
+    k__eo_prog_bv_zero_extend_ult_const_2 fuel a1 a2 a3 a4 a5 kt1076 kt1080
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -3706,9 +3667,9 @@ def kr__eo_cmd_step_proven_bv_sign_extend_ult_const_1 (fuel : Nat) (S : KState) 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1100 ← (k_state_proven_nth S n1)
-    let kt1104 ← (k_state_proven_nth S n2)
-    k__eo_prog_bv_sign_extend_ult_const_1 fuel a1 a2 a3 a4 a5 kt1100 kt1104
+    let kt1084 ← (k_state_proven_nth S n1)
+    let kt1088 ← (k_state_proven_nth S n2)
+    k__eo_prog_bv_sign_extend_ult_const_1 fuel a1 a2 a3 a4 a5 kt1084 kt1088
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -3722,10 +3683,10 @@ def kr__eo_cmd_step_proven_bv_sign_extend_ult_const_2 (fuel : Nat) (S : KState) 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1108 ← (k_state_proven_nth S n1)
-    let kt1112 ← (k_state_proven_nth S n2)
-    let kt1116 ← (k_state_proven_nth S n3)
-    k__eo_prog_bv_sign_extend_ult_const_2 fuel a1 a2 a3 a4 a5 kt1108 kt1112 kt1116
+    let kt1092 ← (k_state_proven_nth S n1)
+    let kt1096 ← (k_state_proven_nth S n2)
+    let kt1100 ← (k_state_proven_nth S n3)
+    k__eo_prog_bv_sign_extend_ult_const_2 fuel a1 a2 a3 a4 a5 kt1092 kt1096 kt1100
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -3738,9 +3699,9 @@ def kr__eo_cmd_step_proven_bv_sign_extend_ult_const_3 (fuel : Nat) (S : KState) 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1120 ← (k_state_proven_nth S n1)
-    let kt1124 ← (k_state_proven_nth S n2)
-    k__eo_prog_bv_sign_extend_ult_const_3 fuel a1 a2 a3 a4 a5 kt1120 kt1124
+    let kt1104 ← (k_state_proven_nth S n1)
+    let kt1108 ← (k_state_proven_nth S n2)
+    k__eo_prog_bv_sign_extend_ult_const_3 fuel a1 a2 a3 a4 a5 kt1104 kt1108
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -3754,10 +3715,10 @@ def kr__eo_cmd_step_proven_bv_sign_extend_ult_const_4 (fuel : Nat) (S : KState) 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1128 ← (k_state_proven_nth S n1)
-    let kt1132 ← (k_state_proven_nth S n2)
-    let kt1136 ← (k_state_proven_nth S n3)
-    k__eo_prog_bv_sign_extend_ult_const_4 fuel a1 a2 a3 a4 a5 kt1128 kt1132 kt1136
+    let kt1112 ← (k_state_proven_nth S n1)
+    let kt1116 ← (k_state_proven_nth S n2)
+    let kt1120 ← (k_state_proven_nth S n3)
+    k__eo_prog_bv_sign_extend_ult_const_4 fuel a1 a2 a3 a4 a5 kt1112 kt1116 kt1120
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -3767,8 +3728,8 @@ def kr__eo_cmd_step_proven_sets_eq_singleton_emp (fuel : Nat) (S : KState) : KAr
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1140 ← (k_state_proven_nth S n1)
-    k__eo_prog_sets_eq_singleton_emp fuel a1 a2 a3 kt1140
+    let kt1124 ← (k_state_proven_nth S n1)
+    k__eo_prog_sets_eq_singleton_emp fuel a1 a2 a3 kt1124
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -3786,8 +3747,8 @@ def kr__eo_cmd_step_proven_sets_member_emp (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1144 ← (k_state_proven_nth S n1)
-    k__eo_prog_sets_member_emp fuel a1 a2 a3 kt1144
+    let kt1128 ← (k_state_proven_nth S n1)
+    k__eo_prog_sets_member_emp fuel a1 a2 a3 kt1128
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -3829,8 +3790,8 @@ def kr__eo_cmd_step_proven_sets_inter_emp1 (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1148 ← (k_state_proven_nth S n1)
-    k__eo_prog_sets_inter_emp1 fuel a1 a2 a3 kt1148
+    let kt1132 ← (k_state_proven_nth S n1)
+    k__eo_prog_sets_inter_emp1 fuel a1 a2 a3 kt1132
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -3840,8 +3801,8 @@ def kr__eo_cmd_step_proven_sets_inter_emp2 (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1152 ← (k_state_proven_nth S n1)
-    k__eo_prog_sets_inter_emp2 fuel a1 a2 a3 kt1152
+    let kt1136 ← (k_state_proven_nth S n1)
+    k__eo_prog_sets_inter_emp2 fuel a1 a2 a3 kt1136
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -3851,8 +3812,8 @@ def kr__eo_cmd_step_proven_sets_minus_emp1 (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1156 ← (k_state_proven_nth S n1)
-    k__eo_prog_sets_minus_emp1 fuel a1 a2 a3 kt1156
+    let kt1140 ← (k_state_proven_nth S n1)
+    k__eo_prog_sets_minus_emp1 fuel a1 a2 a3 kt1140
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -3862,8 +3823,8 @@ def kr__eo_cmd_step_proven_sets_minus_emp2 (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1160 ← (k_state_proven_nth S n1)
-    k__eo_prog_sets_minus_emp2 fuel a1 a2 a3 kt1160
+    let kt1144 ← (k_state_proven_nth S n1)
+    k__eo_prog_sets_minus_emp2 fuel a1 a2 a3 kt1144
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -3873,8 +3834,8 @@ def kr__eo_cmd_step_proven_sets_union_emp1 (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1164 ← (k_state_proven_nth S n1)
-    k__eo_prog_sets_union_emp1 fuel a1 a2 a3 kt1164
+    let kt1148 ← (k_state_proven_nth S n1)
+    k__eo_prog_sets_union_emp1 fuel a1 a2 a3 kt1148
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -3884,8 +3845,8 @@ def kr__eo_cmd_step_proven_sets_union_emp2 (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1168 ← (k_state_proven_nth S n1)
-    k__eo_prog_sets_union_emp2 fuel a1 a2 a3 kt1168
+    let kt1152 ← (k_state_proven_nth S n1)
+    k__eo_prog_sets_union_emp2 fuel a1 a2 a3 kt1152
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -3967,8 +3928,8 @@ def kr__eo_cmd_step_proven_str_eq_ctn_false (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1172 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_eq_ctn_false fuel a1 a2 a3 a4 kt1172
+    let kt1156 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_eq_ctn_false fuel a1 a2 a3 a4 kt1156
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -3977,8 +3938,8 @@ def kr__eo_cmd_step_proven_str_eq_ctn_full_false1 (fuel : Nat) (S : KState) : KA
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1176 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_eq_ctn_full_false1 fuel a1 a2 kt1176
+    let kt1160 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_eq_ctn_full_false1 fuel a1 a2 kt1160
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -3987,8 +3948,8 @@ def kr__eo_cmd_step_proven_str_eq_ctn_full_false2 (fuel : Nat) (S : KState) : KA
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1180 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_eq_ctn_full_false2 fuel a1 a2 kt1180
+    let kt1164 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_eq_ctn_full_false2 fuel a1 a2 kt1164
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -3997,8 +3958,8 @@ def kr__eo_cmd_step_proven_str_eq_len_false (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1184 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_eq_len_false fuel a1 a2 kt1184
+    let kt1168 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_eq_len_false fuel a1 a2 kt1168
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -4008,8 +3969,8 @@ def kr__eo_cmd_step_proven_str_substr_empty_str (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1188 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_empty_str fuel a1 a2 a3 kt1188
+    let kt1172 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_empty_str fuel a1 a2 a3 kt1172
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4020,8 +3981,8 @@ def kr__eo_cmd_step_proven_str_substr_empty_range (fuel : Nat) (S : KState) : KA
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1192 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_empty_range fuel a1 a2 a3 a4 kt1192
+    let kt1176 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_empty_range fuel a1 a2 a3 a4 kt1176
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4032,8 +3993,8 @@ def kr__eo_cmd_step_proven_str_substr_empty_start (fuel : Nat) (S : KState) : KA
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1196 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_empty_start fuel a1 a2 a3 a4 kt1196
+    let kt1180 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_empty_start fuel a1 a2 a3 a4 kt1180
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4044,8 +4005,8 @@ def kr__eo_cmd_step_proven_str_substr_empty_start_neg (fuel : Nat) (S : KState) 
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1200 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_empty_start_neg fuel a1 a2 a3 a4 kt1200
+    let kt1184 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_empty_start_neg fuel a1 a2 a3 a4 kt1184
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4058,8 +4019,8 @@ def kr__eo_cmd_step_proven_str_substr_substr_start_geq_len (fuel : Nat) (S : KSt
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1204 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_substr_start_geq_len fuel a1 a2 a3 a4 a5 a6 kt1204
+    let kt1188 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_substr_start_geq_len fuel a1 a2 a3 a4 a5 a6 kt1188
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))))), _ => pure 0
 
@@ -4072,10 +4033,10 @@ def kr__eo_cmd_step_proven_str_substr_eq_empty (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1208 ← (k_state_proven_nth S n1)
-    let kt1212 ← (k_state_proven_nth S n2)
-    let kt1216 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_substr_eq_empty fuel a1 a2 a3 a4 kt1208 kt1212 kt1216
+    let kt1192 ← (k_state_proven_nth S n1)
+    let kt1196 ← (k_state_proven_nth S n2)
+    let kt1200 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_substr_eq_empty fuel a1 a2 a3 a4 kt1192 kt1196 kt1200
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4086,9 +4047,9 @@ def kr__eo_cmd_step_proven_str_substr_z_eq_empty_leq (fuel : Nat) (S : KState) :
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1220 ← (k_state_proven_nth S n1)
-    let kt1224 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_substr_z_eq_empty_leq fuel a1 a2 a3 kt1220 kt1224
+    let kt1204 ← (k_state_proven_nth S n1)
+    let kt1208 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_substr_z_eq_empty_leq fuel a1 a2 a3 kt1204 kt1208
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4101,10 +4062,10 @@ def kr__eo_cmd_step_proven_str_substr_eq_empty_leq_len (fuel : Nat) (S : KState)
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1228 ← (k_state_proven_nth S n1)
-    let kt1232 ← (k_state_proven_nth S n2)
-    let kt1236 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_substr_eq_empty_leq_len fuel a1 a2 a3 a4 kt1228 kt1232 kt1236
+    let kt1212 ← (k_state_proven_nth S n1)
+    let kt1216 ← (k_state_proven_nth S n2)
+    let kt1220 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_substr_eq_empty_leq_len fuel a1 a2 a3 a4 kt1212 kt1216 kt1220
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4114,8 +4075,8 @@ def kr__eo_cmd_step_proven_str_len_replace_inv (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1240 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_len_replace_inv fuel a1 a2 a3 kt1240
+    let kt1224 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_len_replace_inv fuel a1 a2 a3 kt1224
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4125,8 +4086,8 @@ def kr__eo_cmd_step_proven_str_len_replace_all_inv (fuel : Nat) (S : KState) : K
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1244 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_len_replace_all_inv fuel a1 a2 a3 kt1244
+    let kt1228 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_len_replace_all_inv fuel a1 a2 a3 kt1228
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4145,8 +4106,8 @@ def kr__eo_cmd_step_proven_str_update_oob (fuel : Nat) (S : KState) : KArgList �
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1248 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_update_oob fuel a1 a2 a3 kt1248
+    let kt1232 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_update_oob fuel a1 a2 a3 kt1232
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4156,8 +4117,8 @@ def kr__eo_cmd_step_proven_str_update_rev (fuel : Nat) (S : KState) : KArgList �
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1252 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_update_rev fuel a1 a2 a3 kt1252
+    let kt1236 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_update_rev fuel a1 a2 a3 kt1236
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4168,9 +4129,9 @@ def kr__eo_cmd_step_proven_str_update_fit (fuel : Nat) (S : KState) : KArgList �
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1256 ← (k_state_proven_nth S n1)
-    let kt1260 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_update_fit fuel a1 a2 a3 kt1256 kt1260
+    let kt1240 ← (k_state_proven_nth S n1)
+    let kt1244 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_update_fit fuel a1 a2 a3 kt1240 kt1244
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4182,9 +4143,9 @@ def kr__eo_cmd_step_proven_str_update_concat_fit0 (fuel : Nat) (S : KState) : KA
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1264 ← (k_state_proven_nth S n1)
-    let kt1268 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_update_concat_fit0 fuel a1 a2 a3 a4 kt1264 kt1268
+    let kt1248 ← (k_state_proven_nth S n1)
+    let kt1252 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_update_concat_fit0 fuel a1 a2 a3 a4 kt1248 kt1252
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4198,9 +4159,9 @@ def kr__eo_cmd_step_proven_str_update_concat_fit (fuel : Nat) (S : KState) : KAr
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1272 ← (k_state_proven_nth S n1)
-    let kt1276 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_update_concat_fit fuel a1 a2 a3 a4 a5 a6 kt1272 kt1276
+    let kt1256 ← (k_state_proven_nth S n1)
+    let kt1260 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_update_concat_fit fuel a1 a2 a3 a4 a5 a6 kt1256 kt1260
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))))), _ => pure 0
 
@@ -4216,11 +4177,11 @@ def kr__eo_cmd_step_proven_str_update_in_first_concat (fuel : Nat) (S : KState) 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil))) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 (CIndexList.cons n4 CIndexList.nil)))) => do
-    let kt1280 ← (k_state_proven_nth S n1)
-    let kt1284 ← (k_state_proven_nth S n2)
-    let kt1288 ← (k_state_proven_nth S n3)
-    let kt1292 ← (k_state_proven_nth S n4)
-    k__eo_prog_str_update_in_first_concat fuel a1 a2 a3 a4 a5 a6 kt1280 kt1284 kt1288 kt1292
+    let kt1264 ← (k_state_proven_nth S n1)
+    let kt1268 ← (k_state_proven_nth S n2)
+    let kt1272 ← (k_state_proven_nth S n3)
+    let kt1276 ← (k_state_proven_nth S n4)
+    k__eo_prog_str_update_in_first_concat fuel a1 a2 a3 a4 a5 a6 kt1264 kt1268 kt1272 kt1276
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 (KArgList.cons a6 KArgList.nil)))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))))), _ => pure 0
 
@@ -4232,10 +4193,10 @@ def kr__eo_cmd_step_proven_str_len_substr_in_range (fuel : Nat) (S : KState) : K
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1296 ← (k_state_proven_nth S n1)
-    let kt1300 ← (k_state_proven_nth S n2)
-    let kt1304 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_len_substr_in_range fuel a1 a2 a3 kt1296 kt1300 kt1304
+    let kt1280 ← (k_state_proven_nth S n1)
+    let kt1284 ← (k_state_proven_nth S n2)
+    let kt1288 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_len_substr_in_range fuel a1 a2 a3 kt1280 kt1284 kt1288
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4247,9 +4208,9 @@ def kr__eo_cmd_step_proven_str_concat_clash (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1308 ← (k_state_proven_nth S n1)
-    let kt1312 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_concat_clash fuel a1 a2 a3 a4 kt1308 kt1312
+    let kt1292 ← (k_state_proven_nth S n1)
+    let kt1296 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_concat_clash fuel a1 a2 a3 a4 kt1292 kt1296
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4261,9 +4222,9 @@ def kr__eo_cmd_step_proven_str_concat_clash_rev (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1316 ← (k_state_proven_nth S n1)
-    let kt1320 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_concat_clash_rev fuel a1 a2 a3 a4 kt1316 kt1320
+    let kt1300 ← (k_state_proven_nth S n1)
+    let kt1304 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_concat_clash_rev fuel a1 a2 a3 a4 kt1300 kt1304
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4274,9 +4235,9 @@ def kr__eo_cmd_step_proven_str_concat_clash2 (fuel : Nat) (S : KState) : KArgLis
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1324 ← (k_state_proven_nth S n1)
-    let kt1328 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_concat_clash2 fuel a1 a2 a3 kt1324 kt1328
+    let kt1308 ← (k_state_proven_nth S n1)
+    let kt1312 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_concat_clash2 fuel a1 a2 a3 kt1308 kt1312
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4287,9 +4248,9 @@ def kr__eo_cmd_step_proven_str_concat_clash2_rev (fuel : Nat) (S : KState) : KAr
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1332 ← (k_state_proven_nth S n1)
-    let kt1336 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_concat_clash2_rev fuel a1 a2 a3 kt1332 kt1336
+    let kt1316 ← (k_state_proven_nth S n1)
+    let kt1320 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_concat_clash2_rev fuel a1 a2 a3 kt1316 kt1320
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4356,8 +4317,8 @@ def kr__eo_cmd_step_proven_str_prefixof_eq (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1340 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_prefixof_eq fuel a1 a2 kt1340
+    let kt1324 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_prefixof_eq fuel a1 a2 kt1324
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -4366,8 +4327,8 @@ def kr__eo_cmd_step_proven_str_suffixof_eq (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1344 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_suffixof_eq fuel a1 a2 kt1344
+    let kt1328 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_suffixof_eq fuel a1 a2 kt1328
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -4376,8 +4337,8 @@ def kr__eo_cmd_step_proven_str_prefixof_one (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1348 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_prefixof_one fuel a1 a2 kt1348
+    let kt1332 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_prefixof_one fuel a1 a2 kt1332
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -4386,8 +4347,8 @@ def kr__eo_cmd_step_proven_str_suffixof_one (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1352 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_suffixof_one fuel a1 a2 kt1352
+    let kt1336 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_suffixof_one fuel a1 a2 kt1336
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -4401,10 +4362,10 @@ def kr__eo_cmd_step_proven_str_substr_combine1 (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1356 ← (k_state_proven_nth S n1)
-    let kt1360 ← (k_state_proven_nth S n2)
-    let kt1364 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_substr_combine1 fuel a1 a2 a3 a4 a5 kt1356 kt1360 kt1364
+    let kt1340 ← (k_state_proven_nth S n1)
+    let kt1344 ← (k_state_proven_nth S n2)
+    let kt1348 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_substr_combine1 fuel a1 a2 a3 a4 a5 kt1340 kt1344 kt1348
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -4418,10 +4379,10 @@ def kr__eo_cmd_step_proven_str_substr_combine2 (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1368 ← (k_state_proven_nth S n1)
-    let kt1372 ← (k_state_proven_nth S n2)
-    let kt1376 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_substr_combine2 fuel a1 a2 a3 a4 a5 kt1368 kt1372 kt1376
+    let kt1352 ← (k_state_proven_nth S n1)
+    let kt1356 ← (k_state_proven_nth S n2)
+    let kt1360 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_substr_combine2 fuel a1 a2 a3 a4 a5 kt1352 kt1356 kt1360
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -4435,10 +4396,10 @@ def kr__eo_cmd_step_proven_str_substr_combine3 (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1380 ← (k_state_proven_nth S n1)
-    let kt1384 ← (k_state_proven_nth S n2)
-    let kt1388 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_substr_combine3 fuel a1 a2 a3 a4 a5 kt1380 kt1384 kt1388
+    let kt1364 ← (k_state_proven_nth S n1)
+    let kt1368 ← (k_state_proven_nth S n2)
+    let kt1372 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_substr_combine3 fuel a1 a2 a3 a4 a5 kt1364 kt1368 kt1372
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -4452,10 +4413,10 @@ def kr__eo_cmd_step_proven_str_substr_combine4 (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1392 ← (k_state_proven_nth S n1)
-    let kt1396 ← (k_state_proven_nth S n2)
-    let kt1400 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_substr_combine4 fuel a1 a2 a3 a4 a5 kt1392 kt1396 kt1400
+    let kt1376 ← (k_state_proven_nth S n1)
+    let kt1380 ← (k_state_proven_nth S n2)
+    let kt1384 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_substr_combine4 fuel a1 a2 a3 a4 a5 kt1376 kt1380 kt1384
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -4467,9 +4428,9 @@ def kr__eo_cmd_step_proven_str_substr_concat1 (fuel : Nat) (S : KState) : KArgLi
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1404 ← (k_state_proven_nth S n1)
-    let kt1408 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_substr_concat1 fuel a1 a2 a3 a4 kt1404 kt1408
+    let kt1388 ← (k_state_proven_nth S n1)
+    let kt1392 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_substr_concat1 fuel a1 a2 a3 a4 kt1388 kt1392
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4481,8 +4442,8 @@ def kr__eo_cmd_step_proven_str_substr_concat2 (fuel : Nat) (S : KState) : KArgLi
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil)))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1412 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_concat2 fuel a1 a2 a3 a4 a5 kt1412
+    let kt1396 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_concat2 fuel a1 a2 a3 a4 a5 kt1396
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -4494,9 +4455,9 @@ def kr__eo_cmd_step_proven_str_substr_replace (fuel : Nat) (S : KState) : KArgLi
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1416 ← (k_state_proven_nth S n1)
-    let kt1420 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_substr_replace fuel a1 a2 a3 a4 kt1416 kt1420
+    let kt1400 ← (k_state_proven_nth S n1)
+    let kt1404 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_substr_replace fuel a1 a2 a3 a4 kt1400 kt1404
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4505,8 +4466,8 @@ def kr__eo_cmd_step_proven_str_substr_full (fuel : Nat) (S : KState) : KArgList 
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1424 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_full fuel a1 a2 kt1424
+    let kt1408 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_full fuel a1 a2 kt1408
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -4515,8 +4476,8 @@ def kr__eo_cmd_step_proven_str_substr_full_eq (fuel : Nat) (S : KState) : KArgLi
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1428 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_full_eq fuel a1 a2 kt1428
+    let kt1412 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_full_eq fuel a1 a2 kt1412
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -4534,8 +4495,8 @@ def kr__eo_cmd_step_proven_str_contains_concat_find (fuel : Nat) (S : KState) : 
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1432 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_contains_concat_find fuel a1 a2 a3 a4 kt1432
+    let kt1416 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_concat_find fuel a1 a2 a3 a4 kt1416
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4546,8 +4507,8 @@ def kr__eo_cmd_step_proven_str_contains_concat_find_contra (fuel : Nat) (S : KSt
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1436 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_contains_concat_find_contra fuel a1 a2 a3 a4 kt1436
+    let kt1420 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_concat_find_contra fuel a1 a2 a3 a4 kt1420
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4558,8 +4519,8 @@ def kr__eo_cmd_step_proven_str_contains_split_char (fuel : Nat) (S : KState) : K
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1440 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_contains_split_char fuel a1 a2 a3 a4 kt1440
+    let kt1424 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_split_char fuel a1 a2 a3 a4 kt1424
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4568,8 +4529,8 @@ def kr__eo_cmd_step_proven_str_contains_leq_len_eq (fuel : Nat) (S : KState) : K
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1444 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_contains_leq_len_eq fuel a1 a2 kt1444
+    let kt1428 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_leq_len_eq fuel a1 a2 kt1428
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -4578,10 +4539,48 @@ def kr__eo_cmd_step_proven_str_contains_emp (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1448 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_contains_emp fuel a1 a2 kt1448
+    let kt1432 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_emp fuel a1 a2 kt1432
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
+
+def kr__eo_cmd_step_proven_str_contains_cnst_split_leq_one (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
+    let kt1436 ← (k_state_proven_nth S n1)
+    let kt1440 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_contains_cnst_split_leq_one fuel a1 a2 a3 a4 kt1436 kt1440
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
+
+def kr__eo_cmd_step_proven_str_contains_strip_from_int_pre (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
+    let kt1444 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_strip_from_int_pre fuel a1 a2 a3 a4 kt1444
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
+
+def kr__eo_cmd_step_proven_str_contains_strip_from_int_post (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
+    let kt1448 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_strip_from_int_post fuel a1 a2 a3 a4 kt1448
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
 def kr__eo_cmd_step_proven_str_contains_char (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
@@ -4878,6 +4877,66 @@ def kr__eo_cmd_step_proven_str_indexof_oob2 (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
+def kr__eo_cmd_step_proven_str_indexof_len (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
+    let kt1544 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_indexof_len fuel a1 a2 a3 kt1544
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
+
+def kr__eo_cmd_step_proven_str_indexof_strip_char_pre (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
+    let kt1548 ← (k_state_proven_nth S n1)
+    let kt1552 ← (k_state_proven_nth S n2)
+    let kt1556 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_indexof_strip_char_pre fuel a1 a2 a3 a4 kt1548 kt1552 kt1556
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
+
+def kr__eo_cmd_step_proven_str_indexof_strip_prefix_len (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
+    let kt1560 ← (k_state_proven_nth S n1)
+    let kt1564 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_indexof_strip_prefix_len fuel a1 a2 a3 a4 kt1560 kt1564
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
+
+def kr__eo_cmd_step_proven_str_indexof_strip_sym_len (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil)))), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil))) => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 (CIndexList.cons n4 CIndexList.nil)))) => do
+    let kt1568 ← (k_state_proven_nth S n1)
+    let kt1572 ← (k_state_proven_nth S n2)
+    let kt1576 ← (k_state_proven_nth S n3)
+    let kt1580 ← (k_state_proven_nth S n4)
+    k__eo_prog_str_indexof_strip_sym_len fuel a1 a2 a3 a4 a5 kt1568 kt1572 kt1576 kt1580
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))))) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
+
 def kr__eo_cmd_step_proven_str_indexof_contains_pre (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
   | (KArgList.cons _ KArgList.nil), _ => pure 0
@@ -4886,9 +4945,9 @@ def kr__eo_cmd_step_proven_str_indexof_contains_pre (fuel : Nat) (S : KState) : 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1544 ← (k_state_proven_nth S n1)
-    let kt1548 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_indexof_contains_pre fuel a1 a2 a3 a4 kt1544 kt1548
+    let kt1584 ← (k_state_proven_nth S n1)
+    let kt1588 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_indexof_contains_pre fuel a1 a2 a3 a4 kt1584 kt1588
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4920,9 +4979,9 @@ def kr__eo_cmd_step_proven_str_indexof_len_oob (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1552 ← (k_state_proven_nth S n1)
-    let kt1556 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_indexof_len_oob fuel a1 a2 a3 a4 a5 kt1552 kt1556
+    let kt1592 ← (k_state_proven_nth S n1)
+    let kt1596 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_indexof_len_oob fuel a1 a2 a3 a4 a5 kt1592 kt1596
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -4935,9 +4994,9 @@ def kr__eo_cmd_step_proven_str_indexof_len_oob2 (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1560 ← (k_state_proven_nth S n1)
-    let kt1564 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_indexof_len_oob2 fuel a1 a2 a3 a4 a5 kt1560 kt1564
+    let kt1600 ← (k_state_proven_nth S n1)
+    let kt1604 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_indexof_len_oob2 fuel a1 a2 a3 a4 a5 kt1600 kt1604
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -4949,10 +5008,10 @@ def kr__eo_cmd_step_proven_str_indexof_find_emp (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1568 ← (k_state_proven_nth S n1)
-    let kt1572 ← (k_state_proven_nth S n2)
-    let kt1576 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_indexof_find_emp fuel a1 a2 a3 kt1568 kt1572 kt1576
+    let kt1608 ← (k_state_proven_nth S n1)
+    let kt1612 ← (k_state_proven_nth S n2)
+    let kt1616 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_indexof_find_emp fuel a1 a2 a3 kt1608 kt1612 kt1616
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -4965,10 +5024,10 @@ def kr__eo_cmd_step_proven_str_indexof_eq_irr (fuel : Nat) (S : KState) : KArgLi
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1580 ← (k_state_proven_nth S n1)
-    let kt1584 ← (k_state_proven_nth S n2)
-    let kt1588 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_indexof_eq_irr fuel a1 a2 a3 a4 kt1580 kt1584 kt1588
+    let kt1620 ← (k_state_proven_nth S n1)
+    let kt1624 ← (k_state_proven_nth S n2)
+    let kt1628 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_indexof_eq_irr fuel a1 a2 a3 a4 kt1620 kt1624 kt1628
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -4988,10 +5047,10 @@ def kr__eo_cmd_step_proven_str_indexof_re_emp_re (fuel : Nat) (S : KState) : KAr
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1592 ← (k_state_proven_nth S n1)
-    let kt1596 ← (k_state_proven_nth S n2)
-    let kt1600 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_indexof_re_emp_re fuel a1 a2 a3 kt1592 kt1596 kt1600
+    let kt1632 ← (k_state_proven_nth S n1)
+    let kt1636 ← (k_state_proven_nth S n2)
+    let kt1640 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_indexof_re_emp_re fuel a1 a2 a3 kt1632 kt1636 kt1640
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5076,9 +5135,9 @@ def kr__eo_cmd_step_proven_str_to_int_concat_neg_one (fuel : Nat) (S : KState) :
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1604 ← (k_state_proven_nth S n1)
-    let kt1608 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_to_int_concat_neg_one fuel a1 a2 a3 kt1604 kt1608
+    let kt1644 ← (k_state_proven_nth S n1)
+    let kt1648 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_to_int_concat_neg_one fuel a1 a2 a3 kt1644 kt1648
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5103,6 +5162,13 @@ def kr__eo_cmd_step_proven_str_leq_empty_eq (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons a1 KArgList.nil), (CIndexList.cons _ _) => pure 0
   | (KArgList.cons _ (KArgList.cons _ _)), _ => pure 0
 
+def kr__eo_cmd_step_proven_str_leq_id (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons a1 KArgList.nil), CIndexList.nil => do
+    k__eo_prog_str_leq_id fuel a1
+  | (KArgList.cons a1 KArgList.nil), (CIndexList.cons _ _) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ _)), _ => pure 0
+
 def kr__eo_cmd_step_proven_str_leq_concat_false (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
   | (KArgList.cons _ KArgList.nil), _ => pure 0
@@ -5112,9 +5178,9 @@ def kr__eo_cmd_step_proven_str_leq_concat_false (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1612 ← (k_state_proven_nth S n1)
-    let kt1616 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_leq_concat_false fuel a1 a2 a3 a4 a5 kt1612 kt1616
+    let kt1652 ← (k_state_proven_nth S n1)
+    let kt1656 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_leq_concat_false fuel a1 a2 a3 a4 a5 kt1652 kt1656
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -5128,10 +5194,10 @@ def kr__eo_cmd_step_proven_str_leq_concat_true (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1620 ← (k_state_proven_nth S n1)
-    let kt1624 ← (k_state_proven_nth S n2)
-    let kt1628 ← (k_state_proven_nth S n3)
-    k__eo_prog_str_leq_concat_true fuel a1 a2 a3 a4 a5 kt1620 kt1624 kt1628
+    let kt1660 ← (k_state_proven_nth S n1)
+    let kt1664 ← (k_state_proven_nth S n2)
+    let kt1668 ← (k_state_proven_nth S n3)
+    k__eo_prog_str_leq_concat_true fuel a1 a2 a3 a4 a5 kt1660 kt1664 kt1668
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -5142,9 +5208,9 @@ def kr__eo_cmd_step_proven_str_leq_concat_base_1 (fuel : Nat) (S : KState) : KAr
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1632 ← (k_state_proven_nth S n1)
-    let kt1636 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_leq_concat_base_1 fuel a1 a2 a3 kt1632 kt1636
+    let kt1672 ← (k_state_proven_nth S n1)
+    let kt1676 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_leq_concat_base_1 fuel a1 a2 a3 kt1672 kt1676
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5155,9 +5221,9 @@ def kr__eo_cmd_step_proven_str_leq_concat_base_2 (fuel : Nat) (S : KState) : KAr
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1640 ← (k_state_proven_nth S n1)
-    let kt1644 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_leq_concat_base_2 fuel a1 a2 a3 kt1640 kt1644
+    let kt1680 ← (k_state_proven_nth S n1)
+    let kt1684 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_leq_concat_base_2 fuel a1 a2 a3 kt1680 kt1684
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5175,9 +5241,9 @@ def kr__eo_cmd_step_proven_str_from_int_no_ctn_nondigit (fuel : Nat) (S : KState
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1648 ← (k_state_proven_nth S n1)
-    let kt1652 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_from_int_no_ctn_nondigit fuel a1 a2 kt1648 kt1652
+    let kt1688 ← (k_state_proven_nth S n1)
+    let kt1692 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_from_int_no_ctn_nondigit fuel a1 a2 kt1688 kt1692
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -5188,8 +5254,8 @@ def kr__eo_cmd_step_proven_str_substr_ctn_contra (fuel : Nat) (S : KState) : KAr
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1656 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_ctn_contra fuel a1 a2 a3 a4 kt1656
+    let kt1696 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_ctn_contra fuel a1 a2 a3 a4 kt1696
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5210,9 +5276,9 @@ def kr__eo_cmd_step_proven_str_replace_dual_ctn (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1660 ← (k_state_proven_nth S n1)
-    let kt1664 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_replace_dual_ctn fuel a1 a2 a3 a4 kt1660 kt1664
+    let kt1700 ← (k_state_proven_nth S n1)
+    let kt1704 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_replace_dual_ctn fuel a1 a2 a3 a4 kt1700 kt1704
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5224,9 +5290,9 @@ def kr__eo_cmd_step_proven_str_replace_dual_ctn_false (fuel : Nat) (S : KState) 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1668 ← (k_state_proven_nth S n1)
-    let kt1672 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_replace_dual_ctn_false fuel a1 a2 a3 a4 kt1668 kt1672
+    let kt1708 ← (k_state_proven_nth S n1)
+    let kt1712 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_replace_dual_ctn_false fuel a1 a2 a3 a4 kt1708 kt1712
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5244,8 +5310,8 @@ def kr__eo_cmd_step_proven_str_replace_emp_ctn_src (fuel : Nat) (S : KState) : K
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1676 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_replace_emp_ctn_src fuel a1 a2 a3 kt1676
+    let kt1716 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_replace_emp_ctn_src fuel a1 a2 a3 kt1716
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5255,8 +5321,8 @@ def kr__eo_cmd_step_proven_str_substr_char_start_eq_len (fuel : Nat) (S : KState
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1680 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_char_start_eq_len fuel a1 a2 a3 kt1680
+    let kt1720 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_char_start_eq_len fuel a1 a2 a3 kt1720
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5268,9 +5334,9 @@ def kr__eo_cmd_step_proven_str_contains_repl_char (fuel : Nat) (S : KState) : KA
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1684 ← (k_state_proven_nth S n1)
-    let kt1688 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_contains_repl_char fuel a1 a2 a3 a4 kt1684 kt1688
+    let kt1724 ← (k_state_proven_nth S n1)
+    let kt1728 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_contains_repl_char fuel a1 a2 a3 a4 kt1724 kt1728
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5280,8 +5346,19 @@ def kr__eo_cmd_step_proven_str_contains_repl_self_tgt_char (fuel : Nat) (S : KSt
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1692 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_contains_repl_self_tgt_char fuel a1 a2 a3 kt1692
+    let kt1732 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_repl_self_tgt_char fuel a1 a2 a3 kt1732
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
+
+def kr__eo_cmd_step_proven_str_contains_repl_self_tgt_leq_one (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
+    let kt1736 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_contains_repl_self_tgt_leq_one fuel a1 a2 a3 kt1736
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5307,8 +5384,8 @@ def kr__eo_cmd_step_proven_str_repl_repl_len_id (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1696 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_repl_repl_len_id fuel a1 a2 kt1696
+    let kt1740 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_repl_repl_len_id fuel a1 a2 kt1740
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -5319,8 +5396,8 @@ def kr__eo_cmd_step_proven_str_repl_repl_src_tgt_no_ctn (fuel : Nat) (S : KState
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1700 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_repl_repl_src_tgt_no_ctn fuel a1 a2 a3 a4 kt1700
+    let kt1744 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_repl_repl_src_tgt_no_ctn fuel a1 a2 a3 a4 kt1744
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5339,8 +5416,8 @@ def kr__eo_cmd_step_proven_str_repl_repl_tgt_no_ctn (fuel : Nat) (S : KState) : 
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1704 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_repl_repl_tgt_no_ctn fuel a1 a2 a3 a4 kt1704
+    let kt1748 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_repl_repl_tgt_no_ctn fuel a1 a2 a3 a4 kt1748
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5359,8 +5436,8 @@ def kr__eo_cmd_step_proven_str_repl_repl_src_inv_no_ctn1 (fuel : Nat) (S : KStat
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1708 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_repl_repl_src_inv_no_ctn1 fuel a1 a2 a3 kt1708
+    let kt1752 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_repl_repl_src_inv_no_ctn1 fuel a1 a2 a3 kt1752
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5370,8 +5447,8 @@ def kr__eo_cmd_step_proven_str_repl_repl_src_inv_no_ctn2 (fuel : Nat) (S : KStat
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1712 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_repl_repl_src_inv_no_ctn2 fuel a1 a2 a3 kt1712
+    let kt1756 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_repl_repl_src_inv_no_ctn2 fuel a1 a2 a3 kt1756
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5384,9 +5461,9 @@ def kr__eo_cmd_step_proven_str_repl_repl_src_inv_no_ctn3 (fuel : Nat) (S : KStat
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1716 ← (k_state_proven_nth S n1)
-    let kt1720 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_repl_repl_src_inv_no_ctn3 fuel a1 a2 a3 a4 a5 kt1716 kt1720
+    let kt1760 ← (k_state_proven_nth S n1)
+    let kt1764 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_repl_repl_src_inv_no_ctn3 fuel a1 a2 a3 a4 a5 kt1760 kt1764
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -5405,8 +5482,8 @@ def kr__eo_cmd_step_proven_str_repl_repl_dual_ite1 (fuel : Nat) (S : KState) : K
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1724 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_repl_repl_dual_ite1 fuel a1 a2 a3 a4 kt1724
+    let kt1768 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_repl_repl_dual_ite1 fuel a1 a2 a3 a4 kt1768
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5418,9 +5495,9 @@ def kr__eo_cmd_step_proven_str_repl_repl_dual_ite2 (fuel : Nat) (S : KState) : K
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1728 ← (k_state_proven_nth S n1)
-    let kt1732 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_repl_repl_dual_ite2 fuel a1 a2 a3 a4 kt1728 kt1732
+    let kt1772 ← (k_state_proven_nth S n1)
+    let kt1776 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_repl_repl_dual_ite2 fuel a1 a2 a3 a4 kt1772 kt1776
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5431,21 +5508,21 @@ def kr__eo_cmd_step_proven_str_repl_repl_lookahead_id_simp (fuel : Nat) (S : KSt
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1736 ← (k_state_proven_nth S n1)
-    let kt1740 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_repl_repl_lookahead_id_simp fuel a1 a2 a3 kt1736 kt1740
+    let kt1780 ← (k_state_proven_nth S n1)
+    let kt1784 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_repl_repl_lookahead_id_simp fuel a1 a2 a3 kt1780 kt1784
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
 def kr__eo_cmd_step_proven_re_all_elim (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, CIndexList.nil => do
-    let kt1744 ← (intern (.UOp UserOp.eq))
-    let kt1748 ← (intern (.UOp UserOp.re_all))
-    let kt1752 ← (intern (.Apply kt1744 kt1748))
-    let kt1756 ← (intern (.UOp UserOp.re_mult))
-    let kt1760 ← (intern (.UOp UserOp.re_allchar))
-    let kt1764 ← (intern (.Apply kt1756 kt1760))
-    intern (.Apply kt1752 kt1764)
+    let kt1788 ← (intern (.UOp UserOp.eq))
+    let kt1792 ← (intern (.UOp UserOp.re_all))
+    let kt1796 ← (intern (.Apply kt1788 kt1792))
+    let kt1800 ← (intern (.UOp UserOp.re_mult))
+    let kt1804 ← (intern (.UOp UserOp.re_allchar))
+    let kt1808 ← (intern (.Apply kt1800 kt1804))
+    intern (.Apply kt1796 kt1808)
   | KArgList.nil, (CIndexList.cons _ _) => pure 0
   | (KArgList.cons _ _), _ => pure 0
 
@@ -5503,8 +5580,8 @@ def kr__eo_cmd_step_proven_re_concat_star_nullable1 (fuel : Nat) (S : KState) : 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1768 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_concat_star_nullable1 fuel a1 a2 a3 kt1768
+    let kt1812 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_concat_star_nullable1 fuel a1 a2 a3 kt1812
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5514,8 +5591,8 @@ def kr__eo_cmd_step_proven_re_concat_star_nullable2 (fuel : Nat) (S : KState) : 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1772 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_concat_star_nullable2 fuel a1 a2 a3 kt1772
+    let kt1816 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_concat_star_nullable2 fuel a1 a2 a3 kt1816
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5540,12 +5617,24 @@ def kr__eo_cmd_step_proven_re_union_all (fuel : Nat) (S : KState) : KArgList →
 def kr__eo_cmd_step_proven_re_union_const_elim (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
   | (KArgList.cons _ KArgList.nil), _ => pure 0
-  | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
-  | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1776 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_union_const_elim fuel a1 a2 kt1776
-  | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
-  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
+    let kt1820 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_union_const_elim fuel a1 a2 a3 kt1820
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
+
+def kr__eo_cmd_step_proven_re_inter_const_elim (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
+    let kt1824 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_inter_const_elim fuel a1 a2 a3 kt1824
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
 def kr__eo_cmd_step_proven_re_inter_all (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
@@ -5557,28 +5646,28 @@ def kr__eo_cmd_step_proven_re_inter_all (fuel : Nat) (S : KState) : KArgList →
 
 def kr__eo_cmd_step_proven_re_star_none (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, CIndexList.nil => do
-    let kt1780 ← (intern (.UOp UserOp.eq))
-    let kt1784 ← (intern (.UOp UserOp.re_mult))
-    let kt1788 ← (intern (.UOp UserOp.re_none))
-    let kt1792 ← (intern (.Apply kt1784 kt1788))
-    let kt1796 ← (intern (.Apply kt1780 kt1792))
-    let kt1800 ← (intern (.UOp UserOp.str_to_re))
-    let kt1804 ← (intern (.String []))
-    let kt1808 ← (intern (.Apply kt1800 kt1804))
-    intern (.Apply kt1796 kt1808)
+    let kt1828 ← (intern (.UOp UserOp.eq))
+    let kt1832 ← (intern (.UOp UserOp.re_mult))
+    let kt1836 ← (intern (.UOp UserOp.re_none))
+    let kt1840 ← (intern (.Apply kt1832 kt1836))
+    let kt1844 ← (intern (.Apply kt1828 kt1840))
+    let kt1848 ← (intern (.UOp UserOp.str_to_re))
+    let kt1852 ← (intern (.String []))
+    let kt1856 ← (intern (.Apply kt1848 kt1852))
+    intern (.Apply kt1844 kt1856)
   | KArgList.nil, (CIndexList.cons _ _) => pure 0
   | (KArgList.cons _ _), _ => pure 0
 
 def kr__eo_cmd_step_proven_re_star_emp (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, CIndexList.nil => do
-    let kt1812 ← (intern (.UOp UserOp.eq))
-    let kt1816 ← (intern (.UOp UserOp.re_mult))
-    let kt1820 ← (intern (.UOp UserOp.str_to_re))
-    let kt1824 ← (intern (.String []))
-    let kt1828 ← (intern (.Apply kt1820 kt1824))
-    let kt1832 ← (intern (.Apply kt1816 kt1828))
-    let kt1836 ← (intern (.Apply kt1812 kt1832))
-    intern (.Apply kt1836 kt1828)
+    let kt1860 ← (intern (.UOp UserOp.eq))
+    let kt1864 ← (intern (.UOp UserOp.re_mult))
+    let kt1868 ← (intern (.UOp UserOp.str_to_re))
+    let kt1872 ← (intern (.String []))
+    let kt1876 ← (intern (.Apply kt1868 kt1872))
+    let kt1880 ← (intern (.Apply kt1864 kt1876))
+    let kt1884 ← (intern (.Apply kt1860 kt1880))
+    intern (.Apply kt1884 kt1876)
   | KArgList.nil, (CIndexList.cons _ _) => pure 0
   | (KArgList.cons _ _), _ => pure 0
 
@@ -5593,8 +5682,8 @@ def kr__eo_cmd_step_proven_re_range_refl (fuel : Nat) (S : KState) : KArgList �
   | KArgList.nil, _ => pure 0
   | (KArgList.cons a1 KArgList.nil), CIndexList.nil => pure 0
   | (KArgList.cons a1 KArgList.nil), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1840 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_range_refl fuel a1 kt1840
+    let kt1888 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_range_refl fuel a1 kt1888
   | (KArgList.cons a1 KArgList.nil), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ _)), _ => pure 0
 
@@ -5605,10 +5694,10 @@ def kr__eo_cmd_step_proven_re_range_emp (fuel : Nat) (S : KState) : KArgList →
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ CIndexList.nil)) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 (CIndexList.cons n2 (CIndexList.cons n3 CIndexList.nil))) => do
-    let kt1844 ← (k_state_proven_nth S n1)
-    let kt1848 ← (k_state_proven_nth S n2)
-    let kt1852 ← (k_state_proven_nth S n3)
-    k__eo_prog_re_range_emp fuel a1 a2 kt1844 kt1848 kt1852
+    let kt1892 ← (k_state_proven_nth S n1)
+    let kt1896 ← (k_state_proven_nth S n2)
+    let kt1900 ← (k_state_proven_nth S n3)
+    k__eo_prog_re_range_emp fuel a1 a2 kt1892 kt1896 kt1900
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _)))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -5617,8 +5706,8 @@ def kr__eo_cmd_step_proven_re_range_non_singleton_1 (fuel : Nat) (S : KState) : 
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1856 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_range_non_singleton_1 fuel a1 a2 kt1856
+    let kt1904 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_range_non_singleton_1 fuel a1 a2 kt1904
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -5627,8 +5716,8 @@ def kr__eo_cmd_step_proven_re_range_non_singleton_2 (fuel : Nat) (S : KState) : 
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1860 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_range_non_singleton_2 fuel a1 a2 kt1860
+    let kt1908 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_range_non_singleton_2 fuel a1 a2 kt1908
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -5654,8 +5743,8 @@ def kr__eo_cmd_step_proven_re_loop_neg (fuel : Nat) (S : KState) : KArgList → 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1864 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_loop_neg fuel a1 a2 a3 kt1864
+    let kt1912 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_loop_neg fuel a1 a2 a3 kt1912
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5666,9 +5755,9 @@ def kr__eo_cmd_step_proven_re_loop_star (fuel : Nat) (S : KState) : KArgList →
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1868 ← (k_state_proven_nth S n1)
-    let kt1872 ← (k_state_proven_nth S n2)
-    k__eo_prog_re_loop_star fuel a1 a2 a3 kt1868 kt1872
+    let kt1916 ← (k_state_proven_nth S n1)
+    let kt1920 ← (k_state_proven_nth S n2)
+    k__eo_prog_re_loop_star fuel a1 a2 a3 kt1916 kt1920
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5678,8 +5767,8 @@ def kr__eo_cmd_step_proven_re_inter_cstring (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1876 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_inter_cstring fuel a1 a2 a3 kt1876
+    let kt1924 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_inter_cstring fuel a1 a2 a3 kt1924
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5689,10 +5778,23 @@ def kr__eo_cmd_step_proven_re_inter_cstring_neg (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1880 ← (k_state_proven_nth S n1)
-    k__eo_prog_re_inter_cstring_neg fuel a1 a2 a3 kt1880
+    let kt1928 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_inter_cstring_neg fuel a1 a2 a3 kt1928
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
+
+def kr__eo_cmd_step_proven_re_inter_const_const_conflict (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil)))), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 CIndexList.nil) => do
+    let kt1932 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_inter_const_const_conflict fuel a1 a2 a3 a4 a5 kt1932
+  | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
 def kr__eo_cmd_step_proven_str_substr_len_include (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
@@ -5701,8 +5803,8 @@ def kr__eo_cmd_step_proven_str_substr_len_include (fuel : Nat) (S : KState) : KA
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1884 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_len_include fuel a1 a2 a3 a4 kt1884
+    let kt1936 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_len_include fuel a1 a2 a3 a4 kt1936
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5713,8 +5815,8 @@ def kr__eo_cmd_step_proven_str_substr_len_include_pre (fuel : Nat) (S : KState) 
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1888 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_len_include_pre fuel a1 a2 a3 a4 kt1888
+    let kt1940 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_len_include_pre fuel a1 a2 a3 a4 kt1940
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5724,8 +5826,8 @@ def kr__eo_cmd_step_proven_str_substr_len_norm (fuel : Nat) (S : KState) : KArgL
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1892 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_substr_len_norm fuel a1 a2 a3 kt1892
+    let kt1944 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_substr_len_norm fuel a1 a2 a3 kt1944
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5758,8 +5860,8 @@ def kr__eo_cmd_step_proven_str_eq_repl_self_emp (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1896 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_eq_repl_self_emp fuel a1 a2 a3 kt1896
+    let kt1948 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_eq_repl_self_emp fuel a1 a2 a3 kt1948
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5769,8 +5871,8 @@ def kr__eo_cmd_step_proven_str_eq_repl_no_change (fuel : Nat) (S : KState) : KAr
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1900 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_eq_repl_no_change fuel a1 a2 a3 kt1900
+    let kt1952 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_eq_repl_no_change fuel a1 a2 a3 kt1952
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5780,8 +5882,8 @@ def kr__eo_cmd_step_proven_str_eq_repl_tgt_eq_len (fuel : Nat) (S : KState) : KA
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1904 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_eq_repl_tgt_eq_len fuel a1 a2 a3 kt1904
+    let kt1956 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_eq_repl_tgt_eq_len fuel a1 a2 a3 kt1956
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5792,9 +5894,9 @@ def kr__eo_cmd_step_proven_str_eq_repl_len_one_emp_prefix (fuel : Nat) (S : KSta
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1908 ← (k_state_proven_nth S n1)
-    let kt1912 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_eq_repl_len_one_emp_prefix fuel a1 a2 a3 kt1908 kt1912
+    let kt1960 ← (k_state_proven_nth S n1)
+    let kt1964 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_eq_repl_len_one_emp_prefix fuel a1 a2 a3 kt1960 kt1964
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5806,9 +5908,9 @@ def kr__eo_cmd_step_proven_str_eq_repl_emp_tgt_nemp (fuel : Nat) (S : KState) : 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1916 ← (k_state_proven_nth S n1)
-    let kt1920 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_eq_repl_emp_tgt_nemp fuel a1 a2 a3 a4 kt1916 kt1920
+    let kt1968 ← (k_state_proven_nth S n1)
+    let kt1972 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_eq_repl_emp_tgt_nemp fuel a1 a2 a3 a4 kt1968 kt1972
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5820,9 +5922,9 @@ def kr__eo_cmd_step_proven_str_eq_repl_nemp_src_emp (fuel : Nat) (S : KState) : 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1924 ← (k_state_proven_nth S n1)
-    let kt1928 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_eq_repl_nemp_src_emp fuel a1 a2 a3 a4 kt1924 kt1928
+    let kt1976 ← (k_state_proven_nth S n1)
+    let kt1980 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_eq_repl_nemp_src_emp fuel a1 a2 a3 a4 kt1976 kt1980
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 KArgList.nil)))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))))), _ => pure 0
 
@@ -5864,8 +5966,8 @@ def kr__eo_cmd_step_proven_seq_nth_concat_unit_gen (fuel : Nat) (S : KState) : K
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ KArgList.nil)))), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1932 ← (k_state_proven_nth S n1)
-    k__eo_prog_seq_nth_concat_unit_gen fuel a1 a2 a3 a4 a5 kt1932
+    let kt1984 ← (k_state_proven_nth S n1)
+    k__eo_prog_seq_nth_concat_unit_gen fuel a1 a2 a3 a4 a5 kt1984
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 (KArgList.cons a4 (KArgList.cons a5 KArgList.nil))))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))))), _ => pure 0
 
@@ -5940,9 +6042,9 @@ def kr__eo_cmd_step_proven_str_in_re_range_elim (fuel : Nat) (S : KState) : KArg
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1936 ← (k_state_proven_nth S n1)
-    let kt1940 ← (k_state_proven_nth S n2)
-    k__eo_prog_str_in_re_range_elim fuel a1 a2 a3 kt1936 kt1940
+    let kt1988 ← (k_state_proven_nth S n1)
+    let kt1992 ← (k_state_proven_nth S n2)
+    k__eo_prog_str_in_re_range_elim fuel a1 a2 a3 kt1988 kt1992
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -5958,8 +6060,8 @@ def kr__eo_cmd_step_proven_str_in_re_from_int_nemp_dig_range (fuel : Nat) (S : K
   | KArgList.nil, _ => pure 0
   | (KArgList.cons a1 KArgList.nil), CIndexList.nil => pure 0
   | (KArgList.cons a1 KArgList.nil), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1944 ← (k_state_proven_nth S n1)
-    k__eo_prog_str_in_re_from_int_nemp_dig_range fuel a1 kt1944
+    let kt1996 ← (k_state_proven_nth S n1)
+    k__eo_prog_str_in_re_from_int_nemp_dig_range fuel a1 kt1996
   | (KArgList.cons a1 KArgList.nil), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ _)), _ => pure 0
 
@@ -5969,6 +6071,16 @@ def kr__eo_cmd_step_proven_str_in_re_from_int_dig_range (fuel : Nat) (S : KState
     k__eo_prog_str_in_re_from_int_dig_range fuel a1
   | (KArgList.cons a1 KArgList.nil), (CIndexList.cons _ _) => pure 0
   | (KArgList.cons _ (KArgList.cons _ _)), _ => pure 0
+
+def kr__eo_cmd_step_proven_re_char_in_str_star (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
+  | KArgList.nil, _ => pure 0
+  | (KArgList.cons _ KArgList.nil), _ => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
+  | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
+    let kt2000 ← (k_state_proven_nth S n1)
+    k__eo_prog_re_char_in_str_star fuel a1 a2 kt2000
+  | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
+  | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
 def kr__eo_cmd_step_proven_eq_refl (fuel : Nat) (S : KState) : KArgList → CIndexList → K Id
   | KArgList.nil, _ => pure 0
@@ -5991,8 +6103,8 @@ def kr__eo_cmd_step_proven_eq_cond_deq (fuel : Nat) (S : KState) : KArgList → 
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1948 ← (k_state_proven_nth S n1)
-    k__eo_prog_eq_cond_deq fuel a1 a2 a3 kt1948
+    let kt2004 ← (k_state_proven_nth S n1)
+    k__eo_prog_eq_cond_deq fuel a1 a2 a3 kt2004
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -6019,8 +6131,8 @@ def kr__eo_cmd_step_proven_uf_bv2nat_int2bv (fuel : Nat) (S : KState) : KArgList
   | (KArgList.cons _ KArgList.nil), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1952 ← (k_state_proven_nth S n1)
-    k__eo_prog_uf_bv2nat_int2bv fuel a1 a2 kt1952
+    let kt2008 ← (k_state_proven_nth S n1)
+    k__eo_prog_uf_bv2nat_int2bv fuel a1 a2 kt2008
   | (KArgList.cons a1 (KArgList.cons a2 KArgList.nil)), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _))), _ => pure 0
 
@@ -6031,9 +6143,9 @@ def kr__eo_cmd_step_proven_uf_bv2nat_int2bv_extend (fuel : Nat) (S : KState) : K
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1956 ← (k_state_proven_nth S n1)
-    let kt1960 ← (k_state_proven_nth S n2)
-    k__eo_prog_uf_bv2nat_int2bv_extend fuel a1 a2 a3 kt1956 kt1960
+    let kt2012 ← (k_state_proven_nth S n1)
+    let kt2016 ← (k_state_proven_nth S n2)
+    k__eo_prog_uf_bv2nat_int2bv_extend fuel a1 a2 a3 kt2012 kt2016
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -6044,9 +6156,9 @@ def kr__eo_cmd_step_proven_uf_bv2nat_int2bv_extract (fuel : Nat) (S : KState) : 
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1964 ← (k_state_proven_nth S n1)
-    let kt1968 ← (k_state_proven_nth S n2)
-    k__eo_prog_uf_bv2nat_int2bv_extract fuel a1 a2 a3 kt1964 kt1968
+    let kt2020 ← (k_state_proven_nth S n1)
+    let kt2024 ← (k_state_proven_nth S n2)
+    k__eo_prog_uf_bv2nat_int2bv_extract fuel a1 a2 a3 kt2020 kt2024
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -6064,8 +6176,8 @@ def kr__eo_cmd_step_proven_uf_bv2nat_geq_elim (fuel : Nat) (S : KState) : KArgLi
   | (KArgList.cons _ (KArgList.cons _ KArgList.nil)), _ => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 CIndexList.nil) => do
-    let kt1972 ← (k_state_proven_nth S n1)
-    k__eo_prog_uf_bv2nat_geq_elim fuel a1 a2 a3 kt1972
+    let kt2028 ← (k_state_proven_nth S n1)
+    k__eo_prog_uf_bv2nat_geq_elim fuel a1 a2 a3 kt2028
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ _)) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -6092,9 +6204,9 @@ def kr__eo_cmd_step_proven_uf_sbv_to_int_elim (fuel : Nat) (S : KState) : KArgLi
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), CIndexList.nil => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ CIndexList.nil) => pure 0
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons n1 (CIndexList.cons n2 CIndexList.nil)) => do
-    let kt1976 ← (k_state_proven_nth S n1)
-    let kt1980 ← (k_state_proven_nth S n2)
-    k__eo_prog_uf_sbv_to_int_elim fuel a1 a2 a3 kt1976 kt1980
+    let kt2032 ← (k_state_proven_nth S n1)
+    let kt2036 ← (k_state_proven_nth S n2)
+    k__eo_prog_uf_sbv_to_int_elim fuel a1 a2 a3 kt2032 kt2036
   | (KArgList.cons a1 (KArgList.cons a2 (KArgList.cons a3 KArgList.nil))), (CIndexList.cons _ (CIndexList.cons _ (CIndexList.cons _ _))) => pure 0
   | (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ (KArgList.cons _ _)))), _ => pure 0
 
@@ -6275,7 +6387,6 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.skolemize, arg3, arg4 => kr__eo_cmd_step_proven_skolemize fuel S arg3 arg4
   | CRule.skolem_intro, arg3, arg4 => kr__eo_cmd_step_proven_skolem_intro fuel S arg3 arg4
   | CRule.alpha_equiv, arg3, arg4 => kr__eo_cmd_step_proven_alpha_equiv fuel S arg3 arg4
-  | CRule.beta_reduce, arg3, arg4 => kr__eo_cmd_step_proven_beta_reduce fuel S arg3 arg4
   | CRule.quant_var_reordering, arg3, arg4 => kr__eo_cmd_step_proven_quant_var_reordering fuel S arg3 arg4
   | CRule.exists_elim, arg3, arg4 => kr__eo_cmd_step_proven_exists_elim fuel S arg3 arg4
   | CRule.quant_unused_vars, arg3, arg4 => kr__eo_cmd_step_proven_quant_unused_vars fuel S arg3 arg4
@@ -6518,8 +6629,6 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.bv_merge_sign_extend_2, arg3, arg4 => kr__eo_cmd_step_proven_bv_merge_sign_extend_2 fuel S arg3 arg4
   | CRule.bv_sign_extend_eq_const_1, arg3, arg4 => kr__eo_cmd_step_proven_bv_sign_extend_eq_const_1 fuel S arg3 arg4
   | CRule.bv_sign_extend_eq_const_2, arg3, arg4 => kr__eo_cmd_step_proven_bv_sign_extend_eq_const_2 fuel S arg3 arg4
-  | CRule.bv_zero_extend_eq_const_1, arg3, arg4 => kr__eo_cmd_step_proven_bv_zero_extend_eq_const_1 fuel S arg3 arg4
-  | CRule.bv_zero_extend_eq_const_2, arg3, arg4 => kr__eo_cmd_step_proven_bv_zero_extend_eq_const_2 fuel S arg3 arg4
   | CRule.bv_zero_extend_ult_const_1, arg3, arg4 => kr__eo_cmd_step_proven_bv_zero_extend_ult_const_1 fuel S arg3 arg4
   | CRule.bv_zero_extend_ult_const_2, arg3, arg4 => kr__eo_cmd_step_proven_bv_zero_extend_ult_const_2 fuel S arg3 arg4
   | CRule.bv_sign_extend_ult_const_1, arg3, arg4 => kr__eo_cmd_step_proven_bv_sign_extend_ult_const_1 fuel S arg3 arg4
@@ -6599,6 +6708,9 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.str_contains_split_char, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_split_char fuel S arg3 arg4
   | CRule.str_contains_leq_len_eq, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_leq_len_eq fuel S arg3 arg4
   | CRule.str_contains_emp, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_emp fuel S arg3 arg4
+  | CRule.str_contains_cnst_split_leq_one, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_cnst_split_leq_one fuel S arg3 arg4
+  | CRule.str_contains_strip_from_int_pre, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_strip_from_int_pre fuel S arg3 arg4
+  | CRule.str_contains_strip_from_int_post, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_strip_from_int_post fuel S arg3 arg4
   | CRule.str_contains_char, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_char fuel S arg3 arg4
   | CRule.str_at_elim, arg3, arg4 => kr__eo_cmd_step_proven_str_at_elim fuel S arg3 arg4
   | CRule.str_replace_self, arg3, arg4 => kr__eo_cmd_step_proven_str_replace_self fuel S arg3 arg4
@@ -6626,6 +6738,10 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.str_indexof_no_contains, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_no_contains fuel S arg3 arg4
   | CRule.str_indexof_oob, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_oob fuel S arg3 arg4
   | CRule.str_indexof_oob2, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_oob2 fuel S arg3 arg4
+  | CRule.str_indexof_len, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_len fuel S arg3 arg4
+  | CRule.str_indexof_strip_char_pre, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_strip_char_pre fuel S arg3 arg4
+  | CRule.str_indexof_strip_prefix_len, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_strip_prefix_len fuel S arg3 arg4
+  | CRule.str_indexof_strip_sym_len, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_strip_sym_len fuel S arg3 arg4
   | CRule.str_indexof_contains_pre, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_contains_pre fuel S arg3 arg4
   | CRule.str_indexof_contains_concat_pre, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_contains_concat_pre fuel S arg3 arg4
   | CRule.str_indexof_prefix_concat, arg3, arg4 => kr__eo_cmd_step_proven_str_indexof_prefix_concat fuel S arg3 arg4
@@ -6649,6 +6765,7 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.str_is_digit_elim, arg3, arg4 => kr__eo_cmd_step_proven_str_is_digit_elim fuel S arg3 arg4
   | CRule.str_leq_empty, arg3, arg4 => kr__eo_cmd_step_proven_str_leq_empty fuel S arg3 arg4
   | CRule.str_leq_empty_eq, arg3, arg4 => kr__eo_cmd_step_proven_str_leq_empty_eq fuel S arg3 arg4
+  | CRule.str_leq_id, arg3, arg4 => kr__eo_cmd_step_proven_str_leq_id fuel S arg3 arg4
   | CRule.str_leq_concat_false, arg3, arg4 => kr__eo_cmd_step_proven_str_leq_concat_false fuel S arg3 arg4
   | CRule.str_leq_concat_true, arg3, arg4 => kr__eo_cmd_step_proven_str_leq_concat_true fuel S arg3 arg4
   | CRule.str_leq_concat_base_1, arg3, arg4 => kr__eo_cmd_step_proven_str_leq_concat_base_1 fuel S arg3 arg4
@@ -6664,6 +6781,7 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.str_substr_char_start_eq_len, arg3, arg4 => kr__eo_cmd_step_proven_str_substr_char_start_eq_len fuel S arg3 arg4
   | CRule.str_contains_repl_char, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_repl_char fuel S arg3 arg4
   | CRule.str_contains_repl_self_tgt_char, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_repl_self_tgt_char fuel S arg3 arg4
+  | CRule.str_contains_repl_self_tgt_leq_one, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_repl_self_tgt_leq_one fuel S arg3 arg4
   | CRule.str_contains_repl_self, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_repl_self fuel S arg3 arg4
   | CRule.str_contains_repl_tgt, arg3, arg4 => kr__eo_cmd_step_proven_str_contains_repl_tgt fuel S arg3 arg4
   | CRule.str_repl_repl_len_id, arg3, arg4 => kr__eo_cmd_step_proven_str_repl_repl_len_id fuel S arg3 arg4
@@ -6690,6 +6808,7 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.re_concat_merge, arg3, arg4 => kr__eo_cmd_step_proven_re_concat_merge fuel S arg3 arg4
   | CRule.re_union_all, arg3, arg4 => kr__eo_cmd_step_proven_re_union_all fuel S arg3 arg4
   | CRule.re_union_const_elim, arg3, arg4 => kr__eo_cmd_step_proven_re_union_const_elim fuel S arg3 arg4
+  | CRule.re_inter_const_elim, arg3, arg4 => kr__eo_cmd_step_proven_re_inter_const_elim fuel S arg3 arg4
   | CRule.re_inter_all, arg3, arg4 => kr__eo_cmd_step_proven_re_inter_all fuel S arg3 arg4
   | CRule.re_star_none, arg3, arg4 => kr__eo_cmd_step_proven_re_star_none fuel S arg3 arg4
   | CRule.re_star_emp, arg3, arg4 => kr__eo_cmd_step_proven_re_star_emp fuel S arg3 arg4
@@ -6704,6 +6823,7 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.re_loop_star, arg3, arg4 => kr__eo_cmd_step_proven_re_loop_star fuel S arg3 arg4
   | CRule.re_inter_cstring, arg3, arg4 => kr__eo_cmd_step_proven_re_inter_cstring fuel S arg3 arg4
   | CRule.re_inter_cstring_neg, arg3, arg4 => kr__eo_cmd_step_proven_re_inter_cstring_neg fuel S arg3 arg4
+  | CRule.re_inter_const_const_conflict, arg3, arg4 => kr__eo_cmd_step_proven_re_inter_const_const_conflict fuel S arg3 arg4
   | CRule.str_substr_len_include, arg3, arg4 => kr__eo_cmd_step_proven_str_substr_len_include fuel S arg3 arg4
   | CRule.str_substr_len_include_pre, arg3, arg4 => kr__eo_cmd_step_proven_str_substr_len_include_pre fuel S arg3 arg4
   | CRule.str_substr_len_norm, arg3, arg4 => kr__eo_cmd_step_proven_str_substr_len_norm fuel S arg3 arg4
@@ -6733,6 +6853,7 @@ def k__eo_cmd_step_proven (fuel : Nat) (S : KState) : CRule → KArgList → CIn
   | CRule.str_in_re_contains, arg3, arg4 => kr__eo_cmd_step_proven_str_in_re_contains fuel S arg3 arg4
   | CRule.str_in_re_from_int_nemp_dig_range, arg3, arg4 => kr__eo_cmd_step_proven_str_in_re_from_int_nemp_dig_range fuel S arg3 arg4
   | CRule.str_in_re_from_int_dig_range, arg3, arg4 => kr__eo_cmd_step_proven_str_in_re_from_int_dig_range fuel S arg3 arg4
+  | CRule.re_char_in_str_star, arg3, arg4 => kr__eo_cmd_step_proven_re_char_in_str_star fuel S arg3 arg4
   | CRule.eq_refl, arg3, arg4 => kr__eo_cmd_step_proven_eq_refl fuel S arg3 arg4
   | CRule.eq_symm, arg3, arg4 => kr__eo_cmd_step_proven_eq_symm fuel S arg3 arg4
   | CRule.eq_cond_deq, arg3, arg4 => kr__eo_cmd_step_proven_eq_cond_deq fuel S arg3 arg4

@@ -28,10 +28,11 @@ Here the same values are computed once per shared object:
 * `fill` enters every node of a term, children first, each shared object
   once, and adds its translation and type to the memo: by then the nodes that
   one level of `__eo_to_smt` looks at are all in it.
-* The decision procedures of `Cpc/TranslationChecks.lean` are re-derived from
-  the same definitions, with `eoHasSmtTranslation` and the per-argument checks
-  decided from the memo (`decCmd`). `Decidable` is a subsingleton, so they
-  decide the same propositions as Logos's: `kairos_check_translation_eq`.
+* The checks of `Cpc/CmdTranslation.lean` are run with each check of an
+  argument decided from the memo: a step's runs Logos's per-rule table
+  `__eo_translatable_rule_args` through its copy `ruleArgsOpen` (`cmdB`). Each
+  is proven equal to Logos's, so the answer is Logos's:
+  `kairos_check_translation_eq`.
 
 Addresses are read with `withPtrAddr`, whose results here are all
 subsingletons (a value with its proof, or a memo behind a `Squash`), as in
@@ -326,61 +327,65 @@ def listB : Term → Bool
 theorem listB_iff (t : Term) : listB m t = true ↔ EoListAllHaveSmtTranslation t := by
   fun_induction listB m t <;> simp_all [EoListAllHaveSmtTranslation, hasB_iff]
 
-def maskedB : ArgTranslationKind → Term → Bool
-  | .term, t => hasB m t
-  | .list, t => listB m t
-  | .type, t => __smtx_type_wf (__eo_to_smt_type t)
-  | .wfTerm, t => let T := (tyOf m t).1; T != SmtType.None && __smtx_type_wf T
-  | .wfElem, t => __smtx_type_wf_component (tyOf m t).1
+def wfTermB (t : Term) : Bool :=
+  let T := (tyOf m t).1; T != SmtType.None && __smtx_type_wf T
 
-theorem maskedB_iff (k : ArgTranslationKind) (t : Term) :
-    maskedB m k t = true ↔ argTranslationOkMasked k t := by
-  cases k <;>
-    simp [maskedB, argTranslationOkMasked, hasB_iff, listB_iff, eoHasSmtTranslation,
-      (tyOf m t).2]
+def wfElemB (t : Term) : Bool := __smtx_type_wf_component (tyOf m t).1
 
-def decHas (t : Term) : Decidable (eoHasSmtTranslation t) :=
-  decidable_of_iff _ (hasB_iff m t)
+def argsB : CArgList → Bool
+  | .nil => true
+  | .cons a as => hasB m a && argsB as
 
-def decMasked (k : ArgTranslationKind) (t : Term) : Decidable (argTranslationOkMasked k t) :=
-  decidable_of_iff _ (maskedB_iff m k t)
+/-- Each check of an argument, decided from the memo, is Logos's. -/
+theorem hasB_eq : hasB m = __eo_translatable_term :=
+  funext fun t => Bool.eq_iff_iff.mpr ((hasB_iff m t).trans (eo_translatable_term_eq_true t).symm)
 
-def decArgs : (args : CArgList) → Decidable (cArgListTranslationOk args)
-  | .nil => isTrue trivial
-  | .cons a args =>
-    have := decHas m a
-    have := decArgs args
-    inferInstanceAs (Decidable (eoHasSmtTranslation a ∧ cArgListTranslationOk args))
+theorem listB_eq : listB m = __eo_translatable_list :=
+  funext fun t => Bool.eq_iff_iff.mpr ((listB_iff m t).trans (eo_translatable_list_eq_true t).symm)
 
-def decMask : (mask : List ArgTranslationKind) → (args : CArgList) →
-    Decidable (cArgListTranslationOkMask mask args)
-  | [], .nil => isTrue trivial
-  | k :: mask, .cons a args =>
-    have := decMasked m k a
-    have := decMask mask args
-    inferInstanceAs (Decidable (argTranslationOkMasked k a ∧ cArgListTranslationOkMask mask args))
-  | [], .cons _ _ => isFalse not_false
-  | _ :: _, .nil => isFalse not_false
+theorem wfTermB_eq : wfTermB m = __eo_translatable_wf_term := by
+  funext t
+  apply Bool.eq_iff_iff.mpr
+  simp [wfTermB, eo_translatable_wf_term_eq_true, eoHasSmtTranslation, (tyOf m t).2]
 
-/-- `cmdTranslationOk`, decided case by case of its definition (the per-rule
-masks are read off it, as Logos's instance does), from the memo. -/
-def decCmd (c : CCmd) : Decidable (cmdTranslationOk c) := by
-  have := decHas m
-  have := decArgs m
-  have := decMask m
-  unfold cmdTranslationOk; split <;> infer_instance
+theorem wfElemB_eq : wfElemB m = __eo_translatable_wf_elem := by
+  funext t
+  apply Bool.eq_iff_iff.mpr
+  simp [wfElemB, eo_translatable_wf_elem_eq_true, (tyOf m t).2]
+
+theorem argsB_eq : argsB m = __eo_translatable_args := by
+  funext as
+  apply Bool.eq_iff_iff.mpr
+  rw [cArgListTranslationOk_iff]
+  induction as with
+  | nil => simp [argsB, cArgListTranslationOk]
+  | cons a as ih => simp [argsB, cArgListTranslationOk, hasB_iff, ih]
+
+/-- `__eo_translatable_cmd`, with Logos's per-rule table (`ruleArgsOpen`) run
+on the checks of an argument decided from the memo. -/
+def cmdB : CCmd → Bool
+  | .assume_push A => hasB m A
+  | .step r args _ =>
+    ruleArgsOpen (hasB m) (listB m) (wfTermB m) (wfElemB m) (argsB m) r args
+  | _ => true
+
+theorem cmdB_eq (c : CCmd) : cmdB m c = decide (cmdTranslationOk c) := by
+  have h : cmdB m c = __eo_translatable_cmd c := by
+    cases c <;>
+      simp only [cmdB, hasB_eq, listB_eq, wfTermB_eq, wfElemB_eq, argsB_eq, ruleArgsOpen.eq] <;>
+      rfl
+  simp [h, cmdTranslationOk]
 
 /-- `CmdListTranslationOk`, one command after the other (a loop). -/
 def cmdsB : CCmdList → Bool
   | .nil => true
-  | .cons c cs => @decide _ (decCmd m c) && cmdsB cs
+  | .cons c cs => cmdB m c && cmdsB cs
 
 theorem cmdsB_eq (cs : CCmdList) : cmdsB m cs = decide (CmdListTranslationOk cs) := by
   induction cs with
   | nil => simp [cmdsB, decide_eq_true CmdListTranslationOk.nil]
   | cons c cs ih =>
-    have hc : @decide _ (decCmd m c) = decide (cmdTranslationOk c) := by
-      congr 1
+    have hc := cmdB_eq m c
     simp only [cmdsB, ih, hc]
     apply Bool.eq_iff_iff.mpr
     simp only [Bool.and_eq_true, decide_eq_true_eq]

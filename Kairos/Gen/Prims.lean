@@ -17,15 +17,27 @@ open Eo Store SmtEval
   | .UOp1 f1 f2 => k f1 f2
   | _ => none
 
+/-- `__eo_mk_uop1`: the stuck term if a part is. -/
+@[inline] def mk_UOp1 (f1 : UserOp1) (f2 : Id) : K Id :=
+  if f2 = 0 then pure 0 else intern (.UOp1 f1 f2)
+
 @[inline] def Store.m_UOp2 {α : Type} (σ : Store) (x : Id) (k : UserOp2 → Id → Id → Option α) : Option α :=
   match σ.view x with
   | .UOp2 f1 f2 f3 => k f1 f2 f3
   | _ => none
 
+/-- `__eo_mk_uop2`: the stuck term if a part is. -/
+@[inline] def mk_UOp2 (f1 : UserOp2) (f2 : Id) (f3 : Id) : K Id :=
+  if f2 = 0 ∨ f3 = 0 then pure 0 else intern (.UOp2 f1 f2 f3)
+
 @[inline] def Store.m_UOp3 {α : Type} (σ : Store) (x : Id) (k : UserOp3 → Id → Id → Id → Option α) : Option α :=
   match σ.view x with
   | .UOp3 f1 f2 f3 f4 => k f1 f2 f3 f4
   | _ => none
+
+/-- `__eo_mk_uop3`: the stuck term if a part is. -/
+@[inline] def mk_UOp3 (f1 : UserOp3) (f2 : Id) (f3 : Id) (f4 : Id) : K Id :=
+  if f2 = 0 ∨ f3 = 0 ∨ f4 = 0 then pure 0 else intern (.UOp3 f1 f2 f3 f4)
 
 @[inline] def Store.m_Boolean {α : Type} (σ : Store) (x : Id) (k : native_Bool → Option α) : Option α :=
   match σ.view x with
@@ -61,6 +73,10 @@ open Eo Store SmtEval
   match σ.view x with
   | .Var f1 f2 => k f1 f2
   | _ => none
+
+/-- `__eo_mk_var`: the stuck term if a part is. -/
+@[inline] def mk_Var (f1 : Id) (f2 : Id) : K Id :=
+  if f1 = 0 ∨ f2 = 0 then pure 0 else intern (.Var f1 f2)
 
 @[inline] def Store.m_DatatypeType {α : Type} (σ : Store) (x : Id) (k : native_String → DatatypeDecl → Option α) : Option α :=
   match σ.view x with

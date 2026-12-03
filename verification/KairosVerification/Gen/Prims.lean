@@ -10,6 +10,15 @@ open Eo Store SmtEval
 
 variable {sem : Sem} {σ : Store} {Γ : List Fact}
 
+/-- A part is the stuck term exactly when its id is 0. -/
+theorem zero_iff_stuck (hI : Inv sem σ) (hΓ : Ctx σ Γ) {i : Id} {t : Term}
+    (p : Fact.term i t ∈ Γ) : i = 0 ↔ t = .Stuck := by
+  rw [← hΓ.dec p]
+  constructor
+  · rintro rfl; exact decode_zero hI
+  · intro h
+    exact decode_inj hI i 0 (hΓ.valid p) (size_pos hI) (by rw [h, decode_zero hI])
+
 theorem m_UOp_some {α : Type} {x : Id} {k : UserOp → Option α} {r : α}
     (h : σ.m_UOp x k = some r) : ∃ f1, σ.view x = .UOp f1 ∧ k f1 = some r := by
   unfold Store.m_UOp at h; split at h
@@ -56,6 +65,18 @@ theorem intern_UOp1 (hI : Inv sem σ) (hΓ : Ctx σ Γ) {f1 : UserOp1} {f2 : Id}
   (intern_sim hI (by simp [Node.children, hΓ.valid p2])).congr
     (by simp [Node.toTerm, hΓ.dec p2])
 
+theorem mk_UOp1_sim (hI : Inv sem σ) (hΓ : Ctx σ Γ) {f1 : UserOp1} {f2 : Id} {F2 : Term}
+    (p2 : Fact.term f2 F2 ∈ Γ) :
+    Sim sem σ (mk_UOp1 f1 f2) (__eo_mk_uop1 f1 F2) := by
+  unfold mk_UOp1
+  simp only [zero_iff_stuck hI hΓ p2]
+  split
+  · exact Sim.pure hI (size_pos hI) (by
+      rw [decode_zero hI]; unfold __eo_mk_uop1; split <;> simp_all)
+  · have e : __eo_mk_uop1 f1 F2 = .UOp1 f1 F2 := by
+      unfold __eo_mk_uop1; split <;> simp_all
+    rw [e]; exact intern_UOp1 hI hΓ p2
+
 theorem m_UOp2_some {α : Type} {x : Id} {k : UserOp2 → Id → Id → Option α} {r : α}
     (h : σ.m_UOp2 x k = some r) : ∃ f1 f2 f3, σ.view x = .UOp2 f1 f2 f3 ∧ k f1 f2 f3 = some r := by
   unfold Store.m_UOp2 at h; split at h
@@ -82,6 +103,19 @@ theorem intern_UOp2 (hI : Inv sem σ) (hΓ : Ctx σ Γ) {f1 : UserOp2} {f2 : Id}
     Sim sem σ (intern (.UOp2 f1 f2 f3)) (.UOp2 f1 F2 F3) :=
   (intern_sim hI (by simp [Node.children, hΓ.valid p2, hΓ.valid p3])).congr
     (by simp [Node.toTerm, hΓ.dec p2, hΓ.dec p3])
+
+theorem mk_UOp2_sim (hI : Inv sem σ) (hΓ : Ctx σ Γ) {f1 : UserOp2} {f2 : Id} {F2 : Term} {f3 : Id} {F3 : Term}
+    (p2 : Fact.term f2 F2 ∈ Γ)
+    (p3 : Fact.term f3 F3 ∈ Γ) :
+    Sim sem σ (mk_UOp2 f1 f2 f3) (__eo_mk_uop2 f1 F2 F3) := by
+  unfold mk_UOp2
+  simp only [zero_iff_stuck hI hΓ p2, zero_iff_stuck hI hΓ p3]
+  split
+  · exact Sim.pure hI (size_pos hI) (by
+      rw [decode_zero hI]; unfold __eo_mk_uop2; split <;> simp_all)
+  · have e : __eo_mk_uop2 f1 F2 F3 = .UOp2 f1 F2 F3 := by
+      unfold __eo_mk_uop2; split <;> simp_all
+    rw [e]; exact intern_UOp2 hI hΓ p2 p3
 
 theorem m_UOp3_some {α : Type} {x : Id} {k : UserOp3 → Id → Id → Id → Option α} {r : α}
     (h : σ.m_UOp3 x k = some r) : ∃ f1 f2 f3 f4, σ.view x = .UOp3 f1 f2 f3 f4 ∧ k f1 f2 f3 f4 = some r := by
@@ -110,6 +144,20 @@ theorem intern_UOp3 (hI : Inv sem σ) (hΓ : Ctx σ Γ) {f1 : UserOp3} {f2 : Id}
     Sim sem σ (intern (.UOp3 f1 f2 f3 f4)) (.UOp3 f1 F2 F3 F4) :=
   (intern_sim hI (by simp [Node.children, hΓ.valid p2, hΓ.valid p3, hΓ.valid p4])).congr
     (by simp [Node.toTerm, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
+
+theorem mk_UOp3_sim (hI : Inv sem σ) (hΓ : Ctx σ Γ) {f1 : UserOp3} {f2 : Id} {F2 : Term} {f3 : Id} {F3 : Term} {f4 : Id} {F4 : Term}
+    (p2 : Fact.term f2 F2 ∈ Γ)
+    (p3 : Fact.term f3 F3 ∈ Γ)
+    (p4 : Fact.term f4 F4 ∈ Γ) :
+    Sim sem σ (mk_UOp3 f1 f2 f3 f4) (__eo_mk_uop3 f1 F2 F3 F4) := by
+  unfold mk_UOp3
+  simp only [zero_iff_stuck hI hΓ p2, zero_iff_stuck hI hΓ p3, zero_iff_stuck hI hΓ p4]
+  split
+  · exact Sim.pure hI (size_pos hI) (by
+      rw [decode_zero hI]; unfold __eo_mk_uop3; split <;> simp_all)
+  · have e : __eo_mk_uop3 f1 F2 F3 F4 = .UOp3 f1 F2 F3 F4 := by
+      unfold __eo_mk_uop3; split <;> simp_all
+    rw [e]; exact intern_UOp3 hI hΓ p2 p3 p4
 
 theorem m_Boolean_some {α : Type} {x : Id} {k : native_Bool → Option α} {r : α}
     (h : σ.m_Boolean x k = some r) : ∃ f1, σ.view x = .Boolean f1 ∧ k f1 = some r := by
@@ -263,6 +311,19 @@ theorem intern_Var (hI : Inv sem σ) (hΓ : Ctx σ Γ) {f1 : Id} {F1 : Term} {f2
     Sim sem σ (intern (.Var f1 f2)) (.Var F1 F2) :=
   (intern_sim hI (by simp [Node.children, hΓ.valid p1, hΓ.valid p2])).congr
     (by simp [Node.toTerm, hΓ.dec p1, hΓ.dec p2])
+
+theorem mk_Var_sim (hI : Inv sem σ) (hΓ : Ctx σ Γ) {f1 : Id} {F1 : Term} {f2 : Id} {F2 : Term}
+    (p1 : Fact.term f1 F1 ∈ Γ)
+    (p2 : Fact.term f2 F2 ∈ Γ) :
+    Sim sem σ (mk_Var f1 f2) (__eo_mk_var F1 F2) := by
+  unfold mk_Var
+  simp only [zero_iff_stuck hI hΓ p1, zero_iff_stuck hI hΓ p2]
+  split
+  · exact Sim.pure hI (size_pos hI) (by
+      rw [decode_zero hI]; unfold __eo_mk_var; split <;> simp_all)
+  · have e : __eo_mk_var F1 F2 = .Var F1 F2 := by
+      unfold __eo_mk_var; split <;> simp_all
+    rw [e]; exact intern_Var hI hΓ p1 p2
 
 theorem m_DatatypeType_some {α : Type} {x : Id} {k : native_String → DatatypeDecl → Option α} {r : α}
     (h : σ.m_DatatypeType x k = some r) : ∃ f1 f2, σ.view x = .DatatypeType f1 f2 ∧ k f1 f2 = some r := by

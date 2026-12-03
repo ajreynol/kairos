@@ -31,10 +31,10 @@ not trusted. `verification/KairosVerification/Statement.lean` checks in the
 build that the central statement depends on no definition of the verification
 project.
 
-`kairos-eoc` generates the term programs (1116 of 1145; 18 of them lifted,
-i.e. computed by Logos on decoded arguments, and 20 native, i.e. Eunoia
-builtins hand-written in `Kairos/Runtime/Lists.lean` with their proofs; the
-generated file lists both), the rule dispatch, and all their proofs. The checker's template part is
+`kairos-eoc` generates the term programs (1131 of 1174; none lifted, i.e.
+computed by Logos on decoded arguments, and 24 native, i.e. Eunoia builtins
+hand-written in `Kairos/Runtime/` with their proofs; the generated file lists
+them), the rule dispatch, and all their proofs. The checker's template part is
 mirrored by hand (`Kairos/Checker/`).
 
 ## The executable

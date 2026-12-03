@@ -87,6 +87,27 @@ Expr unguard(const Expr& t)
   return s;
 }
 
+/**
+ * The strict builder Logos has for terms of constructor `cname`, or "" if it
+ * has none: lean-meta builds an indexed operator (UOp<n>) or a variable whose
+ * parts may be stuck with __eo_mk_uop<n> or __eo_mk_var, which give the stuck
+ * term if a part is stuck, as __eo_mk_apply does for an application.
+ * Kairos's are `mk_<cname>` (Gen/Prims.lean), proven by `mk_<cname>_sim`.
+ */
+std::string strictBuilder(const std::string& cname)
+{
+  if (cname == "Var")
+  {
+    return "__eo_mk_var";
+  }
+  if (cname.size() == 4 && cname.compare(0, 3, "UOp") == 0 && cname[3] >= '1'
+      && cname[3] <= '9')
+  {
+    return "__eo_mk_uop" + cname.substr(3);
+  }
+  return "";
+}
+
 /** A proof that the fact named `name` is in Γ, given Γ oldest first. */
 std::string memProof(const std::vector<std::string>& gamma, const std::string& name)
 {
@@ -1541,15 +1562,18 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       {
         ops.push_back(compileTerm(e[i], sc, out, false));
       }
-      std::string code = "intern (.UOp" + std::to_string(ar) + " UserOp" + std::to_string(ar) + "."
-                         + cleanSmtId(ocname);
-      std::string prf = "intern_UOp" + std::to_string(ar) + " " + sc.hI + " " + sc.hG;
+      // built strictly where a part may be stuck, as lean-meta prints it
+      bool strict = e.isEvaluatable();
+      std::string cn = "UOp" + std::to_string(ar);
+      std::string code = (strict ? "mk_" + cn + " " : "intern (." + cn + " ") + "UserOp"
+                         + std::to_string(ar) + "." + cleanSmtId(ocname);
+      std::string prf = (strict ? "mk_" + cn + "_sim " : "intern_" + cn + " ") + sc.hI + " " + sc.hG;
       for (const std::string& o : ops)
       {
         code += " " + o;
         prf += " " + memProof(sc.gamma, o);
       }
-      r = finish(code + ")", prf, sc, out, final);
+      r = finish(strict ? code : code + ")", prf, sc, out, final);
     }
     else if (k == Kind::APPLY_OPAQUE)
     {
@@ -1570,14 +1594,30 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
         }
       }
       emitRewrites(rws, sc, out);
-      std::string code = "intern (." + cname;
+      // built strictly where a part may be stuck, as lean-meta prints it
+      bool strict = e.isEvaluatable() && !strictBuilder(cname).empty();
+      std::string code = strict ? "mk_" + cname : "intern (." + cname;
       for (const std::string& o : ops)
       {
         code += " " + o;
       }
-      code += ")";
+      if (!strict)
+      {
+        code += ")";
+      }
       std::string prf;
-      if (ci.internLemma.empty())
+      if (strict)
+      {
+        prf = "mk_" + cname + "_sim " + sc.hI + " " + sc.hG;
+        for (size_t i = 0; i < ops.size(); i++)
+        {
+          if (ci.fields[i] == "I")
+          {
+            prf += " " + memProof(sc.gamma, ops[i]);
+          }
+        }
+      }
+      else if (ci.internLemma.empty())
       {
         prf = "intern_leaf " + sc.hI + " rfl";
       }
@@ -3213,7 +3253,15 @@ void KairosMetaReduce::emitTermModules()
       << "namespace Kairos\nopen Eo Store SmtEval\n\n";
     o << hdr << "import Kairos.Gen.Prims\nimport KairosVerification.Runtime.Match\n\n"
       << "set_option linter.unusedVariables false\n\n"
-      << "namespace Kairos\nopen Eo Store SmtEval\n\nvariable {sem : Sem} {σ : Store} {Γ : List Fact}\n\n";
+      << "namespace Kairos\nopen Eo Store SmtEval\n\nvariable {sem : Sem} {σ : Store} {Γ : List Fact}\n\n"
+      << "/-- A part is the stuck term exactly when its id is 0. -/\n"
+      << "theorem zero_iff_stuck (hI : Inv sem σ) (hΓ : Ctx σ Γ) {i : Id} {t : Term}\n"
+      << "    (p : Fact.term i t ∈ Γ) : i = 0 ↔ t = .Stuck := by\n"
+      << "  rw [← hΓ.dec p]\n"
+      << "  constructor\n"
+      << "  · rintro rfl; exact decode_zero hI\n"
+      << "  · intro h\n"
+      << "    exact decode_inj hI i 0 (hΓ.valid p) (size_pos hI) (by rw [h, decode_zero hI])\n\n";
     for (const auto& [cn, ts] : d_termCons)
     {
       const std::string& c_ = cn;
@@ -3354,6 +3402,59 @@ void KairosMetaReduce::emitTermModules()
           << join(targs, " ") << ") :=\n  (intern_sim hI (by simp [Node.children, "
           << join(vals, ", ") << "])).congr\n    (by simp [Node.toTerm, " << join(decsR, ", ")
           << "])\n\n";
+      }
+      // the strict builder: stuck (id 0) if a part is
+      std::string sb = strictBuilder(c_);
+      if (!sb.empty() && !ids.empty())
+      {
+        std::vector<std::string> params, zs, mems, zr;
+        std::string sargs;
+        for (size_t i = 0; i < ts.size(); i++)
+        {
+          params.push_back("(" + fs[i] + " : " + kts[i] + ")");
+          if (ts[i] == "Term")
+          {
+            zs.push_back(fs[i] + " = 0");
+            mems.push_back("p" + std::to_string(i + 1));
+            zr.push_back("zero_iff_stuck hI hΓ p" + std::to_string(i + 1));
+          }
+        }
+        c << "/-- `" << sb << "`: the stuck term if a part is. -/\n"
+          << "@[inline] def mk_" << c_ << " " << join(params, " ") << " : K Id :=\n  if "
+          << join(zs, " ∨ ") << " then pure 0 else intern (." << c_ << " " << fsj << ")\n\n";
+        o << "theorem mk_" << c_ << "_sim (hI : Inv sem σ) (hΓ : Ctx σ Γ)";
+        std::vector<std::string> targs;
+        for (size_t i = 0; i < ts.size(); i++)
+        {
+          o << " {" << fs[i] << " : " << kts[i] << "}";
+          if (ts[i] == "Term")
+          {
+            o << " {" << Fs[i] << " : Term}";
+            targs.push_back(Fs[i]);
+          }
+          else
+          {
+            targs.push_back(fs[i]);
+          }
+        }
+        for (size_t i = 0; i < ts.size(); i++)
+        {
+          if (ts[i] == "Term")
+          {
+            o << "\n    (p" << i + 1 << " : Fact.term " << fs[i] << " " << Fs[i] << " ∈ Γ)";
+          }
+        }
+        o << " :\n    Sim sem σ (mk_" << c_ << " " << fsj << ") (" << sb << " "
+          << join(targs, " ") << ") := by\n"
+          << "  unfold mk_" << c_ << "\n"
+          << "  simp only [" << join(zr, ", ") << "]\n"
+          << "  split\n"
+          << "  · exact Sim.pure hI (size_pos hI) (by\n"
+          << "      rw [decode_zero hI]; unfold " << sb << "; split <;> simp_all)\n"
+          << "  · have e : " << sb << " " << join(targs, " ") << " = ." << c_ << " "
+          << join(targs, " ") << " := by\n"
+          << "      unfold " << sb << "; split <;> simp_all\n"
+          << "    rw [e]; exact intern_" << c_ << " hI hΓ " << join(mems, " ") << "\n\n";
       }
     }
     o << "end Kairos\n";

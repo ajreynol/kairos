@@ -13,7 +13,7 @@ Unfolding `__eo_to_smt` takes Lean a while, beyond the default heartbeat limit;
 the lakefile raises it.
 -/
 import Kairos.Translate.Open
-import Cpc.SmtTranslate
+import Cpc.CmdTranslation
 
 namespace Kairos.Translate
 open Eo Smtm
@@ -35,5 +35,14 @@ derive_open pairsOpen := __eo_to_smt_distinct_pairs with
 derive_open elemTypeOpen := __eo_to_smt_typed_list_elem_type with
   __eo_to_smt, __smtx_typeof, __eo_to_smt_typed_list_elem_type
 derive_open prependOpen := __eo_to_smt_tuple_prepend with __smtx_typeof
+
+/-! ## The per-rule side conditions
+
+What a step asks of its arguments (`Cpc/CmdTranslation.lean`), with each check
+of an argument that translates or types it made a parameter, for the memo. -/
+
+derive_open ruleArgsOpen := __eo_translatable_rule_args with
+  __eo_translatable_term, __eo_translatable_list, __eo_translatable_wf_term,
+  __eo_translatable_wf_elem, __eo_translatable_args
 
 end Kairos.Translate
