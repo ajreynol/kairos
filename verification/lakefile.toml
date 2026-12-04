@@ -5,7 +5,8 @@ defaultTargets = ["KairosVerification", "KairosTest"]
 # The proofs that Kairos's checker computes what Logos's does. They need
 # Logos's definitions only (through Kairos's pin), not Logos's proofs, and so
 # not Mathlib. The composition with Logos's soundness theorem is in
-# ../soundness, which needs both and is not built by CI.
+# ../soundness, which needs both; CI builds it with Logos's published proof
+# build (scripts/get-logos-proofs.sh).
 [[require]]
 name = "Kairos"
 path = ".."

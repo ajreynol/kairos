@@ -127,7 +127,7 @@ Laid out like Logos (checker apart from verification):
 | --- | --- | --- | --- |
 | `.` (`Kairos`) | the checker: code only | Logos's `Cpc` definitions | yes |
 | `verification/` (`KairosVerification`) | Kairos's proofs, up to `kairos_refines_logos`, and the check that its statement adds nothing to trust | the checker, Logos's definitions (no Mathlib) | yes |
-| `soundness/` (`KairosSoundness`) | composition with Logos's `correct___eo_is_refutation` | Logos's `verification/`, Mathlib | no; by hand |
+| `soundness/` (`KairosSoundness`) | composition with Logos's `correct___eo_is_refutation` | Logos's `verification/` (its published build: `scripts/get-logos-proofs.sh`), Mathlib | yes |
 
 ## Layout
 
@@ -179,4 +179,6 @@ Its `anoieu / policy` CI job checks it against policy contract 1.
 AI agents write the work, directed by one human maintainer, who decides what
 is done and commits it. That supervision does not include reading generated
 code or proofs line by line: what they establish rests on Lean checking them,
-not on review. Nor does it cover `soundness/`, which CI does not build.
+not on review. `soundness/` is checked the same way, in CI, against the build
+of Logos's proofs that Logos's CI published for the pinned commit: that build
+is trusted, not rebuilt.

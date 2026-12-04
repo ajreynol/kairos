@@ -10,7 +10,8 @@ its two translation checks (`Cpc/ApiChecks.lean`). With a reference input
 (`correct___kairos_check_reference`), which takes in addition that a
 conjunction of Booleans with a `false` conjunct is `false`.
 
-Not built by CI: it needs Logos's verification project and Mathlib.
+Built by CI against Logos's published proof build (scripts/get-logos-proofs.sh),
+which brings Logos's verification project and Mathlib.
 -/
 import KairosVerification
 import Kairos.Translate.Check
@@ -57,7 +58,7 @@ assumptions is `false`, one assumption is `false`, so the conjunction of the
 assertions, a conjunction of Booleans with that conjunct, is `false` too. -/
 
 /-- The conjunction of an argument list, evaluated. -/
-abbrev evalConj (M : SmtModel) (X : CArgList) : SmtValue :=
+noncomputable abbrev evalConj (M : SmtModel) (X : CArgList) : SmtValue :=
   __smtx_model_eval M (__eo_to_smt (argListAssumes X))
 
 theorem evalConj_nil (M : SmtModel) : evalConj M .nil = SmtValue.Boolean true := by
@@ -75,8 +76,7 @@ theorem and_eq_false {v w : SmtValue} (h : __smtx_model_eval_and v w = SmtValue.
   unfold __smtx_model_eval_and at h
   split at h
   · refine ⟨_, _, rfl, rfl, ?_⟩
-    injection h with h
-    exact h
+    injection h
   · cases h
 
 /-- A conjunction that is `false` has a conjunct that is `false`. -/
@@ -147,12 +147,12 @@ theorem correct___kairos_check_reference (assertions assums : List Term) (cmds :
     (translatableAssumptionList_of_check _ hF) (cmdListTranslationOk_of_check _ hC) hK
   unfold eo_satisfiability at hUnsat ⊢
   cases hUnsat with
-  | intro_false _ hAll =>
+  | intro_false hAll =>
     refine smt_satisfiability.intro_false _ fun M hM => ?_
     obtain ⟨c, hc, hf⟩ := false_conjunct M _ (hAll M hM)
     refine conj_false M _ (fun a ha => ?_) c (kairos_in_reference_mem _ _ hR c hc) hf
     have ha' := (mem_logos_assumption_arglist a _).mp ha
     exact RuleProofs.eo_eval_is_boolean_of_has_bool_type M hM a
-      (by simpa using List.all_eq_true.mp hA a ha')
+      (by unfold RuleProofs.eo_has_bool_type; simpa using List.all_eq_true.mp hA a ha')
 
 end Kairos.Soundness

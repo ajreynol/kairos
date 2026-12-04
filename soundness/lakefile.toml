@@ -4,8 +4,9 @@ defaultTargets = ["KairosSoundness"]
 
 # The last link: Kairos's refinement theorem with Logos's soundness theorem.
 # This needs Logos's verification project, so Mathlib and Logos's own proofs,
-# which take hours to build. CI does not build this project; build it by hand
-# (see README.md).
+# which take hours to build; scripts/get-logos-proofs.sh downloads the build of
+# them that Logos's CI published, and CI builds this project on top of it (see
+# README.md).
 [[require]]
 name = "KairosVerification"
 path = "../verification"
@@ -15,7 +16,7 @@ path = "../verification"
 [[require]]
 name = "LogosVerification"
 git = "https://github.com/cvc5/logos"
-rev = "0302791e3d971e0fe5b69b7747b406a6724f2c02"
+rev = "184a08ac699f0200f9cc2ca5125b85c3001dd2fb"
 subDir = "verification"
 
 [[lean_lib]]

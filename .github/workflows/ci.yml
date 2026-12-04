@@ -69,9 +69,13 @@ jobs:
       - name: Kairos and Logos agree on Logos's regressions
         run: scripts/compare-logos.sh
 
-  # Kairos's proofs: that its checker computes what Logos's does. They need
-  # Logos's definitions only. Logos's own proofs (its verification/ project,
-  # and Mathlib) are not built here, nor is ../soundness, which needs them.
+  # Kairos's proofs: that its checker computes what Logos's does (verification/,
+  # which needs Logos's definitions only), then their composition with Logos's
+  # soundness theorem (soundness/). The latter needs Logos's own proofs and
+  # Mathlib: Logos's proofs are not built here but downloaded, as Logos's CI
+  # published them for the pinned commit (scripts/get-logos-proofs.sh), and
+  # Mathlib's oleans come from its cache. soundness/ shares verification/'s
+  # build, so KairosVerification is built once.
   verification:
     name: verification
     runs-on: ubuntu-latest
@@ -80,6 +84,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+
+      # Mathlib (7 GB) and Logos's proof build (7.5 GB, and its 2 GB download)
+      # need more than a standard runner has free.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
 
       # Elaborating KairosVerification/Gen/Programs.lean peaks at about 15.5 GB
       # whatever Lean's thread count, against the runner's 16 GB; without swap
@@ -103,3 +115,27 @@ jobs:
       - name: Build the proofs
         working-directory: verification
         run: lake build
+
+      - name: Fetch Logos's proofs and Mathlib
+        run: bash scripts/get-logos-proofs.sh
+
+      - name: Build the soundness theorem
+        working-directory: soundness
+        run: lake build
+
+      # Lean's standard axioms only: no sorry, no axiom of Kairos's or Logos's.
+      - name: Check the soundness theorems' axioms
+        working-directory: soundness
+        run: |
+          cat > CiAxioms.lean <<'EOF'
+          import KairosSoundness
+          #print axioms Kairos.Soundness.correct___kairos_is_refutation
+          #print axioms Kairos.Soundness.correct___kairos_check
+          #print axioms Kairos.Soundness.correct___kairos_check_reference
+          EOF
+          lake lean CiAxioms.lean 2>&1 | grep "depends on axioms" | tee axioms.txt
+          [ "$(wc -l < axioms.txt)" -eq 3 ]
+          if grep -v "depends on axioms: \\[propext, Classical.choice, Quot.sound\\]$" axioms.txt; then
+            echo "::error::A soundness theorem depends on an axiom beyond Lean's standard ones."
+            exit 1
+          fi
