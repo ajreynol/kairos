@@ -1,0 +1,3 @@
+(assume @p0 p)
+(assume @p1 (not p))
+(step @p2 false :rule contra :premises (@p0 @p1))

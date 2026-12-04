@@ -69,6 +69,9 @@ jobs:
       - name: Kairos and Logos agree on Logos's regressions
         run: scripts/compare-logos.sh
 
+      - name: The executable's reference reading and verdicts
+        run: scripts/test-kairos.sh
+
   # Kairos's proofs: that its checker computes what Logos's does (verification/,
   # which needs Logos's definitions only), then their composition with Logos's
   # soundness theorem (soundness/). The latter needs Logos's own proofs and

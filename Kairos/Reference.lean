@@ -22,14 +22,20 @@ The translation, command by command:
   `declare-datatypes` are kept as they are, after the term rewriting below.
 * `(assert F)` and each `Fᵢ` of `(check-sat-assuming (F₁ … Fₙ))` become the
   assumption `F`: these are the reference assertions.
+* The first `check-sat` or `check-sat-assuming` is the reference's query, and
+  the reference ends there: the assertions are those in scope at the query
+  (with a `check-sat-assuming`'s own formulas), and later commands are not
+  read. A second query is refused, unlike in Ethos, which merges them: a proof
+  refutes one query, and two satisfiable queries can have an unsatisfiable
+  union. A reference with no query has all its assertions.
 * `(define-fun f ((x₁ T₁) … (xₙ Tₙ)) T t)` declares `f` and asserts
   `(forall ((x₁ T₁) … (xₙ Tₙ)) (= (f x₁ … xₙ) t))`, and with no parameters (also
   `define-const`) asserts `(= f t)`. This is Ethos's default; it does not
   expand `f` where it is used.
 * `(define-sort S (X₁ … Xₙ) T)` is a `define` of `S`, a macro if `n > 0`.
 * `(reset-assertions)` drops the assertions read so far.
-* `set-logic`, `set-info`, `set-option`, `check-sat`, `echo` and any `get-…`
-  command are ignored, and `exit` ends the reference.
+* `set-logic`, `set-info`, `set-option`, `echo` and any `get-…` command are
+  ignored, and `exit` ends the reference.
 * Anything else is refused, as in Ethos: in particular `push`, `pop`, `reset`,
   `define-fun-rec` and `define-funs-rec`.
 
@@ -38,7 +44,11 @@ And the rewriting of terms and sorts, which is where SMT-LIB and Eunoia differ:
 * `(! t attr …)` is `t`. If an attribute is `:named n`, then `n` is defined as
   `t` (a `define`, read where it is given, so `n` means that term wherever it is
   used later). Ethos ignores `:named`, so it refuses a reference that uses a
-  label; other attributes, such as `:pattern`, are ignored by both.
+  label; other attributes, such as `:pattern`, are ignored by both. A label
+  in the scope of a bound variable (under `let`, `forall`, `exists`, `lambda`
+  or a `match` case, or in the body of a `define-fun` with parameters) is
+  refused: SMT-LIB requires named terms to be closed, and a label is a global
+  definition, in which the bound variables would be read as global symbols.
 * `|s|` is `s` when `s` is a simple symbol, as SMT-LIB says, unless Logos would
   read `s` differently: a reserved word such as `let`, or a literal such as
   `-1`. Logos keeps the bars of a declared name, and cvc5 prints `s`.
@@ -79,6 +89,9 @@ structure Translation where
   real : Bool := false
   /-- The names the reference declared, defined or labelled, for `(_ bvN w)`. -/
   declared : Std.HashSet String := {}
+  /-- Whether the reference's query (`check-sat` or `check-sat-assuming`) has
+  been read; the assertions are then those of the query. -/
+  queried : Bool := false
 
 /-- Whether the arithmetic of an SMT-LIB logic is over the reals only. -/
 def realLogic (logic : String) : Bool :=
@@ -119,26 +132,47 @@ first, each with the term it names. -/
 abbrev M := StateT (Array (String × Sexp)) (Except String)
 
 /-- Rewrite a term or a sort of the reference into Eunoia syntax (see the
-module documentation). -/
-partial def term (tr : Translation) : Sexp → M Sexp
+module documentation).
+
+`bound` says whether the term is in the scope of a variable: under a binder,
+or in the body of a `define-fun` with parameters. A `:named` term there may be
+open, so it is refused, as SMT-LIB requires (and cvc5 does): a label is a
+global definition, and its bound variables would otherwise be read as the
+global symbols of the same name. -/
+partial def termIn (tr : Translation) (bound : Bool) : Sexp → M Sexp
   | .atom a =>
     if tr.real && (numeral? a).isSome then pure (.atom (a ++ "/1")) else pure (.atom (symbol a))
   | .expr (.atom "!" :: t :: attrs) => do
-    let t ← term tr t
-    labels t attrs
+    let t ← termIn tr bound t
+    labels bound t attrs
     return t
   | .expr (.atom "_" :: rest) => indexed tr rest []
   | .expr (.expr (.atom "_" :: rest) :: args) => do
-    indexed tr rest (← args.mapM (term tr))
-  | .expr ss => .expr <$> ss.mapM (term tr)
+    indexed tr rest (← args.mapM (termIn tr bound))
+  -- The bindings of a `let`, and the term a `match` inspects, are outside the
+  -- scope of the variables these introduce; their bodies are inside it.
+  | .expr [.atom "let", .expr bs, body] => do
+    let bs ← bs.mapM fun
+      | .expr [x, t] => do return Sexp.expr [← termIn tr bound x, ← termIn tr bound t]
+      | b => termIn tr bound b
+    return .expr [.atom "let", .expr bs, ← termIn tr true body]
+  | .expr (.atom "match" :: t :: cases) => do
+    return .expr (.atom "match" :: (← termIn tr bound t) :: (← cases.mapM (termIn tr true)))
+  | .expr (.atom b :: rest) =>
+    let bound := bound || ["forall", "exists", "lambda"].contains b
+    return .expr ((← termIn tr bound (.atom b)) :: (← rest.mapM (termIn tr bound)))
+  | .expr ss => .expr <$> ss.mapM (termIn tr bound)
 where
   /-- Record the `:named` attributes among `attrs`, labels of `t`. -/
-  labels (t : Sexp) : List Sexp → M Unit
+  labels (bound : Bool) (t : Sexp) : List Sexp → M Unit
     | .atom ":named" :: .atom n :: rest => do
+      if bound then
+        throw s!"Error: the term named {n} is in the scope of a bound variable, \
+          which SMT-LIB does not allow"
       modify (·.push (symbol n, t))
-      labels t rest
+      labels bound t rest
     | .atom ":named" :: s :: _ => throw s!"Error: expected a symbol after :named, got {s}"
-    | _ :: rest => labels t rest
+    | _ :: rest => labels bound t rest
     | [] => pure ()
   /-- `((_ f i₁ … iₙ) args)`, with the arguments already rewritten. -/
   indexed (tr : Translation) (rest : List Sexp) (args : List Sexp) : M Sexp :=
@@ -155,6 +189,9 @@ where
       | _, _ => pure (.expr (.atom f :: .atom w :: args))
     | .atom f :: idxs@(_ :: _) => pure (.expr (.atom (symbol f) :: idxs ++ args))
     | _ => throw s!"Error: expected an indexed identifier (_ f i₁ … iₙ), got {Sexp.expr (.atom "_" :: rest)}"
+
+/-- Rewrite a term or a sort outside the scope of any bound variable. -/
+def term (tr : Translation) : Sexp → M Sexp := termIn tr false
 
 /-- The name a declaration introduces. -/
 def symbolName : Sexp → Except String String
@@ -203,7 +240,7 @@ parameters: declare `f` and assert its definition. -/
 def defineFun (tr : Translation) (f : String) (ps : List Sexp) (ty body : Sexp) :
     Except String Translation := do
   let ((ps, ty, body), tr) ← tr.rewrite fun tr => do
-    return (← params tr ps, ← term tr ty, ← term tr body)
+    return (← params tr ps, ← term tr ty, ← termIn tr (!ps.isEmpty) body)
   if ps.any (·.1 == f) then
     throw s!"Error: a parameter of the definition of {f} has the name {f}, which is not supported"
   let tr := tr.declare f (.expr [.atom "declare-fun", .atom f, .expr (ps.map (·.2)), ty])
@@ -219,8 +256,9 @@ def command (tr : Translation) (s : Sexp) : Except String (Option Translation) :
   | .expr [.atom "set-logic", .atom logic] =>
     return some { tr with real := realLogic logic }
   | .expr (.atom "set-info" :: _) | .expr (.atom "set-option" :: _)
-  | .expr [.atom "check-sat"] | .expr (.atom "echo" :: _) =>
+  | .expr (.atom "echo" :: _) =>
     return some tr
+  | .expr [.atom "check-sat"] => return some { tr with queried := true }
   | .expr [.atom "exit"] => return none
   | .expr (.atom c :: _) =>
     if c.startsWith "get-" then return some tr
@@ -262,17 +300,31 @@ def command (tr : Translation) (s : Sexp) : Except String (Option Translation) :
       return some (tr.assert f)
     | .expr [.atom "check-sat-assuming", .expr fs] =>
       let (fs, tr) ← tr.rewrite (fs.mapM <| term ·)
-      return some (fs.foldl Translation.assert tr)
+      return some { fs.foldl Translation.assert tr with queried := true }
     | .expr [.atom "reset-assertions"] =>
       return some tr.resetAssertions
     | _ => throw s!"Error: unsupported command in a reference file: {s}"
   | _ => throw s!"Error: unsupported command in a reference file: {s}"
 
-/-- Translate a reference input into Eunoia commands. -/
+/-- Whether a command is a query: `check-sat` or `check-sat-assuming`. -/
+def isQuery : Sexp → Bool
+  | .expr (.atom "check-sat" :: _) | .expr (.atom "check-sat-assuming" :: _) => true
+  | _ => false
+
+/-- Translate a reference input into Eunoia commands. The reference ends at its
+query, so that the assertions are those the query is about; what follows it is
+not read, except that a second query is refused, since a proof refutes one
+query and not the union of several. -/
 def translate (input : String) : Except String Translation := do
   let ss ← Sexp.Parser.manySexps!.run input
   let mut tr : Translation := {}
   for s in ss do
+    if tr.queried then
+      if isQuery s then
+        throw "Error: more than one check-sat or check-sat-assuming; \
+          a reference must have at most one query"
+      if s matches .expr [.atom "exit"] then break
+      continue
     match ← command tr s with
     | some tr' => tr := tr'
     | none => break

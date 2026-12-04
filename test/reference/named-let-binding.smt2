@@ -1,0 +1,5 @@
+(set-logic QF_UF)
+(declare-const p Bool)
+(assert (let ((y (! p :named a))) y))
+(assert (not a))
+(check-sat)

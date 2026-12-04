@@ -52,7 +52,9 @@ its verdicts and exit codes are those of Logos's `logos`: `correct` (0),
 `incorrect` (1), `incomplete` (2). `--time` reports each phase on stderr;
 `--compare` also runs Logos's checker in the same process and exits 3 if they
 disagree; `--no-translation` skips the side conditions, to time the checker
-alone. `scripts/compare-logos.sh [paths]` runs both executables over a set of
+alone, and then reports an accepted proof as `correct (translation not
+checked)` with exit code 4, since the theorems cover `correct` only when the
+side conditions hold. `scripts/compare-logos.sh [paths]` runs both executables over a set of
 proofs and reports any difference (CI runs it on Logos's regressions).
 
 ## Checking against the input problem
@@ -64,15 +66,22 @@ lake exe kairos --reference=problem.smt2 proof.cpc
 Without a reference, `correct` is about the assumptions the parser read out of
 the proof, so the parser of proofs must be trusted to have read the intended
 ones. With `--reference`, as with Ethos's option of the same name, it is about
-the assertions of the SMT-LIB input instead, and the proof's own text no longer
-matters to what is concluded:
+the assertions of the SMT-LIB input instead (those in scope at its query), and
+the proof's own text no longer matters to what is concluded:
 
 * `Kairos/Reference.lean` reads the `*.smt2` file, following Ethos: it
   translates it into the Eunoia commands Logos's parser reads, and parses that
   and the proof in one parser state. So the reference declares the symbols, and
   the proof must not declare them again. Its user manual lists the commands and
   syntax supported (`define-fun` is asserted as an equation, numerals are
-  rationals in real-only logics, `:named` labels are definitions).
+  rationals in real-only logics, `:named` labels are definitions and must be
+  closed terms).
+* The reference may have at most one query (`check-sat` or
+  `check-sat-assuming`), and it ends there: `correct` means that the
+  assertions in scope at the query, with a `check-sat-assuming`'s formulas,
+  are unsatisfiable. Ethos instead merges the formulas of every query, which
+  can make two satisfiable queries unsatisfiable together; Kairos refuses a
+  second query.
 * Every assumption must be an assertion, compared by interned id
   (`kairos_in_reference`, `Kairos/Checker/Reference.lean`), and every
   assertion must translate to a Boolean SMT term

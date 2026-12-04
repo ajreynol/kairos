@@ -1,0 +1,4 @@
+(declare-const x (Set (-> Int Int)))
+(assume @p0 (not (= x x)))
+(step @p1 :rule refl :args (x))
+(step @p2 :rule contra :premises (@p1 @p0))

@@ -19,14 +19,18 @@ Logos's.
   term once.
 
 So the verdicts and exit codes are Logos's: `correct` (0), `incorrect` (1),
-`incomplete` (2); a parse error exits 1.
+`incomplete` (2); a parse error exits 1. `--no-translation` adds a verdict of
+its own (exit 4), and `--compare` an exit code (3).
 
 Options:
 * `--time`: report the time of each phase on stderr.
 * `--compare`: also run Logos's checker, report its time, and fail (exit 3)
   if the two checkers disagree.
-* `--no-translation`: skip the translation checks (report `correct` when the
-  checker accepts), to time the checker alone.
+* `--no-translation`: skip the translation checks, to time the checker alone.
+  When the checker accepts, the verdict is `correct (translation not checked)`
+  and the exit code 4, not `correct` and 0: `correct___kairos_check` covers a
+  `correct` only when both translation checks pass, so a timing run must not
+  be mistaken for a check.
 * `--reference=<file.smt2>`: check the proof against its input problem, as
   Ethos's option of the same name does (`Kairos/Reference.lean`). The
   reference is read first and declares the symbols, which the proof then must
@@ -152,9 +156,13 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
       if ok != okL then
         IO.eprintln s!"Error: Kairos says {ok}, Logos says {okL}"
         return 3
+    if ok && !o.translation then
+      let out ← IO.getStdout
+      out.putStrLn "correct (translation not checked)"
+      out.flush
+      return 4
     let verdict ←
       if !ok then pure Verdict.incorrect
-      else if !o.translation then pure Verdict.correct
       else
         let (tr, tT) ← timed fun _ =>
           match assertions with

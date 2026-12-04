@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Regressions for the kairos executable's own behavior, outside the verified
+# checker: reading a reference input (test/reference/, Kairos/Reference.lean)
+# and the verdict of --no-translation (test/no-translation/, KairosMain.lean).
+# Each case states the exit code expected and a text the output must contain.
+#
+#   scripts/test-kairos.sh
+#
+# Needs `lake build kairos` first. Exits 1 if any case fails.
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+K="$ROOT/.lake/build/bin/kairos"
+[ -x "$K" ] || { echo "missing $K: run 'lake build kairos'" >&2; exit 2; }
+pass=0; fail=0
+
+# expect <exit code> <text in output> <kairos arguments...>
+expect() {
+  local code="$1" text="$2"; shift 2
+  local out rc
+  out=$("$K" "$@" 2>&1); rc=$?
+  if [ "$rc" -eq "$code" ] && [[ "$out" == *"$text"* ]]; then
+    pass=$((pass + 1))
+  else
+    fail=$((fail + 1))
+    echo "FAIL kairos $*: expected exit $code and \"$text\", got exit $rc:"
+    echo "$out" | sed 's/^/  /'
+  fi
+}
+
+# expect_ref <name> <exit code> <text>: test/reference/<name>.{smt2,cpc}
+expect_ref() {
+  local d="$ROOT/test/reference"
+  expect "$2" "$3" --reference="$d/$1.smt2" "$d/$1.cpc"
+}
+
+# The query: at most one, and the reference ends there.
+expect_ref one-query          0 correct
+expect_ref no-query           0 correct
+expect_ref two-queries        1 "more than one check-sat"
+expect_ref assert-after-query 1 "not an assertion of the reference"
+
+# :named labels must be closed terms.
+expect_ref named-closed       0 correct
+expect_ref named-let-binding  0 correct
+expect_ref named-let-body     1 "in the scope of a bound variable"
+expect_ref named-forall       1 "in the scope of a bound variable"
+expect_ref named-define-fun   1 "in the scope of a bound variable"
+
+# --no-translation never reports a plain `correct`.
+nt="$ROOT/test/no-translation/set-fun.cpc"
+expect 2 incomplete "$nt"
+expect 4 "correct (translation not checked)" --no-translation "$nt"
+expect 4 "correct (translation not checked)" --compare --no-translation "$nt"
+
+echo "pass: $pass, fail: $fail"
+[ "$fail" -eq 0 ]
