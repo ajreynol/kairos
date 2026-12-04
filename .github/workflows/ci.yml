@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install the GMP development headers
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y libgmp-dev
@@ -25,7 +25,7 @@ jobs:
       # Keyed on the Logos pin, which fixes the Ethos commit; kairos-eoc is
       # rebuilt every time, since its sources live here.
       - name: Restore Logos and its Eunoia compiler
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: install/deps
           key: eoc-${{ runner.os }}-${{ hashFiles('lake-manifest.json', 'install/get-eo-compiler.sh') }}
@@ -52,7 +52,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install elan
         run: |
@@ -83,7 +83,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Mathlib (7 GB) and Logos's proof build (7.5 GB, and its 2 GB download)
       # need more than a standard runner has free.
