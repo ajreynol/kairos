@@ -1,0 +1,5 @@
+(set-logic ALL)
+(define-sort S () Int)
+(declare-const x S)
+(assert (forall ((S Int)) (> x 0)))
+(check-sat)

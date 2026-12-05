@@ -1,0 +1,13 @@
+(set-logic ALL)
+(define-sort B () Bool)
+(define-sort Pair (X Y) (Array X Y))
+; The parameter B shadows the sort definition B.
+(define-sort Arr (B) (Pair B B))
+(declare-const p B)
+(declare-const a (Arr Int))
+(declare-datatype L (par (B) ((nil) (cons (hd B) (tl (L B))))))
+(declare-const l (L B))
+(assert (= (select a 0) 0))
+(assert (not (= (select a 0) 0)))
+(assert (= (hd l) p))
+(check-sat)
