@@ -1,0 +1,4 @@
+(assume @a (not (= (str.len "a\u{9}b") 3)))
+(step @p1 (= (= (str.len "a\u{9}b") 3) true) :rule evaluate :args ((= (str.len "a\u{9}b") 3)))
+(step @p2 (= (str.len "a\u{9}b") 3) :rule true_elim :premises (@p1))
+(step @p3 false :rule contra :premises (@p2 @a))

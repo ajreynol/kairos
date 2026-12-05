@@ -76,12 +76,14 @@ the proof's own text no longer matters to what is concluded:
   syntax supported (`define-fun` is asserted as an equation, numerals are
   rationals in real-only logics, `:named` labels are definitions and must be
   closed terms).
-* The reference may have at most one query (`check-sat` or
-  `check-sat-assuming`), and it ends there: `correct` means that the
-  assertions in scope at the query, with a `check-sat-assuming`'s formulas,
-  are unsatisfiable. Ethos instead merges the formulas of every query, which
-  can make two satisfiable queries unsatisfiable together; Kairos refuses a
-  second query.
+* The reference must have exactly one query (`check-sat` or
+  `check-sat-assuming`), as in Ethos, and it ends there: `correct` means that
+  the assertions in scope at the query, with a `check-sat-assuming`'s
+  formulas, are unsatisfiable. A reference with no query or with two is
+  refused, and commands after the query do not change the assertions.
+* String literals must be printable ASCII, as in Ethos and cvc5: a tab, a
+  newline or a non-ASCII character must be written as an escape such as
+  `\u{9}`.
 * Every assumption must be an assertion, compared by interned id
   (`kairos_in_reference`, `Kairos/Checker/Reference.lean`), and every
   assertion must translate to a Boolean SMT term

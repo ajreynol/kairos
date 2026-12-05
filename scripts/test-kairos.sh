@@ -33,11 +33,16 @@ expect_ref() {
   expect "$2" "$3" --reference="$d/$1.smt2" "$d/$1.cpc"
 }
 
-# The query: at most one, and the reference ends there.
+# The query: exactly one, as in Ethos, and the reference ends there.
 expect_ref one-query          0 correct
-expect_ref no-query           0 correct
+expect_ref no-query           1 "expected check-sat or check-sat-assuming"
+expect_ref exit-before-query  1 "expected check-sat or check-sat-assuming"
 expect_ref two-queries        1 "more than one check-sat"
 expect_ref assert-after-query 1 "not an assertion of the reference"
+
+# String literals are printable ASCII, as in Ethos and cvc5; others are escaped.
+expect_ref string-escape      0 correct
+expect_ref string-tab         1 "printable ASCII"
 
 # :named labels must be closed terms.
 expect_ref named-closed       0 correct

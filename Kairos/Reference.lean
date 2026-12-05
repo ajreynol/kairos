@@ -22,12 +22,14 @@ The translation, command by command:
   `declare-datatypes` are kept as they are, after the term rewriting below.
 * `(assert F)` and each `Fᵢ` of `(check-sat-assuming (F₁ … Fₙ))` become the
   assumption `F`: these are the reference assertions.
-* The first `check-sat` or `check-sat-assuming` is the reference's query, and
-  the reference ends there: the assertions are those in scope at the query
-  (with a `check-sat-assuming`'s own formulas), and later commands are not
-  read. A second query is refused, unlike in Ethos, which merges them: a proof
-  refutes one query, and two satisfiable queries can have an unsatisfiable
-  union. A reference with no query has all its assertions.
+* A reference must have exactly one query, `check-sat` or
+  `check-sat-assuming`, as in Ethos: one with none, or with more than one, is
+  refused, since a proof refutes one query, and two satisfiable queries can
+  have an unsatisfiable union. The assertions are those in scope at the query
+  (with a `check-sat-assuming`'s own formulas). The commands after it are not
+  read, except to refuse a second query; Ethos parses them, so it also
+  refuses an unsupported command there, such as `push`, which Kairos ignores.
+  Neither lets them change the assertions.
 * `(define-fun f ((x₁ T₁) … (xₙ Tₙ)) T t)` declares `f` and asserts
   `(forall ((x₁ T₁) … (xₙ Tₙ)) (= (f x₁ … xₙ) t))`, and with no parameters (also
   `define-const`) asserts `(= f t)`. This is Ethos's default; it does not
@@ -35,9 +37,14 @@ The translation, command by command:
 * `(define-sort S (X₁ … Xₙ) T)` is a `define` of `S`, a macro if `n > 0`.
 * `(reset-assertions)` drops the assertions read so far.
 * `set-logic`, `set-info`, `set-option`, `echo` and any `get-…` command are
-  ignored, and `exit` ends the reference.
-* Anything else is refused, as in Ethos: in particular `push`, `pop`, `reset`,
-  `define-fun-rec` and `define-funs-rec`.
+  ignored, and `exit` ends the reference (an `exit` before the query leaves it
+  with none, so it is refused).
+* Anything else is refused: in particular `push`, `pop`, `define-fun-rec` and
+  `define-funs-rec`, as in Ethos, and `reset`. Ethos accepts a `reset` before
+  the query (and ignores one after it), but its `reset` also restores the
+  symbol table to Ethos's builtins, dropping the CPC signature, so a
+  reference that uses a CPC symbol such as `not` after a `reset` does not
+  parse in Ethos either.
 
 And the rewriting of terms and sorts, which is where SMT-LIB and Eunoia differ:
 
@@ -49,6 +56,11 @@ And the rewriting of terms and sorts, which is where SMT-LIB and Eunoia differ:
   or a `match` case, or in the body of a `define-fun` with parameters) is
   refused: SMT-LIB requires named terms to be closed, and a label is a global
   definition, in which the bound variables would be read as global symbols.
+* A string literal must consist of printable ASCII characters (space to
+  `~`), as in Ethos and cvc5: any other character, such as a tab, a newline
+  or a non-ASCII one, must be written as an escape sequence, such as
+  `\u{9}`. Logos's parser reads such a character as its code point, but cvc5
+  refuses the input, so it is not a problem cvc5 can have been given.
 * `|s|` is `s` when `s` is a simple symbol, as SMT-LIB says, unless Logos would
   read `s` differently: a reserved word such as `let`, or a literal such as
   `-1`. Logos keeps the bars of a declared name, and cvc5 prints `s`.
@@ -141,7 +153,12 @@ global definition, and its bound variables would otherwise be read as the
 global symbols of the same name. -/
 partial def termIn (tr : Translation) (bound : Bool) : Sexp → M Sexp
   | .atom a =>
-    if tr.real && (numeral? a).isSome then pure (.atom (a ++ "/1")) else pure (.atom (symbol a))
+    if a.startsWith "\"" then
+      if a.all fun c => ' ' ≤ c && c ≤ '~' then pure (.atom a)
+      else throw s!"Error: a string literal may contain only printable ASCII \
+        characters; write others as escape sequences, such as \\u\{9} for tab: {a}"
+    else if tr.real && (numeral? a).isSome then pure (.atom (a ++ "/1"))
+    else pure (.atom (symbol a))
   | .expr (.atom "!" :: t :: attrs) => do
     let t ← termIn tr bound t
     labels bound t attrs
@@ -311,10 +328,10 @@ def isQuery : Sexp → Bool
   | .expr (.atom "check-sat" :: _) | .expr (.atom "check-sat-assuming" :: _) => true
   | _ => false
 
-/-- Translate a reference input into Eunoia commands. The reference ends at its
-query, so that the assertions are those the query is about; what follows it is
-not read, except that a second query is refused, since a proof refutes one
-query and not the union of several. -/
+/-- Translate a reference input into Eunoia commands. The reference must have
+exactly one query, and ends at it, so that the assertions are those the query
+is about; what follows it is not read, except that a second query is refused,
+since a proof refutes one query and not the union of several. -/
 def translate (input : String) : Except String Translation := do
   let ss ← Sexp.Parser.manySexps!.run input
   let mut tr : Translation := {}
@@ -322,12 +339,14 @@ def translate (input : String) : Except String Translation := do
     if tr.queried then
       if isQuery s then
         throw "Error: more than one check-sat or check-sat-assuming; \
-          a reference must have at most one query"
+          a reference must have exactly one query"
       if s matches .expr [.atom "exit"] then break
       continue
     match ← command tr s with
     | some tr' => tr := tr'
     | none => break
+  if !tr.queried then
+    throw "Error: expected check-sat or check-sat-assuming in a reference file"
   return tr
 
 /-- A proof read against its reference input. -/
