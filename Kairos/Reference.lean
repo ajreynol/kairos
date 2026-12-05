@@ -34,7 +34,12 @@ The translation, command by command:
   `(forall ((x₁ T₁) … (xₙ Tₙ)) (= (f x₁ … xₙ) t))`, and with no parameters (also
   `define-const`) asserts `(= f t)`. This is Ethos's default; it does not
   expand `f` where it is used.
-* `(define-sort S (X₁ … Xₙ) T)` is a `define` of `S`, a macro if `n > 0`.
+* `(define-sort S (X₁ … Xₙ) T)` binds `S` to the sort `T`, a function of
+  `X₁ … Xₙ` if `n > 0`, as in Ethos. It is expanded during translation: a
+  later use of `S`, or `(S T₁ … Tₙ)`, is replaced by `T` (with each `Xᵢ`
+  replaced by `Tᵢ`). Logos's parser never sees it. A name that is a sort
+  definition may not also be declared, or bound by a binder, a `let` or a
+  `match` case, which Ethos would read as shadowing.
 * `(reset-assertions)` drops the assertions read so far.
 * `set-logic`, `set-info`, `set-option`, `echo` and any `get-…` command are
   ignored, and `exit` ends the reference (an `exit` before the query leaves it
@@ -48,14 +53,9 @@ The translation, command by command:
 
 And the rewriting of terms and sorts, which is where SMT-LIB and Eunoia differ:
 
-* `(! t attr …)` is `t`. If an attribute is `:named n`, then `n` is defined as
-  `t` (a `define`, read where it is given, so `n` means that term wherever it is
-  used later). Ethos ignores `:named`, so it refuses a reference that uses a
-  label; other attributes, such as `:pattern`, are ignored by both. A label
-  in the scope of a bound variable (under `let`, `forall`, `exists`, `lambda`
-  or a `match` case, or in the body of a `define-fun` with parameters) is
-  refused: SMT-LIB requires named terms to be closed, and a label is a global
-  definition, in which the bound variables would be read as global symbols.
+* `(! t attr …)` is `t`: attributes are ignored, as in Ethos, `:named`
+  included. A label is therefore not a symbol, and a reference that uses one
+  is refused, as Ethos refuses it.
 * A string literal must consist of printable ASCII characters (space to
   `~`), as in Ethos and cvc5: any other character, such as a tab, a newline
   or a non-ASCII one, must be written as an escape sequence, such as
@@ -99,8 +99,11 @@ structure Translation where
   numAssertions : Nat := 0
   /-- Whether numerals are read as rationals (see `realLogic`). -/
   real : Bool := false
-  /-- The names the reference declared, defined or labelled, for `(_ bvN w)`. -/
+  /-- The names the reference declared or defined, for `(_ bvN w)`. -/
   declared : Std.HashSet String := {}
+  /-- The sort definitions (`define-sort`), by name: the parameters, and the
+  sort, already translated, in which they occur. -/
+  sorts : Std.HashMap String (List String × Sexp) := {}
   /-- Whether the reference's query (`check-sat` or `check-sat-assuming`) has
   been read; the assertions are then those of the query. -/
   queried : Bool := false
@@ -139,60 +142,77 @@ def symbol (a : String) : String :=
     else if c == '-' && (rest.head?.map Char.isDigit).getD false then a
     else String.ofList s
 
-/-- Rewriting a term collects the labels it defines (`:named`), innermost
-first, each with the term it names. -/
-abbrev M := StateT (Array (String × Sexp)) (Except String)
+/-- Replace the parameters of a sort definition by its arguments. A sort has
+no binders, so this is plain substitution. -/
+partial def substSort (σ : List (String × Sexp)) : Sexp → Sexp
+  | .atom a => (σ.lookup a).getD (.atom a)
+  | .expr ss => .expr (ss.map (substSort σ))
+
+/-- Refuse a name a binder, a `let` or a `match` case binds when it is a sort
+definition: Ethos would read it as shadowing the definition, and the
+expansion would not. -/
+def checkNotSort (tr : Translation) (n : Sexp) : Except String Unit :=
+  match n with
+  | .atom a =>
+    if tr.sorts.contains (symbol a) then
+      throw s!"Error: {a} is bound, but is also a sort definition (define-sort), \
+        which is not supported"
+    else pure ()
+  | _ => pure ()
+
+/-- All atoms of a `match` pattern. -/
+partial def patternAtoms : Sexp → List Sexp
+  | .atom a => [.atom a]
+  | .expr ss => ss.flatMap patternAtoms
+
+/-- The constructor and selector names a datatype declaration's body
+introduces: `((C (s T) …) …)`, possibly under `(par (X …) …)`. -/
+def datatypeNames : Sexp → List Sexp
+  | .expr [.atom "par", _, .expr ctors] | .expr ctors =>
+    ctors.flatMap fun
+      | .expr (c :: sels) => c :: sels.filterMap fun | .expr (s :: _) => some s | _ => none
+      | c => [c]
+  | _ => []
 
 /-- Rewrite a term or a sort of the reference into Eunoia syntax (see the
-module documentation).
-
-`bound` says whether the term is in the scope of a variable: under a binder,
-or in the body of a `define-fun` with parameters. A `:named` term there may be
-open, so it is refused, as SMT-LIB requires (and cvc5 does): a label is a
-global definition, and its bound variables would otherwise be read as the
-global symbols of the same name. -/
-partial def termIn (tr : Translation) (bound : Bool) : Sexp → M Sexp
+module documentation). -/
+partial def term (tr : Translation) : Sexp → Except String Sexp
   | .atom a =>
     if a.startsWith "\"" then
       if a.all fun c => ' ' ≤ c && c ≤ '~' then pure (.atom a)
       else throw s!"Error: a string literal may contain only printable ASCII \
         characters; write others as escape sequences, such as \\u\{9} for tab: {a}"
     else if tr.real && (numeral? a).isSome then pure (.atom (a ++ "/1"))
-    else pure (.atom (symbol a))
-  | .expr (.atom "!" :: t :: attrs) => do
-    let t ← termIn tr bound t
-    labels bound t attrs
-    return t
+    else
+      let a := symbol a
+      match tr.sorts[a]? with
+      | some ([], body) => pure body
+      | some (ps, _) => throw s!"Error: the sort {a} takes {ps.length} parameters"
+      | none => pure (.atom a)
+  | .expr (.atom "!" :: t :: _) => term tr t
   | .expr (.atom "_" :: rest) => indexed tr rest []
   | .expr (.expr (.atom "_" :: rest) :: args) => do
-    indexed tr rest (← args.mapM (termIn tr bound))
-  -- The bindings of a `let`, and the term a `match` inspects, are outside the
-  -- scope of the variables these introduce; their bodies are inside it.
-  | .expr [.atom "let", .expr bs, body] => do
-    let bs ← bs.mapM fun
-      | .expr [x, t] => do return Sexp.expr [← termIn tr bound x, ← termIn tr bound t]
-      | b => termIn tr bound b
-    return .expr [.atom "let", .expr bs, ← termIn tr true body]
-  | .expr (.atom "match" :: t :: cases) => do
-    return .expr (.atom "match" :: (← termIn tr bound t) :: (← cases.mapM (termIn tr true)))
-  | .expr (.atom b :: rest) =>
-    let bound := bound || ["forall", "exists", "lambda"].contains b
-    return .expr ((← termIn tr bound (.atom b)) :: (← rest.mapM (termIn tr bound)))
-  | .expr ss => .expr <$> ss.mapM (termIn tr bound)
+    indexed tr rest (← args.mapM (term tr))
+  | .expr (.atom f :: args) => do
+    match f, args with
+    | "let", .expr bs :: _ =>
+      bs.forM fun | .expr (x :: _) => checkNotSort tr x | _ => pure ()
+    | "match", _ :: cases =>
+      cases.forM fun | .expr (p :: _) => (patternAtoms p).forM (checkNotSort tr) | _ => pure ()
+    | _, .expr vs :: _ =>
+      if ["forall", "exists", "lambda"].contains f then
+        vs.forM fun | .expr (x :: _) => checkNotSort tr x | _ => pure ()
+    | _, _ => pure ()
+    match tr.sorts[symbol f]? with
+    | some (ps@(_ :: _), body) =>
+      if ps.length != args.length then
+        throw s!"Error: the sort {f} takes {ps.length} parameters, but is given {args.length}"
+      return substSort (ps.zip (← args.mapM (term tr))) body
+    | _ => return .expr ((← term tr (.atom f)) :: (← args.mapM (term tr)))
+  | .expr ss => .expr <$> ss.mapM (term tr)
 where
-  /-- Record the `:named` attributes among `attrs`, labels of `t`. -/
-  labels (bound : Bool) (t : Sexp) : List Sexp → M Unit
-    | .atom ":named" :: .atom n :: rest => do
-      if bound then
-        throw s!"Error: the term named {n} is in the scope of a bound variable, \
-          which SMT-LIB does not allow"
-      modify (·.push (symbol n, t))
-      labels bound t rest
-    | .atom ":named" :: s :: _ => throw s!"Error: expected a symbol after :named, got {s}"
-    | _ :: rest => labels bound t rest
-    | [] => pure ()
   /-- `((_ f i₁ … iₙ) args)`, with the arguments already rewritten. -/
-  indexed (tr : Translation) (rest : List Sexp) (args : List Sexp) : M Sexp :=
+  indexed (tr : Translation) (rest : List Sexp) (args : List Sexp) : Except String Sexp :=
     match rest with
     | [.atom f, .atom w] =>
       let f := symbol f
@@ -207,8 +227,16 @@ where
     | .atom f :: idxs@(_ :: _) => pure (.expr (.atom (symbol f) :: idxs ++ args))
     | _ => throw s!"Error: expected an indexed identifier (_ f i₁ … iₙ), got {Sexp.expr (.atom "_" :: rest)}"
 
-/-- Rewrite a term or a sort outside the scope of any bound variable. -/
-def term (tr : Translation) : Sexp → M Sexp := termIn tr false
+/-- A datatype declaration's body. The parameters of `(par (X …) …)` shadow the
+sort definitions of the same name. -/
+def datatypeBody (tr : Translation) : Sexp → Except String Sexp
+  | .expr [.atom "par", .expr ps, b] => do
+    let names ← ps.mapM fun
+      | .atom x => pure (symbol x)
+      | p => throw s!"Error: expected a sort parameter, got {p}"
+    let b ← term { tr with sorts := names.foldl (·.erase ·) tr.sorts } b
+    return .expr [.atom "par", .expr (names.map .atom), b]
+  | b => term tr b
 
 /-- The name a declaration introduces. -/
 def symbolName : Sexp → Except String String
@@ -216,7 +244,7 @@ def symbolName : Sexp → Except String String
   | s => throw s!"Error: expected a symbol, got {s}"
 
 /-- `((x₁ T₁ attr…) …)`: the parameters of a `define-fun`, without attributes. -/
-def params (tr : Translation) : List Sexp → M (List (String × Sexp))
+def params (tr : Translation) : List Sexp → Except String (List (String × Sexp))
   | [] => pure []
   | .expr (x :: ty :: _) :: rest => do
     return (← symbolName x, ← term tr ty) :: (← params tr rest)
@@ -243,21 +271,24 @@ def resetAssertions (tr : Translation) : Translation :=
       | _ => true
     numAssertions := 0 }
 
-/-- Run a rewriting, and define the labels it collected, so that they come
-before the command that uses its result. -/
-def rewrite (tr : Translation) (f : Translation → M α) : Except String (α × Translation) := do
-  let (a, labels) ← (f tr).run #[]
-  return (a, labels.foldl (fun tr (n, t) =>
-    tr.declare n (.expr [.atom "define", .atom n, .expr [], t])) tr)
-
 end Translation
+
+/-- The name a declaration introduces, which must not be a sort definition:
+the definition is expanded wherever the name occurs. -/
+def newName (tr : Translation) (s : Sexp) : Except String String := do
+  let n ← symbolName s
+  if tr.sorts.contains n then
+    throw s!"Error: {n} is defined as a sort (define-sort), and then declared, \
+      which is not supported"
+  return n
 
 /-- `(define-fun f ((x₁ T₁) …) T t)`, or `define-const` when there are no
 parameters: declare `f` and assert its definition. -/
 def defineFun (tr : Translation) (f : String) (ps : List Sexp) (ty body : Sexp) :
     Except String Translation := do
-  let ((ps, ty, body), tr) ← tr.rewrite fun tr => do
-    return (← params tr ps, ← term tr ty, ← termIn tr (!ps.isEmpty) body)
+  let ps ← params tr ps
+  ps.forM fun (x, _) => checkNotSort tr (.atom x)
+  let (ty, body) := (← term tr ty, ← term tr body)
   if ps.any (·.1 == f) then
     throw s!"Error: a parameter of the definition of {f} has the name {f}, which is not supported"
   let tr := tr.declare f (.expr [.atom "declare-fun", .atom f, .expr (ps.map (·.2)), ty])
@@ -281,42 +312,42 @@ def command (tr : Translation) (s : Sexp) : Except String (Option Translation) :
     if c.startsWith "get-" then return some tr
     match s with
     | .expr [.atom "declare-const", name, ty] =>
-      let n ← symbolName name
-      let (ty, tr) ← tr.rewrite (term · ty)
-      return some (tr.declare n (.expr [.atom "declare-const", .atom n, ty]))
+      let n ← newName tr name
+      return some (tr.declare n (.expr [.atom "declare-const", .atom n, ← term tr ty]))
     | .expr [.atom "declare-fun", name, .expr args, ty] =>
-      let n ← symbolName name
-      let ((args, ty), tr) ← tr.rewrite fun tr => do
-        return (← args.mapM (term tr), ← term tr ty)
+      let n ← newName tr name
+      let (args, ty) := (← args.mapM (term tr), ← term tr ty)
       return some (tr.declare n (.expr [.atom "declare-fun", .atom n, .expr args, ty]))
     | .expr [.atom "declare-sort", name, arity] =>
-      let n ← symbolName name
+      let n ← newName tr name
       return some (tr.declare n (.expr [.atom "declare-sort", .atom n, arity]))
     | .expr [.atom "declare-datatype", name, body] =>
-      let n ← symbolName name
-      let (body, tr) ← tr.rewrite (term · body)
-      return some (tr.push (.expr [.atom "declare-datatype", .atom n, body]))
+      let n ← newName tr name
+      (datatypeNames body).forM (checkNotSort tr)
+      return some (tr.push (.expr [.atom "declare-datatype", .atom n, ← datatypeBody tr body]))
     | .expr [.atom "declare-datatypes", .expr sorts, .expr bodies] =>
       let sorts ← sorts.mapM fun
-        | .expr [n, k] => do return Sexp.expr [.atom (← symbolName n), k]
+        | .expr [n, k] => do return Sexp.expr [.atom (← newName tr n), k]
         | s => throw s!"Error: expected a sort name and its arity, got {s}"
-      let (bodies, tr) ← tr.rewrite (bodies.mapM <| term ·)
+      bodies.forM fun b => (datatypeNames b).forM (checkNotSort tr)
+      let bodies ← bodies.mapM (datatypeBody tr)
       return some (tr.push (.expr [.atom "declare-datatypes", .expr sorts, .expr bodies]))
     | .expr [.atom "define-fun", name, .expr ps, ty, body] =>
-      return some (← defineFun tr (← symbolName name) ps ty body)
+      return some (← defineFun tr (← newName tr name) ps ty body)
     | .expr [.atom "define-const", name, ty, body] =>
-      return some (← defineFun tr (← symbolName name) [] ty body)
+      return some (← defineFun tr (← newName tr name) [] ty body)
     | .expr [.atom "define-sort", name, .expr vars, ty] =>
       let n ← symbolName name
-      let vars ← vars.mapM fun v => do
-        return Sexp.expr [.atom (← symbolName v), .atom "Type"]
-      let (ty, tr) ← tr.rewrite (term · ty)
-      return some (tr.declare n (.expr [.atom "define", .atom n, .expr vars, ty]))
+      if tr.declared.contains n then
+        throw s!"Error: {n} is declared, and then defined as a sort, which is not supported"
+      let vars ← vars.mapM symbolName
+      -- The parameters shadow the sort definitions of the same name.
+      let ty ← term { tr with sorts := vars.foldl (·.erase ·) tr.sorts } ty
+      return some { tr with sorts := tr.sorts.insert n (vars, ty) }
     | .expr [.atom "assert", f] =>
-      let (f, tr) ← tr.rewrite (term · f)
-      return some (tr.assert f)
+      return some (tr.assert (← term tr f))
     | .expr [.atom "check-sat-assuming", .expr fs] =>
-      let (fs, tr) ← tr.rewrite (fs.mapM <| term ·)
+      let fs ← fs.mapM (term tr)
       return some { fs.foldl Translation.assert tr with queried := true }
     | .expr [.atom "reset-assertions"] =>
       return some tr.resetAssertions

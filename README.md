@@ -74,8 +74,8 @@ the proof's own text no longer matters to what is concluded:
   and the proof in one parser state. So the reference declares the symbols, and
   the proof must not declare them again. Its user manual lists the commands and
   syntax supported (`define-fun` is asserted as an equation, numerals are
-  rationals in real-only logics, `:named` labels are definitions and must be
-  closed terms).
+  rationals in real-only logics, `define-sort` is expanded, and attributes,
+  `:named` included, are ignored, as in Ethos).
 * The reference must have exactly one query (`check-sat` or
   `check-sat-assuming`), as in Ethos, and it ends there: `correct` means that
   the assertions in scope at the query, with a `check-sat-assuming`'s

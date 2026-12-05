@@ -44,12 +44,14 @@ expect_ref assert-after-query 1 "not an assertion of the reference"
 expect_ref string-escape      0 correct
 expect_ref string-tab         1 "printable ASCII"
 
-# :named labels must be closed terms.
-expect_ref named-closed       0 correct
-expect_ref named-let-binding  0 correct
-expect_ref named-let-body     1 "in the scope of a bound variable"
-expect_ref named-forall       1 "in the scope of a bound variable"
-expect_ref named-define-fun   1 "in the scope of a bound variable"
+# Attributes are ignored, :named included, as in Ethos: a label is not a symbol.
+expect_ref named-ignored      0 correct
+expect_ref named-use          1 "unknown identifier a"
+
+# define-sort is expanded during translation; its name may not be rebound.
+expect_ref define-sort          0 correct
+expect_ref define-sort-bound    1 "also a sort definition"
+expect_ref define-sort-declared 1 "defined as a sort"
 
 # --no-translation never reports a plain `correct`.
 nt="$ROOT/test/no-translation/set-fun.cpc"
