@@ -2,6 +2,5 @@
 /install/deps/
 /build/
 /verification/.lake/
-/soundness/.lake/
 scratch/
 *.local.md

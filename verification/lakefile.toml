@@ -1,12 +1,40 @@
 name = "KairosVerification"
 version = "0.1.0"
 defaultTargets = ["KairosVerification", "KairosTest"]
+# Mathlib's linters are for Mathlib's own style, not this project's (e.g. the
+# `__` of Logos's and Kairos's names); as in Logos's verification project.
+weakLeanArgs = [
+  "-Dweak.linter.mathlibStandardSet=false",
+  "-Dweak.linter.internalConstructors=false",
+  "-Dweak.linter.style.nameCheck=false",
+  "-Dweak.linter.unnecessarySeqFocus=false",
+  "-Dweak.linter.unusedTactic=false",
+  "-Dweak.linter.unreachableTactic=false",
+  "-Dweak.linter.tacticAnalysis=false",
+  "-Dweak.linter.auxLemma=false",
+  "-Dweak.linter.tacticAnalysis.introMerge=false",
+]
 
-# The proofs that Kairos's checker computes what Logos's does. They need
-# Logos's definitions only (through Kairos's pin), not Logos's proofs, and so
-# not Mathlib. The composition with Logos's soundness theorem is in
-# ../soundness, which needs both; CI builds it with Logos's published proof
-# build (scripts/get-logos-proofs.sh).
+# Kairos's proofs: that its checker computes what Logos's does
+# (`kairos_refines_logos`), and, composed with Logos's soundness theorem, that
+# what it accepts is unsatisfiable (KairosVerification/Soundness.lean).
+#
+# Logos's verification project brings Mathlib and Logos's own proofs, which
+# take hours to build: run scripts/get-logos-proofs.sh first, which downloads
+# the build of them that Logos's CI published for the pinned commit, and
+# Mathlib's cache. Only Soundness.lean imports them; the rest of this project
+# needs Logos's definitions only.
+#
+# LogosVerification comes first, so that Cpc resolves to its checkout (as in
+# the published build) rather than to a second clone through Kairos.
+[[require]]
+name = "LogosVerification"
+git = "https://github.com/cvc5/logos"
+# The revision the root lakefile.toml pins; keep the two equal
+# (scripts/get-logos-proofs.sh checks).
+rev = "c88e4c2d16e9e5da9c5a234552a259092a669219"
+subDir = "verification"
+
 [[require]]
 name = "Kairos"
 path = ".."

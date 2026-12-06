@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #
-# Fetch Logos's proofs, built, for the soundness project (../soundness), so
-# that `lake build` there does not build them again (hours of Lean).
+# Fetch Logos's proofs, built, for the verification project (../verification),
+# so that `lake build` there does not build them again (hours of Lean).
 #
 # Logos's CI publishes the build of its whole proof on main as the
 # pre-release build-<commit> of cvc5/logos (Logos's
 # scripts/cpc-proofs-publish.sh). This script:
-#   1. checks that soundness/ pins the same Logos commit as the root
+#   1. checks that verification/ pins the same Logos commit as the root
 #      lakefile.toml,
-#   2. resolves soundness/'s dependencies and fetches Mathlib's cache,
+#   2. resolves verification/'s dependencies and fetches Mathlib's cache,
 #   3. downloads build-<commit>, checks it against its SHA256SUMS, and unpacks
-#      it into soundness/.lake/packages/LogosVerification,
+#      it into verification/.lake/packages/LogosVerification,
 #   4. checks that Lake takes Logos's proof of the checker as built.
 #
 # Lake takes the unpacked build as up to date only with the same Lean,
@@ -24,7 +24,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "${script_dir}/.." && pwd)"
-soundness="${root}/soundness"
+verification="${root}/verification"
 
 check=true
 case "${1:-}" in
@@ -38,13 +38,13 @@ pin() {
 }
 
 rev="$(pin "${root}/lake-manifest.json" Cpc)"
-srev="$(pin "${soundness}/lake-manifest.json" LogosVerification)"
+vrev="$(pin "${verification}/lake-manifest.json" LogosVerification)"
 if [ -z "${rev}" ] || [ "${rev}" = null ]; then
   echo "error: no Logos pin (Cpc) in lake-manifest.json" >&2
   exit 1
 fi
-if [ "${rev}" != "${srev}" ]; then
-  echo "error: soundness/ pins Logos ${srev}, the root pins ${rev}; keep them equal" >&2
+if [ "${rev}" != "${vrev}" ]; then
+  echo "error: verification/ pins Logos ${vrev}, the root pins ${rev}; keep them equal" >&2
   exit 1
 fi
 
@@ -52,14 +52,14 @@ tag="build-${rev}"
 base="logos-build-${rev}-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m).tar.zst"
 url="https://github.com/cvc5/logos/releases/download/${tag}"
 
-cd "${soundness}"
+cd "${verification}"
 
 # Clones the dependencies at their pinned revisions, and fetches Mathlib's
 # oleans.
-echo "Resolving soundness/'s dependencies and fetching Mathlib's cache."
+echo "Resolving verification/'s dependencies and fetching Mathlib's cache."
 lake exe cache get
 
-pkg="${soundness}/.lake/packages/LogosVerification"
+pkg="${verification}/.lake/packages/LogosVerification"
 actual="$(git -C "${pkg}" rev-parse HEAD)"
 if [ "${actual}" != "${rev}" ]; then
   echo "error: ${pkg} is at ${actual}, not ${rev}" >&2
@@ -89,7 +89,7 @@ rm -rf "${pkg}/.lake/build" "${pkg}/verification/.lake/build"
 (cd "${tmp}" && cat "${parts[@]}") | zstd -q -dc | tar -xf - -C "${pkg}"
 
 if [ "${check}" = true ]; then
-  # The modules of Logos's proof that KairosSoundness imports: they must be
+  # The modules of Logos's proof that KairosVerification.Soundness imports: they must be
   # up to date as unpacked, or Lake would rebuild Logos's proofs.
   echo "Checking that Lake takes Logos's proof as built."
   if ! lake build --no-build Cpc.Proofs.Checker Cpc.Proofs.Common Cpc.Proofs.ModelEval Cpc.ApiChecks; then

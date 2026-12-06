@@ -6,7 +6,8 @@ defaultTargets = ["Kairos"]
 # single source of truth for the CPC signature (install/defs/Cpc.cached.eo)
 # and, through Logos's install/get-eo-compiler.sh, for the Ethos commit whose
 # ethos-eoc compiles it. Move it only together with a regeneration
-# (install/install-cpc.sh) so that Kairos/Gen/ stays in step.
+# (install/install-cpc.sh) so that Kairos/Gen/ stays in step, and together with
+# verification/lakefile.toml's LogosVerification pin.
 [[require]]
 name = "Cpc"
 git = "https://github.com/cvc5/logos"

@@ -3,7 +3,8 @@ Reference checking, syntactically: if `kairos_in_reference` accepts, every
 assumption of the proof is one of the assertions of its reference
 (`kairos_in_reference_sound`). That the assertions are then unsatisfiable is a
 statement about SMT models, which are defined in Logos's verification project,
-so it is proved in ../soundness (`correct___kairos_check_reference`).
+so it is proved in KairosVerification/Soundness.lean
+(`correct___kairos_check_reference`), with Logos's proofs.
 -/
 import Kairos.Checker.Reference
 import Kairos.Translate.Check

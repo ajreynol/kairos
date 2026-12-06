@@ -78,7 +78,8 @@ theorem kairos_refines_logos (F : CArgList) (C : CCmdList) :
 ```
 
 Combined with Logos's `correct___eo_is_refutation`, this gives soundness of
-Kairos (`correct___kairos_is_refutation`, in `soundness/`). Refinement is all
+Kairos (`correct___kairos_is_refutation`, in
+`verification/KairosVerification/Soundness.lean`). Refinement is all
 soundness needs. It lets Kairos answer "incomplete" where Logos would decide,
 for example when Kairos runs out of a resource. Full equivalence, the converse
 included, is a later completeness goal.
@@ -184,7 +185,8 @@ caching off, Logos, Pathos, Ethos.
    signature. Check that the pipeline reproduces Logos's `Cpc/`. Regeneration
    and a `--check` mode run in CI.
 2. **CpcMini end to end.** *(done, including the composition with Logos's
-   `correct___eo_is_refutation` in `soundness/`, which needs Mathlib.)*
+   `correct___eo_is_refutation`, now in
+   `verification/KairosVerification/Soundness.lean`, which needs Mathlib.)*
    Generate the code for Logos's five-rule CpcMini,
    build the store and cache core, and prove `kairos_refines_logos` for
    CpcMini with generated lemmas. This is the direct counterpart of Pathos's

@@ -72,13 +72,11 @@ jobs:
       - name: The executable's reference reading and verdicts
         run: scripts/test-kairos.sh
 
-  # Kairos's proofs: that its checker computes what Logos's does (verification/,
-  # which needs Logos's definitions only), then their composition with Logos's
-  # soundness theorem (soundness/). The latter needs Logos's own proofs and
-  # Mathlib: Logos's proofs are not built here but downloaded, as Logos's CI
-  # published them for the pinned commit (scripts/get-logos-proofs.sh), and
-  # Mathlib's oleans come from its cache. soundness/ shares verification/'s
-  # build, so KairosVerification is built once.
+  # Kairos's proofs (verification/): that its checker computes what Logos's
+  # does, and their composition with Logos's soundness theorem. The latter
+  # needs Logos's own proofs and Mathlib: Logos's proofs are not built here but
+  # downloaded, as Logos's CI published them for the pinned commit
+  # (scripts/get-logos-proofs.sh), and Mathlib's oleans come from its cache.
   verification:
     name: verification
     runs-on: ubuntu-latest
@@ -115,23 +113,19 @@ jobs:
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      - name: Fetch Logos's proofs and Mathlib
+        run: bash scripts/get-logos-proofs.sh
+
       - name: Build the proofs
         working-directory: verification
         run: lake build
 
-      - name: Fetch Logos's proofs and Mathlib
-        run: bash scripts/get-logos-proofs.sh
-
-      - name: Build the soundness theorem
-        working-directory: soundness
-        run: lake build
-
       # Lean's standard axioms only: no sorry, no axiom of Kairos's or Logos's.
       - name: Check the soundness theorems' axioms
-        working-directory: soundness
+        working-directory: verification
         run: |
           cat > CiAxioms.lean <<'EOF'
-          import KairosSoundness
+          import KairosVerification.Soundness
           #print axioms Kairos.Soundness.correct___kairos_is_refutation
           #print axioms Kairos.Soundness.correct___kairos_check
           #print axioms Kairos.Soundness.correct___kairos_check_reference

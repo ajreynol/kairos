@@ -55,12 +55,14 @@ is up to date) and 1 otherwise. CI runs `--check` on every push (the
 
 ## Moving the Logos pin
 
-1. Change `rev` in `lakefile.toml`, then `lake update Cpc`.
+1. Change `rev` in `lakefile.toml`, then `lake update Cpc`; change it in
+   `verification/lakefile.toml` too, then `lake update LogosVerification`
+   there. The new commit needs a `build-<commit>` release of cvc5/logos.
 2. `install/get-eo-compiler.sh` (Logos and Ethos at the new pin).
 3. `scripts/fork-drift.sh`: review upstream changes to the Ethos files the
    stage mirrors, port them, and update `eoc/FORK_BASE`.
 4. `install/install-cpc.sh`, then `lake build`, then commit `Kairos/Gen/`.
-5. In `verification/`, `lake build`. If Ethos changed the definition of one of
+5. `scripts/get-logos-proofs.sh`, then in `verification/`, `lake build`. If Ethos changed the definition of one of
    Eunoia's builtins that Kairos has a native version of (its list operations
    or the term order, `termCmp`), this is
    where it shows: `KairosVerification/Runtime/Lists.lean` no longer proves

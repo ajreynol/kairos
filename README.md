@@ -14,7 +14,8 @@ theorem kairos_refines_logos (F : CArgList) (C : CCmdList) :
 ```
 
 with Lean's standard axioms only. With Logos's soundness theorem
-(`soundness/`), the assumptions are then unsatisfiable:
+(`verification/KairosVerification/Soundness.lean`), the assumptions are then
+unsatisfiable:
 
 ```lean
 theorem correct___kairos_is_refutation (F : CArgList) (C : CCmdList) :
@@ -91,7 +92,7 @@ the proof's own text no longer matters to what is concluded:
   assertion makes the verdict `incorrect`.
 
 `kairos_in_reference_sound` (verification) proves that an accepted assumption
-is an assertion; `correct___kairos_check_reference` (soundness) that the
+is an assertion; `correct___kairos_check_reference` (`Soundness.lean`) that the
 assertions are then unsatisfiable. What is trusted becomes the reading of the
 reference: `Kairos/Reference.lean` and Logos's parser of terms. A
 `(reference ...)` command inside a proof is not supported: it is a parse
@@ -126,19 +127,31 @@ theorem kairos_check_translation_eq (assums : List Term) (cmds : CCmdList) :
   re-derived from Logos's definitions with the memo deciding each argument.
   The theorem above holds by construction.
 
-`soundness/` composes it with Logos's lemmas on the two checks:
+`verification/KairosVerification/Soundness.lean` composes it with Logos's
+lemmas on the two checks:
 `correct___kairos_check` states that what `kairos` reports as `correct` is
 unsatisfiable.
 
-## Three projects
+## Two projects
 
 Laid out like Logos (checker apart from verification):
 
 | Project | What | Needs | CI |
 | --- | --- | --- | --- |
 | `.` (`Kairos`) | the checker: code only | Logos's `Cpc` definitions | yes |
-| `verification/` (`KairosVerification`) | Kairos's proofs, up to `kairos_refines_logos`, and the check that its statement adds nothing to trust | the checker, Logos's definitions (no Mathlib) | yes |
-| `soundness/` (`KairosSoundness`) | composition with Logos's `correct___eo_is_refutation` | Logos's `verification/` (its published build: `scripts/get-logos-proofs.sh`), Mathlib | yes |
+| `verification/` (`KairosVerification`) | Kairos's proofs, up to `kairos_refines_logos`; the check that its statement adds nothing to trust; and its composition with Logos's `correct___eo_is_refutation` (`Soundness.lean`) | the checker, Logos's `verification/` (its published build: `scripts/get-logos-proofs.sh`), Mathlib | yes |
+
+Only `Soundness.lean` imports Logos's proofs and Mathlib. Logos's CI publishes
+the build of its whole proof for each commit of its main branch, as the
+pre-release `build-<commit>` of cvc5/logos; `scripts/get-logos-proofs.sh`
+downloads the one of the pinned commit, checks its SHA256SUMS, unpacks it into
+`verification/.lake/packages/LogosVerification`, and fetches Mathlib's cache.
+Lean does not check an imported module's proofs again, so this trusts the
+Logos CI run that made the build. Without it, `lake build` in `verification/`
+builds Logos's proofs itself (hours). That commit must keep its
+`build-<commit>` release: Logos's CI keeps the ten most recent, those of the
+last 30 days, and those whose notes have a line starting with `pinned` (e.g.
+`pinned: kairos main`); mark the release of the commit Kairos pins that way.
 
 ## Layout
 
@@ -151,8 +164,7 @@ Laid out like Logos (checker apart from verification):
 | `Kairos/Runtime/`, `Kairos/Checker/` | Hand-written code: the store, matching and program primitives; the checker's datatypes and functions |
 | `Kairos/Translate/` | The translation side conditions, decided once per shared term: one-level copies of Logos's `__eo_to_smt` and `__smtx_typeof` derived from their unfolding equations (`derive_open`), run through a memo by address |
 | `Kairos/Gen/` | Generated code, committed, never edited by hand |
-| `verification/KairosVerification/` | The proofs: the same layout, `Gen/` generated |
-| `soundness/` | The opt-in composition with Logos's soundness theorem |
+| `verification/KairosVerification/` | The proofs: the same layout, `Gen/` generated; `Soundness.lean`, the composition with Logos's soundness theorem |
 | `install/` | Regeneration, laid out like Logos's: `get-eo-compiler.sh`, `install-cpc.sh` |
 | `scripts/` | `kairos-loc-summary.py` (lines of code, specification and proof; `--files` for every file), `fork-drift.sh`, `logos-rev.sh` |
 | [`docs/design.md`](docs/design.md) | The design of the core and of the generated proofs, and the prototype's measurements |
@@ -166,6 +178,7 @@ Requirements: elan, cmake >= 3.12, a C++17 compiler, GMP headers
 install/get-eo-compiler.sh   # the pinned Logos, its Ethos, ethos-eoc and kairos-eoc
 install/install-cpc.sh       # regenerate Kairos/Gen/  (--check: verify only)
 lake build                   # the checker (under a minute)
+scripts/get-logos-proofs.sh  # Logos's published proof build and Mathlib's cache
 (cd verification && lake build)   # its proofs
 ```
 
@@ -190,6 +203,6 @@ Its `anoieu / policy` CI job checks it against policy contract 1.
 AI agents write the work, directed by one human maintainer, who decides what
 is done and commits it. That supervision does not include reading generated
 code or proofs line by line: what they establish rests on Lean checking them,
-not on review. `soundness/` is checked the same way, in CI, against the build
+not on review. `Soundness.lean` is checked the same way, in CI, against the build
 of Logos's proofs that Logos's CI published for the pinned commit: that build
 is trusted, not rebuilt.

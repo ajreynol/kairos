@@ -1,7 +1,7 @@
 /-
 Kairos is sound: if its checker accepts a refutation, the assumptions are
 unsatisfiable. This composes Kairos's refinement theorem
-(`Kairos.Checker.kairos_refines_logos`, in ../verification) with Logos's
+(`Kairos.Checker.kairos_refines_logos`, Checker/Api.lean) with Logos's
 soundness theorem (`correct___eo_is_refutation`, in Logos's verification
 project), and, for what the `kairos` executable checks, Kairos's translation
 check (`Kairos.Translate.kairos_check_translation_eq`) with Logos's lemmas on
@@ -10,10 +10,11 @@ its two translation checks (`Cpc/ApiChecks.lean`). With a reference input
 (`correct___kairos_check_reference`), which takes in addition that a
 conjunction of Booleans with a `false` conjunct is `false`.
 
-Built by CI against Logos's published proof build (scripts/get-logos-proofs.sh),
-which brings Logos's verification project and Mathlib.
+The only module of this project that needs Logos's proofs and Mathlib; build
+it against Logos's published proof build (scripts/get-logos-proofs.sh).
 -/
-import KairosVerification
+import KairosVerification.Checker.Api
+import KairosVerification.Checker.Reference
 import Kairos.Translate.Check
 import Cpc.Proofs.Checker
 import Cpc.Proofs.Common
@@ -52,7 +53,7 @@ theorem correct___kairos_check (assums : List Term) (cmds : CCmdList)
 
 With `--reference`, the conclusion is about the reference's assertions. If the
 proof's assumptions are unsatisfiable, every assumption is an assertion
-(`kairos_in_reference_mem`, ../verification), and every assertion is Boolean,
+(`kairos_in_reference_mem`, Checker/Reference.lean), and every assertion is Boolean,
 then the assertions are unsatisfiable: in a model where the conjunction of the
 assumptions is `false`, one assumption is `false`, so the conjunction of the
 assertions, a conjunction of Booleans with that conjunct, is `false` too. -/

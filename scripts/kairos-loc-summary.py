@@ -8,8 +8,9 @@ Reports:
   (2) The proofs: the verification project, hand-written apart from
       generated, by part; its theorems apart from its auxiliary definitions
       (the store invariant, Sim/SimR, the decodings, the generated specs).
+      Its composition with Logos's soundness theorem (Soundness.lean) is
+      one of the parts.
   (3) The generator: kairos-eoc's C++ and the install scripts.
-  (4) soundness/: the opt-in composition with Logos's soundness theorem.
 
 There is no specification section: Kairos adds none. The central statement,
 kairos_refines_logos, depends only on Logos's definitions, the checker's code
@@ -176,6 +177,7 @@ def main() -> None:
         ("hand-written runtime", "verification/KairosVerification/Runtime/*.lean"),
         ("hand-written checker", "verification/KairosVerification/Checker/*.lean"),
         ("hand-written statement check", "verification/KairosVerification/Statement.lean"),
+        ("hand-written soundness composition", "verification/KairosVerification/Soundness.lean"),
         ("generated", "verification/KairosVerification/Gen/*.lean"),
     ]
     aux_total = thm_total = 0
@@ -215,10 +217,6 @@ def main() -> None:
         show("templates (Lean)", tmpl, show_files)
     show("install and helper scripts (shell)", sh, show_files)
 
-    snd = lean_files("soundness/*.lean")
-    if snd:
-        print("\n(4) Soundness  [opt-in; composes with Logos's theorem]")
-        show("soundness/", snd, show_files)
     print()
 
 
