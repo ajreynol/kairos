@@ -165,7 +165,7 @@ caching off, Logos, Pathos, Ethos.
 Each measurement is committed under `bench/<date>/` with its corpus list,
 revisions and machine. The first is
 [bench/2026-12-06](../bench/2026-12-06/README.md): Kairos, Logos and Ethos
-on 467 cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
+on 652 cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
 
 | Axis | Metrics |
 | --- | --- |
