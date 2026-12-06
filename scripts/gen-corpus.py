@@ -12,6 +12,9 @@ as cvc5's cpc-logos regression tester does. The proof body is then written to
 DIR/<name>.cpc, where <name> is the path with '/' replaced by '__'. A
 benchmark is skipped if:
 
+- it uses one symbol as both a sort and a term, e.g. a datatype with a
+  constructor of the same name (overload). SMT-LIB keeps the two apart, but a
+  CPC proof has one namespace, where the term shadows the sort;
 - it is not unsat;
 - it prints more than one block;
 - its proof contains a lambda;
@@ -20,7 +23,7 @@ benchmark is skipped if:
 DIR/manifest.tsv records each benchmark: its name, status, and cvc5's time
 and memory. Existing proofs are kept, so the script can be rerun to resume.
 """
-import argparse, os, resource, subprocess, sys, time
+import argparse, os, re, resource, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -30,11 +33,72 @@ def name_of(path):
     return "__".join(parts[-4:]).replace(".smt2", "")
 
 
+TOKEN = re.compile(r'\s+|;[^\n]*|"(?:[^"]|"")*"|\|[^|]*\||[()]|[^\s()";|]+')
+SORT_CMDS = {"declare-sort", "define-sort"}
+TERM_CMDS = {"declare-fun", "declare-const", "define-fun", "define-fun-rec"}
+
+
+def sexps(text):
+    """The top-level s-expressions of an SMT-LIB file, as nested lists of
+    symbols; |x| is read as x."""
+    stack = [[]]
+    for m in TOKEN.finditer(text):
+        t = m.group(0)
+        if t[0].isspace() or t[0] == ";":
+            continue
+        if t == "(":
+            stack.append([])
+        elif t == ")":
+            if len(stack) == 1:
+                break
+            e = stack.pop()
+            stack[-1].append(e)
+        else:
+            stack[-1].append(t[1:-1] if t[0] == "|" else t)
+    return stack[0]
+
+
+def overloaded(path):
+    """The symbols the benchmark declares both as a sort and as a term."""
+    with open(path, errors="replace") as f:
+        cmds = sexps(f.read())
+    sorts, terms = set(), set()
+
+    def ctors(cs):
+        if cs and cs[0] == "par":
+            cs = cs[2]
+        for c in cs:
+            c = c if isinstance(c, list) else [c]
+            terms.add(c[0])
+            terms.update(sel[0] for sel in c[1:] if isinstance(sel, list))
+
+    for c in cmds:
+        if not isinstance(c, list) or not c or isinstance(c[0], list):
+            continue
+        h = c[0]
+        if h in SORT_CMDS:
+            sorts.add(c[1])
+        elif h in TERM_CMDS:
+            terms.add(c[1])
+        elif h == "define-funs-rec":
+            terms.update(d[0] for d in c[1])
+        elif h == "declare-datatype":
+            sorts.add(c[1])
+            ctors(c[2])
+        elif h == "declare-datatypes":
+            sorts.update(d[0] for d in c[1])
+            for cs in c[2]:
+                ctors(cs)
+    return sorts & terms
+
+
 def run(cvc5, out, timeout, mem_gb, path, opts):
     name = name_of(path)
     dst = os.path.join(out, name + ".cpc")
     if os.path.exists(dst):
         return name, "cached", 0.0, 0
+    if overloaded(path):
+        return name, "overload", 0.0, 0
     cmd = [cvc5, "--dump-proofs", "--proof-print-conclusion", "--check-proofs"] + opts + [path]
 
     def limit():

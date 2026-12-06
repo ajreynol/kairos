@@ -65,7 +65,7 @@ These numbers are from the prototype's benchmark, `kairos-proto-bench`, in
 native code, as single runs. The benchmark was removed with the prototype, so
 they cannot be reproduced from this tree. They are kept as a record of the
 prototype, not as figures for the current checker; for those, see
-[bench/](../bench/).
+[bench/](bench/).
 
 **No sharing**: `__mk_trans` on a chain of N equalities.
 

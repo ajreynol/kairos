@@ -162,10 +162,10 @@ We follow Pathos's `compare-logos` setup so the numbers compare: the
 caps and timeouts, and one process at a time. Rows: Kairos, Kairos with
 caching off, Logos, Pathos, Ethos.
 
-Each measurement is committed under `bench/<date>/` with its corpus list,
+Each measurement is committed under `docs/bench/<date>/` with its corpus list,
 revisions and machine. The first is
-[bench/2026-12-06](../bench/2026-12-06/README.md): Kairos, Logos and Ethos
-on 555 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
+[bench/2026-12-06](bench/2026-12-06/README.md): Kairos, Logos and Ethos
+on 553 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
 
 | Axis | Metrics |
 | --- | --- |
@@ -199,7 +199,7 @@ on 555 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
 3. **All of CPC, executable.** *(in part: the whole checker is generated,
    with no program lifted to Logos's own functions, and the `kairos`
    executable reads proofs with Logos's parser. Measured against Logos and
-   Ethos in [bench/2026-12-06](../bench/2026-12-06/README.md). Remaining:
+   Ethos in [bench/2026-12-06](bench/2026-12-06/README.md). Remaining:
    Pathos's row, in its harness.)*
    Generate the whole checker, plus the parser and the CLI.
 4. **All of CPC, proven.** *(done for the checker: `kairos_refines_logos`
@@ -214,7 +214,7 @@ on 555 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
   `Array`/`HashMap` state get to the Rust arena? The milestone 2a prototype
   measured intern plus cached recursion ([design.md](design.md)). The
   current checker is a little faster than Ethos, the C++ reference checker, on
-  [one corpus](../bench/2026-12-06/README.md); Pathos is not measured beside it yet.
+  [one corpus](bench/2026-12-06/README.md); Pathos is not measured beside it yet.
 - **Parser.** Write our own, reading straight into the store with a proven
   agreement with Logos's parser, or keep it outside the theorem? For now,
   `kairos` uses Logos's parser, outside the theorem.

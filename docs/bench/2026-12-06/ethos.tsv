@@ -120,7 +120,6 @@ non-incremental__QF_UFIDL__uclid__25s	correct	0	0.242	26	-1.0	-1.0	-1.0
 non-incremental__QF_RDL__sal__fischer9-mutex-2	correct	0	0.326	28	-1.0	-1.0	-1.0
 non-incremental__AUFDTLIA__20210304-Y86__run-btfnt-idata-fullalu-umem-coninv-f5.ucl-property_correspondence-vobj-0009	correct	0	0.080	24	-1.0	-1.0	-1.0
 non-incremental__QF_UF__2018-Goel-hwbench__QF_UF_lifts.4.prop1_ab_reg_max	correct	0	0.103	23	-1.0	-1.0	-1.0
-non-incremental__QF_DT__20230720-blocksworld__blocksworld_from_2_0_5_to_2_1_4_negated_goal_bmc_4	crash	-6	0.145	17	-1.0	-1.0	-1.0
 non-incremental__QF_AUFNIA__UltimateAutomizer__s3_srvr.blast.15_true-unreach-call.i.cil.c_1173	correct	0	0.113	17	-1.0	-1.0	-1.0
 QF_NIA__20170427-VeryMax__CInteger__Ton_Chanh_15__Hanoi_3vars_false-termination.c__p26975_terminationG_0	correct	0	0.332	22	-1.0	-1.0	-1.0
 UFDTLIRA__20200306-Kanig__spark2014bench__R509-011__higher_order_proof__why_e668f6_sparkmnhigher_ordermnfold-T-defqtvc__00	correct	0	0.424	24	-1.0	-1.0	-1.0
@@ -454,7 +453,6 @@ AUFDTLIRA__20200306-Kanig__spark2014bench__n_queens__queen.ads_30_27_index_check
 non-incremental__NIA__20190429-UltimateAutomizerSvcomp2019__jain_6_true-unreach-call_true-no-overflow_false-termination.i_1	correct	0	0.049	18	-1.0	-1.0	-1.0
 non-incremental__QF_UFNIA__201903-Zohar-ic__int_check_bvsge_bvneg_rtl	correct	0	0.067	18	-1.0	-1.0	-1.0
 non-incremental__QF_ALIA__piVC__piVC_ed9849	correct	0	0.039	18	-1.0	-1.0	-1.0
-non-incremental__QF_DT__20230720-blocksworld__blocksworld_from_9_9_2_to_12_5_3_negated_goal_bmc_1	crash	-6	0.158	18	-1.0	-1.0	-1.0
 non-incremental__UFIDL__boogie__FormulaTerm_LESS-noinfer_3	correct	0	0.049	18	-1.0	-1.0	-1.0
 non-incremental__UFLRA__FFT__smtlib.627688	correct	0	0.056	18	-1.0	-1.0	-1.0
 UFNIRA__20240414-funcprobs__check__problem_U24_sol1	correct	0	0.046	18	-1.0	-1.0	-1.0

@@ -2,7 +2,7 @@
 """Sample the benchmarks of this run: up to PER benchmarks of status unsat
 from each logic of SMT-LIB 2026's non-incremental track, with a fixed seed.
 
-    bench/2026-12-06/sample.py SMTLIB_ROOT 12 > benchmarks.txt
+    docs/bench/2026-12-06/sample.py SMTLIB_ROOT 12 > benchmarks.txt
 
 SMTLIB_ROOT holds non-incremental/; paths are printed relative to it.
 """
