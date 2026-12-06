@@ -1063,27 +1063,16 @@ theorem cmpId_spec {σ : Store} (hI : Inv sem σ) :
     by_cases hab : a = b
     · subst hab; simp only [↓reduceIte, termCmp_refl]
     simp only [hab, ↓reduceIte]
-    split
-    · rename_i f x g y ha hb
-      have hf := child_lt hI ha (by simp) (j := f) (by simp [Node.children])
-      have hx := child_lt hI ha (by simp) (j := x) (by simp [Node.children])
-      rw [decode_of_view hI ha, decode_of_view hI hb]
-      simp only [hf, hx, and_self, ↓reduceDIte, Node.toTerm, termCmp, ih f hf, ih x hx]
-      cases termCmp (σ.decode f) (σ.decode g) <;> rfl
-    · rename_i i x j y ha hb
-      have hx := child_lt hI ha (by simp) (j := x) (by simp [Node.children])
-      rw [decode_of_view hI ha, decode_of_view hI hb]
-      simp only [hx, ↓reduceDIte, Node.toTerm, termCmp, ih x hx]
-      cases natCmp i j <;> rfl
-    · rename_i ha hb
-      rw [decode_of_view hI ha, decode_of_view hI hb]
-      simp only [Node.toTerm, termCmp]
-    · split
-      · rfl
-      · rename_i h
-        rw [decode_view' hI a, decode_view' hI b, termCmp_of_ctor] <;>
-          simp only [ctorIdx_toTerm]
-        exact h
+    have hlt : ∀ j ∈ (σ.view a).children, j < a := fun j hj => by
+      by_cases ha : a < σ.size
+      · exact lt_of_child hI ha hj
+      · rw [view_out ha] at hj; simp [Node.children] at hj
+    rw [decode_view' hI a, decode_view' hI b]
+    cases hva : σ.view a <;> cases hvb : σ.view b <;>
+      (try simp only [hva, Node.children, List.mem_cons, List.mem_nil_iff, or_false,
+        forall_eq_or_imp, forall_eq] at hlt) <;>
+      simp only [Node.toTerm, termCmp, hlt, and_self, ↓reduceDIte, ih] <;>
+      (try rfl)
 
 theorem cmp_sim {σ : Store} (hI : Inv sem σ) {a b : Id} (ha : a < σ.size) (hb : b < σ.size) :
     Sim sem σ (cmp a b) (__eo_cmp (σ.decode a) (σ.decode b)) := by
@@ -1379,6 +1368,29 @@ theorem nthR_spec :
     · rename_i hv
       exact fin (not_cell_of_view hI fun fx y h => hv fx y h)
 
+theorem toTerm_ne_numeral {n : Node} (h : ∀ j, n = .Numeral j → False) (d : Id → Term)
+    (j : Int) : n.toTerm d = .Numeral j → False := by
+  cases n <;> simp_all [Node.toTerm]
+
+theorem dec_ne_numeral {σ : Store} (hI : Inv sem σ) {i : Id}
+    (h : ∀ j, σ.view i = .Numeral j → False) (j : Int) : σ.decode i = .Numeral j → False := by
+  rw [decode_view' hI i]; exact toTerm_ne_numeral h _ j
+
+theorem add_nonnum {I : Term} (h : ∀ j, I = .Numeral j → False) (k : Int) :
+    __eo_add I (.Numeral k) = .Stuck := by
+  cases I <;> simp_all [__eo_add]
+
+theorem nth_rec_nonnum (L : Term) {I : Term} (h : ∀ j, I = .Numeral j → False) :
+    __eo_list_nth_rec L I = .Stuck := by
+  by_cases hs : I = .Stuck
+  · subst hs; rw [__eo_list_nth_rec.eq_1]
+  by_cases hc : ∃ F X Y, L = .Apply (.Apply F X) Y
+  · obtain ⟨F, X, Y, rfl⟩ := hc
+    rw [__eo_list_nth_rec.eq_3 _ _ _ _ hs (fun e => h 0 e), add_nonnum h,
+      __eo_list_nth_rec.eq_1]
+  · apply __eo_list_nth_rec.eq_4 <;>
+      first | assumption | (intros; first | exact hc ⟨_, _, _, by assumption⟩ | contradiction)
+
 theorem nth_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l i : Id} (hl : l < σ.size) :
     Sim sem σ (nth n l i) (__eo_list_nth_rec (σ.decode l) (σ.decode i)) := by
   unfold nth
@@ -1387,7 +1399,8 @@ theorem nth_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l i : Id} (hl : l < σ
   · rename_i j hj
     rw [decode_of_view hI hj]
     exact nthR_spec n hI hl
-  · exact Sim.lift hI
+  · rename_i hj
+    exact sim_zero hI (nth_rec_nonnum _ (dec_ne_numeral hI hj))
 
 /-! ## `__eo_list_find_rec` -/
 theorem findR_spec {z : Id} :
@@ -1435,6 +1448,59 @@ theorem findR_spec {z : Id} :
     · rename_i hv
       exact fin (not_cell_of_view hI fun fx y h => hv fx y h)
 
+theorem find_rec_stuck {L Z I : Term} (h : L = .Stuck ∨ Z = .Stuck ∨ I = .Stuck) :
+    __eo_list_find_rec L Z I = .Stuck := by
+  by_cases hL : L = .Stuck
+  · subst hL; rw [__eo_list_find_rec.eq_1]
+  by_cases hZ : Z = .Stuck
+  · subst hZ; rw [__eo_list_find_rec.eq_2 _ _ hL]
+  have hI : I = .Stuck := by simp_all
+  subst hI; rw [__eo_list_find_rec.eq_3 _ _ hL hZ]
+
+theorem findOther_sim {σ : Store} (hI : Inv sem σ) {l z i : Id} (hl : l < σ.size)
+    (hz : z < σ.size) (hnum : ∀ j, σ.decode i = .Numeral j → False) :
+    Sim sem σ (findOther σ l z i)
+      (__eo_list_find_rec (σ.decode l) (σ.decode z) (σ.decode i)) := by
+  unfold findOther
+  by_cases h0 : i = 0 ∨ l = 0 ∨ z = 0 ∨ ¬ i < σ.size
+  · simp only [h0, ↓reduceIte]
+    refine sim_zero hI (find_rec_stuck ?_)
+    rcases h0 with h | h | h | h
+    · exact .inr (.inr (by rw [h, decode_zero hI]))
+    · exact .inl (by rw [h, decode_zero hI])
+    · exact .inr (.inl (by rw [h, decode_zero hI]))
+    · exact .inr (.inr (decode_out h))
+  simp only [h0, ↓reduceIte]
+  simp only [not_or, Decidable.not_not] at h0
+  obtain ⟨hi0, hl0, hz0, hi⟩ := h0
+  have hZ := ns hI hz hz0
+  have hIs := ns hI hi hi0
+  split
+  · rename_i fx y hv
+    split
+    · rename_i f x hfx
+      obtain ⟨_, hy, _, hx⟩ := cell_valid hI hl hv hfx
+      rw [cell_dec hI hv hfx, __eo_list_find_rec.eq_4 _ _ _ _ _ hZ hIs]
+      by_cases hxz : x = z
+      · subst hxz
+        simp only [↓reduceIte, eo_eq_ids hI hx hz hz0 hz0, decide_true, ite_true']
+        exact Sim.pure hI hi rfl
+      · simp only [hxz, ↓reduceIte]
+        refine sim_zero hI ?_
+        by_cases hx0 : x = 0
+        · rw [hx0, decode_zero hI, __eo_eq.eq_1, ite_stuck']
+        · rw [eo_eq_ids hI hx hz hx0 hz0]
+          simp only [hxz, decide_false, ite_false', add_nonnum hnum]
+          exact find_rec_stuck (.inr (.inr rfl))
+    · rename_i hfx
+      refine intern_num hI ?_
+      apply __eo_list_find_rec.eq_5 <;> first | assumption | exact ns hI hl hl0 |
+        exact not_cell_of_head hI hv fun f x h => hfx f x h
+  · rename_i hv
+    refine intern_num hI ?_
+    apply __eo_list_find_rec.eq_5 <;> first | assumption | exact ns hI hl hl0 |
+      exact not_cell_of_view hI fun fx y h => hv fx y h
+
 theorem findIdx_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l z i : Id} (hl : l < σ.size)
     (hz : z < σ.size) :
     Sim sem σ (findIdx n l z i) (__eo_list_find_rec (σ.decode l) (σ.decode z) (σ.decode i)) := by
@@ -1457,7 +1523,8 @@ theorem findIdx_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l z i : Id} (hl : 
       cases r? with
       | none => exact sim_zero hI h
       | some k => exact intern_num hI h
-  · exact Sim.lift hI
+  · rename_i hj
+    exact findOther_sim hI hl hz (dec_ne_numeral hI hj)
 
 /-! ## `__eo_list_minclude_rec` -/
 theorem not_bool (b : Bool) : __eo_not (.Boolean b) = .Boolean (!b) := by

@@ -57,7 +57,7 @@ expect_ref define-sort-declared 1 "defined as a sort"
 nt="$ROOT/test/no-translation/set-fun.cpc"
 expect 2 incomplete "$nt"
 expect 4 "correct (translation not checked)" --no-translation "$nt"
-expect 4 "correct (translation not checked)" --compare --no-translation "$nt"
+expect 4 "correct (translation not checked)" --no-translation "$nt"
 
 echo "pass: $pass, fail: $fail"
 [ "$fail" -eq 0 ]

@@ -49,7 +49,7 @@ mirrored by hand (`Kairos/Checker/`).
 
 ```sh
 lake build kairos
-lake exe kairos [--time] [--compare] [--no-translation] [--reference=problem.smt2] proof.cpc
+lake exe kairos [--time] [--no-translation] [--reference=problem.smt2] proof.cpc
 ```
 
 `kairos` reads a CPC proof in s-expression syntax with Logos's parser, checks
@@ -57,8 +57,7 @@ it with Kairos's checker, and decides Logos's two translation side conditions
 (`Kairos/Translate/`, below), so
 its verdicts and exit codes are those of Logos's `logos`: `correct` (0),
 `incorrect` (1), `incomplete` (2). `--time` reports each phase on stderr;
-`--compare` also runs Logos's checker in the same process and exits 3 if they
-disagree; `--no-translation` skips the side conditions, to time the checker
+`--no-translation` skips the side conditions, to time the checker
 alone, and then reports an accepted proof as `correct (translation not
 checked)` with exit code 4, since the theorems cover `correct` only when the
 side conditions hold. `scripts/compare-logos.sh [paths]` runs both executables over a set of

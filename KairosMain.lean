@@ -20,12 +20,13 @@ Logos's.
 
 So the verdicts and exit codes are Logos's: `correct` (0), `incorrect` (1),
 `incomplete` (2); a parse error exits 1. `--no-translation` adds a verdict of
-its own (exit 4), and `--compare` an exit code (3).
+its own (exit 4).
+
+Logos's own checker is not linked in: to compare the two, run both executables
+(`scripts/compare-logos.sh`).
 
 Options:
 * `--time`: report the time of each phase on stderr.
-* `--compare`: also run Logos's checker, report its time, and fail (exit 3)
-  if the two checkers disagree.
 * `--no-translation`: skip the translation checks, to time the checker alone.
   When the checker accepts, the verdict is `correct (translation not checked)`
   and the exit code 4, not `correct` and 0: `correct___kairos_check` covers a
@@ -46,19 +47,32 @@ A `(reference ...)` command in the proof is not supported: it is a parse error
 
 open Eo Kairos.Checker
 
-def Eo.Verdict.word : Verdict → String
+namespace Kairos
+
+/-- The verdict on a proof, with Logos's words and exit codes. -/
+inductive Verdict where
+  /-- The checker accepts the proof and both translation checks pass. -/
+  | correct
+  /-- The checker does not accept the proof. -/
+  | incorrect
+  /-- The checker accepts the proof, but a translation check fails, so Logos's
+  theorem says nothing about it. -/
+  | incomplete
+
+def Verdict.word : Verdict → String
   | .correct => "correct"
   | .incorrect => "incorrect"
   | .incomplete => "incomplete"
 
-def Eo.Verdict.status : Verdict → UInt32
+def Verdict.status : Verdict → UInt32
   | .correct => 0
   | .incorrect => 1
   | .incomplete => 2
 
+end Kairos
+
 structure Opts where
   time : Bool := false
-  compare : Bool := false
   translation : Bool := true
   stats : Bool := false
   reference : Option String := none
@@ -106,9 +120,9 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
         IO.eprintln s!"Error: {which} of the proof is not an assertion of the reference \
           (the proof must not declare the reference's symbols again)"
         let out ← IO.getStdout
-        out.putStrLn Verdict.incorrect.word
+        out.putStrLn Kairos.Verdict.incorrect.word
         out.flush
-        return Verdict.incorrect.status
+        return Kairos.Verdict.incorrect.status
     let F := logos_assumption_arglist assums
     if o.stats then
       match sharedInput F cmds with
@@ -150,19 +164,13 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
         | .error _ _ => err.putStrLn "out of fuel in the assumptions"
     let (ok, tK) ← timed fun _ => kairos_checker_is_refutation F cmds
     note s!"kairos:      {ms tK}  ({ok})"
-    if o.compare then
-      let (okL, tL) ← timed fun _ => logos_check_refutation assums cmds
-      note s!"logos:       {ms tL}  ({okL})"
-      if ok != okL then
-        IO.eprintln s!"Error: Kairos says {ok}, Logos says {okL}"
-        return 3
     if ok && !o.translation then
       let out ← IO.getStdout
       out.putStrLn "correct (translation not checked)"
       out.flush
       return 4
     let verdict ←
-      if !ok then pure Verdict.incorrect
+      if !ok then pure Kairos.Verdict.incorrect
       else
         let (tr, tT) ← timed fun _ =>
           match assertions with
@@ -170,7 +178,7 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
           | some assertions =>
             Kairos.Translate.kairos_check_reference_translation assertions assums cmds
         note s!"translation: {ms tT}  ({tr})"
-        pure (if tr then Verdict.correct else Verdict.incomplete)
+        pure (if tr then Kairos.Verdict.correct else Kairos.Verdict.incomplete)
     let out ← IO.getStdout
     out.putStrLn verdict.word
     out.flush
@@ -178,7 +186,6 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
 
 def parseArgs : List String → Opts → Option (Opts × String)
   | "--time" :: r, o => parseArgs r { o with time := true }
-  | "--compare" :: r, o => parseArgs r { o with compare := true }
   | "--no-translation" :: r, o => parseArgs r { o with translation := false }
   | "--stats" :: r, o => parseArgs r { o with stats := true }
   | a :: r, o =>
@@ -192,6 +199,6 @@ def parseArgs : List String → Opts → Option (Opts × String)
 
 def main (args : List String) : IO UInt32 := do
   let some (o, path) := parseArgs args {}
-    | IO.eprintln "usage: kairos [--time] [--compare] [--no-translation] [--reference=<file.smt2>] <path-to-proof-file>"
+    | IO.eprintln "usage: kairos [--time] [--no-translation] [--reference=<file.smt2>] <path-to-proof-file>"
       return 1
   checkProof o path
