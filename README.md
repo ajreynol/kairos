@@ -32,10 +32,10 @@ not trusted. `verification/KairosVerification/Statement.lean` checks in the
 build that the central statement depends on no definition of the verification
 project.
 
-**Speed.** On 652 cvc5 proofs of SMT-LIB 2026 benchmarks
-([bench/2026-12-06](bench/2026-12-06/README.md)), Kairos took 67 s on the 480
-proofs all three checkers decided, against 654 s for Logos and 61 s for Ethos.
-It agrees with Logos on every proof Logos decides, and decides 61 that Logos
+**Speed.** On 555 proofs of SMT-LIB 2026 benchmarks by cvc5 in safe mode
+([bench/2026-12-06](bench/2026-12-06/README.md)), Kairos took 75 s on the 487
+proofs all three checkers decided, against 677 s for Logos and 99 s for Ethos.
+It agrees with Logos on every proof Logos decides, and checks 61 that Logos
 times out on.
 
 `kairos-eoc` generates the term programs (1135 of 1178; none lifted, i.e.

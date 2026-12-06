@@ -165,7 +165,7 @@ caching off, Logos, Pathos, Ethos.
 Each measurement is committed under `bench/<date>/` with its corpus list,
 revisions and machine. The first is
 [bench/2026-12-06](../bench/2026-12-06/README.md): Kairos, Logos and Ethos
-on 652 cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
+on 555 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
 
 | Axis | Metrics |
 | --- | --- |
@@ -213,7 +213,7 @@ on 652 cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
 - **Lean runtime cost.** How close can threaded, uniquely referenced
   `Array`/`HashMap` state get to the Rust arena? The milestone 2a prototype
   measured intern plus cached recursion ([design.md](design.md)). The
-  current checker is about as fast as Ethos, the C++ reference checker, on
+  current checker is a little faster than Ethos, the C++ reference checker, on
   [one corpus](../bench/2026-12-06/README.md); Pathos is not measured beside it yet.
 - **Parser.** Write our own, reading straight into the store with a proven
   agreement with Logos's parser, or keep it outside the theorem? For now,
