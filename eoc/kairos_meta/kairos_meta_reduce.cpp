@@ -69,6 +69,27 @@ using Sort = KairosMetaReduce::Sort;
 /** Terms and proofs are ids in Kairos. */
 bool isIdSort(Sort s) { return s == Sort::TERM || s == Sort::PROOF; }
 
+/** Arguments a spec assumes valid: ids, and declarations (their ids). */
+bool isHypSort(Sort s) { return isIdSort(s) || s == Sort::DECL; }
+
+/** The fact constructor for a declaration-sorted value of Kairos type `kType`. */
+std::string declFact(const std::string& kType) { return kType == "KDecl" ? "Fact.decl" : "Fact.dt"; }
+
+/**
+ * Logos's own functions over declarations, which bodies call as native
+ * expressions, and their Kairos counterparts over KDecl
+ * (Kairos/Runtime/Decl.lean), each with the lemma that the result stands for
+ * Logos's (verification/KairosVerification/Runtime/Decl.lean).
+ */
+const std::map<std::string, std::pair<std::string, std::string>>& declFuns()
+{
+  static const std::map<std::string, std::pair<std::string, std::string>> m = {
+      {"__eo_dd_lookup", {"KDecl.lookupDt", "KDecl.lookupDt_holds"}},
+      {"__eo_dd_resolve", {"KDecl.resolve", "KDecl.resolve_holds"}},
+  };
+  return m;
+}
+
 std::string kindToString(Kind k)
 {
   std::stringstream ss;
@@ -397,10 +418,19 @@ KairosMetaReduce::ArgInfo KairosMetaReduce::argInfo(const Expr& t)
   }
   else if (k == MetaKind::EO_EMBED)
   {
-    // datatype declarations: Logos values on both sides
-    a.sort = Sort::NATIVE;
-    a.kType = getEmbedTypeName(getEmbedTypeApp(t));
-    a.lType = a.kType;
+    // datatype declarations: ids in Kairos (Kairos/Runtime/Decl.lean)
+    std::string name = getEmbedTypeName(getEmbedTypeApp(t));
+    a.lType = name;
+    if (name == "DatatypeDecl")
+    {
+      a.sort = Sort::DECL;
+      a.kType = "KDecl";
+    }
+    else if (name == "Datatype")
+    {
+      a.sort = Sort::DECL;
+      a.kType = "KDt";
+    }
   }
   else if (k == MetaKind::SMT_BUILTIN)
   {
@@ -615,6 +645,34 @@ bool KairosMetaReduce::checkPattern(const Expr& e, Prog& p)
 bool KairosMetaReduce::checkBody(const Expr& e, Sort expect, Prog& p)
 {
   Kind k = e.getKind();
+  if (expect == Sort::DECL)
+  {
+    // a declaration: a variable, or one of Logos's functions over them
+    // that Kairos has (declFuns)
+    if (k == Kind::PARAM)
+    {
+      return true;
+    }
+    if (isProgramApp(e))
+    {
+      auto it = d_progs.find(getName(e[0]));
+      if (it != d_progs.end() && declFuns().count(it->second.lname) > 0)
+      {
+        p.callees.insert(getName(e[0]));
+        for (size_t i = 1; i < e.getNumChildren(); i++)
+        {
+          Sort s = it->second.args[i - 1].sort;
+          if (!checkBody(e[i], s == Sort::DECL ? Sort::DECL : Sort::NATIVE, p))
+          {
+            return false;
+          }
+        }
+        return true;
+      }
+    }
+    p.why = "a declaration that is not a variable or a known function of one";
+    return false;
+  }
   if (k == Kind::PARAM)
   {
     if (expect == Sort::NATIVE)
@@ -794,7 +852,8 @@ bool KairosMetaReduce::checkBody(const Expr& e, Sort expect, Prog& p)
       }
       for (size_t i = 1; i < e.getNumChildren(); i++)
       {
-        Sort s = it->second.fields[i - 1] == "I" ? Sort::TERM : Sort::NATIVE;
+        const std::string& fk = it->second.fields[i - 1];
+        Sort s = fk == "I" ? Sort::TERM : (fk == "D" ? Sort::DECL : Sort::NATIVE);
         if (!checkBody(e[i], s, p))
         {
           return false;
@@ -972,11 +1031,21 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
   // the binders of the arguments, implicit, and their hypotheses
   std::stringstream implicitArgs, validHyps, decArgs, kArgs;
   std::vector<std::string> termArgs;
+  // the arguments the spec assumes valid, in order: ids and declarations
+  size_t nhyps = 0;
   for (size_t i = 0; i < nargs; i++)
   {
     implicitArgs << " {" << argNames[i] << " : " << p.args[i].kType << "}";
     kArgs << " " << argNames[i];
-    if (isIdSort(p.args[i].sort))
+    nhyps += isHypSort(p.args[i].sort) ? 1 : 0;
+    if (p.args[i].sort == Sort::DECL)
+    {
+      AlwaysAssert(p.native) << "kairos-meta: a declaration argument of " << p.lname
+                             << ", which is not native";
+      validHyps << " → " << p.args[i].kType << ".valid σ " << argNames[i];
+      decArgs << " (" << p.args[i].kType << ".dec σ " << argNames[i] << ")";
+    }
+    else if (isIdSort(p.args[i].sort))
     {
       validHyps << " → " << argNames[i] << " < σ.size";
       if (p.args[i].sort == Sort::PROOF)
@@ -1010,6 +1079,10 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       {
         calls << " {A" << i + 1 << " : Term}";
       }
+      else if (p.args[i].sort == Sort::DECL)
+      {
+        calls << " {A" << i + 1 << " : " << p.args[i].lType << "}";
+      }
     }
     std::stringstream lhsArgs;
     for (size_t i = 0; i < nargs; i++)
@@ -1028,6 +1101,16 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
         {
           lhsArgs << " A" << i + 1;
         }
+      }
+      else if (p.args[i].sort == Sort::DECL)
+      {
+        std::string q = "q" + std::to_string(i + 1);
+        calls << "\n    (" << q << " : (" << declFact(p.args[i].kType) << " " << argNames[i]
+              << " A" << i + 1 << ").Holds σ)";
+        valid << " " << q << ".1";
+        rw << (rw.str().empty() ? "" : ", ") << "show " << p.args[i].kType << ".dec σ "
+           << argNames[i] << " = A" << i + 1 << " from " << q << ".2";
+        lhsArgs << " A" << i + 1;
       }
       else
       {
@@ -1048,7 +1131,7 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
 
   // fuel 0
   std::string zero = "    " + field + " := fun _";
-  for (size_t i = 0; i < termArgs.size(); i++)
+  for (size_t i = 0; i < nhyps; i++)
   {
     zero += " _";
   }
@@ -1079,7 +1162,7 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       steps << " " << a;
     }
     steps << " hI";
-    for (size_t i = 0; i < termArgs.size(); i++)
+    for (size_t i = 0; i < nhyps; i++)
     {
       steps << " h" << i + 1;
     }
@@ -1385,6 +1468,40 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
     return prf + ")";
   };
 
+  // a declaration-sorted expression: its code, and the proof that it stands
+  // for its Logos value (a `Fact.Holds` in the current store)
+  std::function<std::pair<std::string, std::string>(const Expr&, Scope&, Out&)> compileDecl =
+      [&](const Expr& e, Scope& sc, Out& out) -> std::pair<std::string, std::string> {
+    if (e.getKind() == Kind::PARAM)
+    {
+      std::string nm = sc.vars.at(cleanSmtId(str(e))).name;
+      return {nm, "(" + sc.hG + " _ " + memProof(sc.gamma, nm) + ")"};
+    }
+    AlwaysAssert(isProgramApp(e)) << "kairos-meta: declaration " << e;
+    const Prog& q = d_progs.at(getName(e[0]));
+    const auto& m = declFuns().at(q.lname);
+    std::string code = "(" + m.first;
+    std::string prf = "(" + m.second;
+    std::vector<std::string> rws;
+    for (size_t i = 1; i < e.getNumChildren(); i++)
+    {
+      if (q.args[i - 1].sort == Sort::DECL)
+      {
+        auto [c, h] = compileDecl(e[i], sc, out);
+        code += " " + c;
+        prf += " " + h;
+      }
+      else
+      {
+        std::string c = compileNative(e[i], sc, out, rws);
+        code += " " + c;
+        prf += " " + c;
+      }
+    }
+    AlwaysAssert(rws.empty()) << "kairos-meta: rewrites in declaration " << e;
+    return {code + ")", prf + ")"};
+  };
+
   compileTerm = [&](const Expr& e, Scope& sc, Out& out, bool final) -> std::string {
     Kind k = e.getKind();
     if (k == Kind::PARAM)
@@ -1450,21 +1567,33 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
     else if (k == Kind::APPLY && isProgramApp(e))
     {
       const Prog& q = d_progs.at(getName(e[0]));
-      std::vector<std::string> ops;
+      std::vector<std::string> ops(e.getNumChildren() - 1);
+      std::vector<std::string> holds(e.getNumChildren() - 1);
       std::vector<std::string> rws;
       for (size_t i = 1; i < e.getNumChildren(); i++)
       {
         if (q.args[i - 1].sort == Sort::TERM)
         {
-          ops.push_back(compileTerm(e[i], sc, out, false));
+          ops[i - 1] = compileTerm(e[i], sc, out, false);
         }
         else if (q.args[i - 1].sort == Sort::PROOF)
         {
-          ops.push_back(compileProof(e[i], sc, out));
+          ops[i - 1] = compileProof(e[i], sc, out);
         }
-        else
+        else if (q.args[i - 1].sort != Sort::DECL)
         {
-          ops.push_back(compileNative(e[i], sc, out, rws));
+          ops[i - 1] = compileNative(e[i], sc, out, rws);
+        }
+      }
+      // declarations last: they take no step, so their proofs are about
+      // the store the call is made in
+      for (size_t i = 1; i < e.getNumChildren(); i++)
+      {
+        if (q.args[i - 1].sort == Sort::DECL)
+        {
+          auto [c, h] = compileDecl(e[i], sc, out);
+          ops[i - 1] = c;
+          holds[i - 1] = h;
         }
       }
       emitRewrites(rws, sc, out);
@@ -1476,6 +1605,10 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
         if (isIdSort(q.args[i].sort))
         {
           prf += " " + memProof(sc.gamma, ops[i]);
+        }
+        else if (q.args[i].sort == Sort::DECL)
+        {
+          prf += " " + holds[i];
         }
       }
       r = finish(code, prf, sc, out, final);
@@ -1626,7 +1759,7 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
         prf = ci.internLemma + " " + sc.hI + " " + sc.hG;
         for (size_t i = 0; i < ops.size(); i++)
         {
-          if (ci.fields[i] == "I")
+          if (ci.fields[i] == "I" || ci.fields[i] == "D")
           {
             prf += " " + memProof(sc.gamma, ops[i]);
           }
@@ -2165,7 +2298,7 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       PNP c = toPN(e[i]);
       if (c->k == PN::VAR && ci.fields[i - 1] != "I")
       {
-        c->type = ci.fields[i - 1].substr(2);
+        c->type = ci.fields[i - 1] == "D" ? "DatatypeDecl" : ci.fields[i - 1].substr(2);
       }
       n->cs.push_back(c);
     }
@@ -2525,7 +2658,8 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       std::string name;
       std::string type;
       bool isId;
-      std::string valid;  // the validity proof name, for ids
+      std::string valid;  // the validity proof name, for ids and declarations
+      bool isDecl = false;
     };
     std::vector<Bound> bound;
     std::stringstream mdef;   // the chain
@@ -2699,7 +2833,7 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
         std::string ids, es;
         for (size_t i = 0; i < fnames.size(); i++)
         {
-          if (ci.fields[i] == "I")
+          if (ci.fields[i] == "I" || ci.fields[i] == "D")
           {
             ids += fnames[i] + ", ";
             eqs[i] = "e" + std::to_string(fresh++);
@@ -2742,6 +2876,19 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
         {
           flp = fixedOp;
           fsp = fixedOp;
+        }
+        else if (ci.fields[i] == "D")
+        {
+          AlwaysAssert(fexprs[i].getKind() == Kind::PARAM)
+              << "kairos-meta: a declaration pattern that is not a variable";
+          std::string w = "w" + std::to_string(fresh++);
+          someLines.push_back("have " + w + " := decl_valid_of_view (dd := " + fnames[i] + ") hI "
+                              + wx + " " + v + " (by simp [Node.children])");
+          Bound b{fnames[i], "KDecl", false, w};
+          b.isDecl = true;
+          bound.push_back(b);
+          flp = fnames[i];
+          fsp = "(KDecl.toDecl σ.decode " + fnames[i] + ")";
         }
         else
         {
@@ -2837,6 +2984,10 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       {
         concl.push_back("r_" + b.name + " < σ.size");
       }
+      else if (b.isDecl)
+      {
+        concl.push_back("KDecl.valid σ r_" + b.name);
+      }
     }
     std::vector<std::string> spatsR;
     for (size_t j = 0; j < spats.size(); j++)
@@ -2899,7 +3050,7 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       sl << "  refine ⟨";
       for (const Bound& b : bound)
       {
-        if (b.isId)
+        if (b.isId || b.isDecl)
         {
           sl << (nvalid++ ? ", " : "") << b.valid;
         }
@@ -2935,7 +3086,8 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       nl << "∀";
       for (const Bound& b : bound)
       {
-        nl << " (" << b.name << " : " << (b.isId ? "Term" : b.type) << ")";
+        nl << " (" << b.name << " : " << (b.isId ? "Term" : (b.isDecl ? "DatatypeDecl" : b.type))
+           << ")";
       }
       nl << ", ";
     }
@@ -3018,7 +3170,7 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       size_t cnt = 0;
       for (const Bound& b : bound)
       {
-        if (b.isId)
+        if (b.isId || b.isDecl)
         {
           std::string w = "hb_" + b.name;
           vnames.push_back(w);
@@ -3062,6 +3214,12 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
           ctx = "Ctx.arg " + vnames[vi++] + " (" + ctx + ")";
           sc.gamma.push_back(b.name);
         }
+        else if (b.isDecl)
+        {
+          ctx = "Ctx.cons (f := Fact.decl " + b.name + " (KDecl.toDecl σ.decode " + b.name + ")) ⟨"
+                + vnames[vi++] + ", rfl⟩ (" + ctx + ")";
+          sc.gamma.push_back(b.name);
+        }
         sc.vars[b.name] = {b.name, b.isId};
       }
       if (vi > 0)
@@ -3080,7 +3238,9 @@ std::string KairosMetaReduce::emitProgram(Prog& p,
       std::map<std::string, std::string> kform;
       for (const Bound& b : bound)
       {
-        kform[b.name] = b.isId ? "(σ.decode " + b.name + ")" : b.name;
+        kform[b.name] = b.isId     ? "(σ.decode " + b.name + ")"
+                        : b.isDecl ? "(KDecl.toDecl σ.decode " + b.name + ")"
+                                   : b.name;
       }
       for (const std::string& h : overlapHaves(ai, kform, dnames))
       {
@@ -3167,8 +3327,8 @@ void KairosMetaReduce::emitTermModules()
   // --- Gen/Term.lean ---
   {
     std::stringstream o;
-    o << hdr << "import " << calc << ".Logos\nimport Std.Data.HashMap\n\n"
-      << "namespace Kairos\nopen Eo SmtEval\n\n/-- A store id. -/\nabbrev Id := Nat\n\n";
+    o << hdr << "import Kairos.Runtime.Decl\nimport Std.Data.HashMap\n\n"
+      << "namespace Kairos\nopen Eo SmtEval\n\n";
     o << "deriving instance Hashable for UserOp\n";
     for (const auto& [ar, ops] : d_userOps)
     {
@@ -3177,10 +3337,8 @@ void KairosMetaReduce::emitTermModules()
         o << "deriving instance Hashable for UserOp" << ar << "\n";
       }
     }
-    o << "\n/-- Datatype declarations are stored as Logos values. Their hash is coarse on\n"
-      << "purpose (equality decides); interning them is future work. -/\n"
-      << "instance : Hashable DatatypeDecl := ⟨fun _ => 0⟩\n\n"
-      << "/-- One level of a Logos `Term`; `Term` children are store ids. -/\n"
+    o << "\n/-- One level of a Logos `Term`; `Term` children are store ids, and a datatype\n"
+      << "declaration holds its field types as ids (`KDecl`). -/\n"
       << "inductive Node where\n";
     for (const auto& [c, ts] : d_termCons)
     {
@@ -3188,7 +3346,8 @@ void KairosMetaReduce::emitTermModules()
       std::vector<std::string> fs = fieldNames(ts, "f");
       for (size_t i = 0; i < ts.size(); i++)
       {
-        o << " (" << fs[i] << " : " << (ts[i] == "Term" ? "Id" : ts[i]) << ")";
+        o << " (" << fs[i] << " : "
+          << (ts[i] == "Term" ? "Id" : (ts[i] == "DatatypeDecl" ? "KDecl" : ts[i])) << ")";
       }
       o << "\n";
     }
@@ -3198,6 +3357,7 @@ void KairosMetaReduce::emitTermModules()
     for (const auto& [c, ts] : d_termCons)
     {
       std::vector<std::string> ids;
+      std::vector<std::string> decls;
       std::vector<std::string> pats;
       for (size_t i = 0; i < ts.size(); i++)
       {
@@ -3206,15 +3366,26 @@ void KairosMetaReduce::emitTermModules()
           pats.push_back("f" + std::to_string(i + 1));
           ids.push_back("f" + std::to_string(i + 1));
         }
+        else if (ts[i] == "DatatypeDecl")
+        {
+          pats.push_back("f" + std::to_string(i + 1));
+          decls.push_back("f" + std::to_string(i + 1) + ".ids");
+        }
         else
         {
           pats.push_back("_");
         }
       }
-      if (!ids.empty())
+      if (!ids.empty() || !decls.empty())
       {
         anyNonLeaf = true;
-        o << "  | ." << c << " " << join(pats, " ") << " => [" << join(ids, ", ") << "]\n";
+        std::vector<std::string> parts;
+        if (!ids.empty())
+        {
+          parts.push_back("[" + join(ids, ", ") + "]");
+        }
+        parts.insert(parts.end(), decls.begin(), decls.end());
+        o << "  | ." << c << " " << join(pats, " ") << " => " << join(parts, " ++ ") << "\n";
       }
     }
     o << "  | _ => []\n\n";
@@ -3227,22 +3398,47 @@ void KairosMetaReduce::emitTermModules()
       o << "  | ." << c << (fs.empty() ? "" : " ") << join(fs, " ") << " => ." << c;
       for (size_t i = 0; i < ts.size(); i++)
       {
-        o << (ts[i] == "Term" ? " (d " + fs[i] + ")" : " " + fs[i]);
+        o << (ts[i] == "Term"           ? " (d " + fs[i] + ")"
+              : ts[i] == "DatatypeDecl" ? " (KDecl.toDecl d " + fs[i] + ")"
+                                        : " " + fs[i]);
       }
       o << "\n";
     }
     o << "\nend Node\n\nend Kairos\n";
     writeFile(getOutputPath(kCodeDir + "Term.lean"), o.str());
     o.str("");
-    o << hdr << "import Kairos.Gen.Term\n\nnamespace Kairos\nopen Eo SmtEval\n\nnamespace Node\n"
+    o << hdr << "import Kairos.Gen.Term\nimport KairosVerification.Runtime.DeclBase\n\n"
+      << "namespace Kairos\nopen Eo SmtEval\n\nnamespace Node\n"
       << "\ntheorem toTerm_congr {d d' : Id → Term} (n : Node)\n"
       << "    (h : ∀ j ∈ n.children, d j = d' j) : n.toTerm d = n.toTerm d' := by\n"
-      << "  cases n <;> simp_all [toTerm, children]\n\n"
+      << "  cases n with\n";
+    for (const auto& [c, ts] : d_termCons)
+    {
+      std::vector<std::string> fs = fieldNames(ts, "f");
+      std::vector<std::string> rws;
+      for (size_t i = 0; i < ts.size(); i++)
+      {
+        if (ts[i] == "Term")
+        {
+          rws.push_back("h " + fs[i] + " (by simp [children])");
+        }
+        else if (ts[i] == "DatatypeDecl")
+        {
+          rws.push_back("KDecl.toDecl_congr (dd := " + fs[i]
+                        + ") (fun j hj => h j (by simp [children, hj]))");
+        }
+      }
+      o << "  | «" << c << "»" << (fs.empty() ? "" : " ") << join(fs, " ") << " => "
+        << (rws.empty() ? "rfl" : "simp only [toTerm, " + join(rws, ", ") + "]") << "\n";
+    }
+    o << "\n"
       << "/-- Two nodes whose children read the same, injectively, are equal. -/\n"
       << "theorem toTerm_inj {d : Id → Term} (n m : Node)\n"
       << "    (hinj : ∀ a ∈ n.children, ∀ b ∈ m.children, d a = d b → a = b)\n"
       << "    (h : n.toTerm d = m.toTerm d) : n = m := by\n"
-      << "  cases n <;> cases m <;> simp_all [toTerm, children]\n\n"
+      << "  cases n <;> cases m <;> simp_all [toTerm, children] <;>\n"
+      << "    exact KDecl.toDecl_inj (fun a ha b hb => hinj a (by simp [ha]) b (by simp [hb])) "
+         "(by simp_all)\n\n"
       << "end Node\n\nend Kairos\n";
     writeFile(getOutputPath(kProofDir + "Term.lean"), o.str());
   }
@@ -3251,7 +3447,7 @@ void KairosMetaReduce::emitTermModules()
     std::stringstream c, o;
     c << hdr << "import Kairos.Runtime.Match\n\nset_option linter.unusedVariables false\n\n"
       << "namespace Kairos\nopen Eo Store SmtEval\n\n";
-    o << hdr << "import Kairos.Gen.Prims\nimport KairosVerification.Runtime.Match\n\n"
+    o << hdr << "import Kairos.Gen.Prims\nimport KairosVerification.Runtime.Decl\n\n"
       << "set_option linter.unusedVariables false\n\n"
       << "namespace Kairos\nopen Eo Store SmtEval\n\nvariable {sem : Sem} {σ : Store} {Γ : List Fact}\n\n"
       << "/-- A part is the stuck term exactly when its id is 0. -/\n"
@@ -3274,9 +3470,11 @@ void KairosMetaReduce::emitTermModules()
       std::vector<std::string> lts;
       for (const std::string& t : ts)
       {
-        kts.push_back(t == "Term" ? "Id" : t);
+        kts.push_back(t == "Term" ? "Id" : (t == "DatatypeDecl" ? "KDecl" : t));
         lts.push_back(t);
       }
+      // fields that are ids in Kairos: terms, and declarations (their ids)
+      auto idLike = [](const std::string& t) { return t == "Term" || t == "DatatypeDecl"; };
       std::string kty = join(kts, " → ") + " → Option α";
       std::string fsj = join(fs, " ");
       std::string P = "m_" + c_;
@@ -3301,11 +3499,12 @@ void KairosMetaReduce::emitTermModules()
       std::vector<std::string> ids, viewArgs, decs, eNames;
       for (size_t i = 0; i < ts.size(); i++)
       {
-        if (ts[i] == "Term")
+        if (idLike(ts[i]))
         {
           ids.push_back(fs[i]);
           viewArgs.push_back(fs[i]);
-          decs.push_back("σ.decode " + fs[i] + " = " + Fs[i]);
+          decs.push_back((ts[i] == "Term" ? "σ.decode " : "KDecl.toDecl σ.decode ") + fs[i]
+                         + " = " + Fs[i]);
         }
         else
         {
@@ -3342,7 +3541,7 @@ void KairosMetaReduce::emitTermModules()
       std::vector<std::string> wit;
       for (size_t i = 0; i < ts.size(); i++)
       {
-        if (ts[i] != "Term")
+        if (!idLike(ts[i]))
         {
           o << "  subst " << eNames[i] << "\n";
         }
@@ -3350,7 +3549,7 @@ void KairosMetaReduce::emitTermModules()
       std::vector<std::string> parts;
       for (size_t i = 0; i < ts.size(); i++)
       {
-        if (ts[i] == "Term")
+        if (idLike(ts[i]))
         {
           parts.push_back(fs[i]);
         }
@@ -3358,7 +3557,7 @@ void KairosMetaReduce::emitTermModules()
       parts.push_back("rfl");
       for (size_t i = 0; i < ts.size(); i++)
       {
-        if (ts[i] == "Term")
+        if (idLike(ts[i]))
         {
           parts.push_back(eNames[i]);
         }
@@ -3379,9 +3578,9 @@ void KairosMetaReduce::emitTermModules()
         for (size_t i = 0; i < ts.size(); i++)
         {
           o << " {" << fs[i] << " : " << kts[i] << "}";
-          if (ts[i] == "Term")
+          if (idLike(ts[i]))
           {
-            o << " {" << Fs[i] << " : Term}";
+            o << " {" << Fs[i] << " : " << ts[i] << "}";
           }
         }
         for (size_t i = 0; i < ts.size(); i++)
@@ -3393,13 +3592,20 @@ void KairosMetaReduce::emitTermModules()
             decsR.push_back("hΓ.dec p" + std::to_string(i + 1));
             targs.push_back(Fs[i]);
           }
+          else if (ts[i] == "DatatypeDecl")
+          {
+            o << "\n    (p" << i + 1 << " : Fact.decl " << fs[i] << " " << Fs[i] << " ∈ Γ)";
+            vals.push_back("hΓ.declValid p" + std::to_string(i + 1));
+            decsR.push_back("hΓ.declDec p" + std::to_string(i + 1));
+            targs.push_back(Fs[i]);
+          }
           else
           {
             targs.push_back(fs[i]);
           }
         }
         o << " :\n    Sim sem σ (intern (." << c_ << " " << fsj << ")) (." << c_ << " "
-          << join(targs, " ") << ") :=\n  (intern_sim hI (by simp [Node.children, "
+          << join(targs, " ") << ") :=\n  (intern_sim hI (by simp +contextual [Node.children, "
           << join(vals, ", ") << "])).congr\n    (by simp [Node.toTerm, " << join(decsR, ", ")
           << "])\n\n";
       }
@@ -3466,10 +3672,10 @@ void KairosMetaReduce::emitTermModules()
   {
     std::stringstream o;
     o << hdr << "import Kairos.Runtime.Prog\n\nset_option linter.unusedVariables false\n\n"
-      << "namespace Kairos\nopen Eo Store SmtEval\n\n"
+      << "namespace Kairos\nopen Eo Store SmtEval\n\nmutual\n\n"
       << "/-- Intern a Logos term, bottom up. -/\ndef internTerm : Term → K Id\n";
     std::stringstream prf;
-    prf << "theorem internTerm_sim : (t : Term) → ∀ {σ : Store}, Inv sem σ →\n"
+    prf << "mutual\n\ntheorem internTerm_sim : (t : Term) → ∀ {σ : Store}, Inv sem σ →\n"
         << "    Sim sem σ (internTerm t) t\n";
     for (const auto& [c, ts] : d_termCons)
     {
@@ -3483,10 +3689,11 @@ void KairosMetaReduce::emitTermModules()
       }
       std::vector<std::string> ids;
       std::vector<std::string> nargs;
+      auto idLike = [](const std::string& t) { return t == "Term" || t == "DatatypeDecl"; };
       for (size_t i = 0; i < ts.size(); i++)
       {
-        nargs.push_back(ts[i] == "Term" ? "i" + std::to_string(i + 1) : fs[i]);
-        if (ts[i] == "Term")
+        nargs.push_back(idLike(ts[i]) ? "i" + std::to_string(i + 1) : fs[i]);
+        if (idLike(ts[i]))
         {
           ids.push_back(fs[i]);
         }
@@ -3501,9 +3708,10 @@ void KairosMetaReduce::emitTermModules()
       o << "  | " << pat << " => do\n";
       for (size_t i = 0; i < ts.size(); i++)
       {
-        if (ts[i] == "Term")
+        if (idLike(ts[i]))
         {
-          o << "    let i" << i + 1 << " ← internTerm " << fs[i] << "\n";
+          o << "    let i" << i + 1 << " ← " << (ts[i] == "Term" ? "internTerm " : "internDecl ")
+            << fs[i] << "\n";
         }
       }
       o << "    intern (." << c << " " << join(nargs, " ") << ")\n";
@@ -3513,10 +3721,11 @@ void KairosMetaReduce::emitTermModules()
       size_t k = 0;
       for (size_t i = 0; i < ts.size(); i++)
       {
-        if (ts[i] == "Term")
+        if (idLike(ts[i]))
         {
           k++;
-          prf << "    refine Sim.step " << hG << " (internTerm_sim " << fs[i] << " " << hIc
+          prf << "    refine " << (ts[i] == "Term" ? "Sim.step " : "Sim.stepR ") << hG << " ("
+              << (ts[i] == "Term" ? "internTerm_sim " : "internDecl_sim ") << fs[i] << " " << hIc
               << ") fun i" << i + 1 << " σ" << k << " hI" << k << " hΓ" << k << " => ?_\n";
           hG = "hΓ" + std::to_string(k);
           hIc = "hI" + std::to_string(k);
@@ -3527,7 +3736,7 @@ void KairosMetaReduce::emitTermModules()
       size_t pos = ids.size();
       for (size_t i = 0; i < ts.size(); i++)
       {
-        if (ts[i] == "Term")
+        if (idLike(ts[i]))
         {
           pos--;
           std::string m;
@@ -3545,13 +3754,68 @@ void KairosMetaReduce::emitTermModules()
       }
       prf << "    exact intern_" << c << " " << hIc << " " << hG << " " << join(mems, " ") << "\n";
     }
+    o << R"(
+/-- Intern the field types of a datatype declaration. -/
+def internDecl : DatatypeDecl → K KDecl
+  | .nil => pure []
+  | .cons s d r => do
+    let d' ← internDt d
+    let r' ← internDecl r
+    pure ((s, d') :: r')
+
+def internDt : Datatype → K (List (List Id))
+  | .null => pure []
+  | .sum c r => do
+    let c' ← internCons c
+    let r' ← internDt r
+    pure (c' :: r')
+
+def internCons : DatatypeCons → K (List Id)
+  | .unit => pure []
+  | .cons T c => do
+    let t ← internTerm T
+    let c' ← internCons c
+    pure (t :: c')
+
+end
+)";
     o << "\nend Kairos\n";
     writeFile(getOutputPath(kCodeDir + "Intern.lean"), o.str());
     std::stringstream v;
-    v << hdr << "import Kairos.Gen.Intern\nimport KairosVerification.Runtime.Prog\n\n"
+    v << hdr << "import Kairos.Gen.Intern\nimport KairosVerification.Runtime.Prog\n"
+      << "import KairosVerification.Runtime.Val\n\n"
       << "set_option linter.unusedVariables false\n\n"
       << "namespace Kairos\nopen Eo Store SmtEval\n\nvariable {sem : Sem} {σ : Store}\n\n"
-      << prf.str() << "\n"
+      << prf.str() << R"(
+theorem internDecl_sim : (D : DatatypeDecl) → ∀ {σ : Store}, Inv sem σ →
+    SimR declRep sem σ (internDecl D) D
+  | .nil, σ, hI => by simp only [internDecl]; exact SimR.decl_nil hI
+  | .cons s d r, σ, hI => by
+    simp only [internDecl]
+    refine SimR.step (Ctx.nil σ) (internDt_sim d hI) fun d' σ1 hI1 hΓ1 => ?_
+    refine SimR.step hΓ1 (internDecl_sim r hI1) fun r' σ2 hI2 hΓ2 => ?_
+    exact SimR.decl_cons hI2 hΓ2 (.tail _ (.head _)) (.head _)
+
+theorem internDt_sim : (D : Datatype) → ∀ {σ : Store}, Inv sem σ →
+    SimR dtListRep sem σ (internDt D) D
+  | .null, σ, hI => by simp only [internDt]; exact SimR.dt_nil hI
+  | .sum c r, σ, hI => by
+    simp only [internDt]
+    refine SimR.step (Ctx.nil σ) (internCons_sim c hI) fun c' σ1 hI1 hΓ1 => ?_
+    refine SimR.step hΓ1 (internDt_sim r hI1) fun r' σ2 hI2 hΓ2 => ?_
+    exact SimR.dt_cons hI2 hΓ2 (.tail _ (.head _)) (.head _)
+
+theorem internCons_sim : (D : DatatypeCons) → ∀ {σ : Store}, Inv sem σ →
+    SimR consRep sem σ (internCons D) D
+  | .unit, σ, hI => by simp only [internCons]; exact SimR.cons_nil hI
+  | .cons T c, σ, hI => by
+    simp only [internCons]
+    refine SimR.step (Ctx.nil σ) (SimR.of_sim (internTerm_sim T hI)) fun t σ1 hI1 hΓ1 => ?_
+    refine SimR.step hΓ1 (internCons_sim c hI1) fun c' σ2 hI2 hΓ2 => ?_
+    exact SimR.cons_cons hI2 hΓ2 (.tail _ (.head _)) (.head _)
+
+end
+)" << "\n"
       << "/-- A program computed by Logos on decoded arguments. -/\n"
       << "theorem Sim.lift {t : Term} (hI : Inv sem σ) : Sim sem σ (internTerm t) t :=\n"
       << "  internTerm_sim t hI\n\nend Kairos\n";
@@ -3605,8 +3869,8 @@ void KairosMetaReduce::finalize()
     bool anyId = false;
     for (const std::string& t : types)
     {
-      ci.fields.push_back(t == "Term" ? "I" : "N:" + t);
-      anyId |= (t == "Term");
+      ci.fields.push_back(t == "Term" ? "I" : (t == "DatatypeDecl" ? "D" : "N:" + t));
+      anyId |= (t == "Term" || t == "DatatypeDecl");
     }
     ci.internLemma = anyId ? "intern_" + cname : "";
     ctorTableRef()[cname] = ci;
@@ -3649,10 +3913,10 @@ void KairosMetaReduce::finalize()
   for (const std::string& n : d_names)
   {
     Prog& p = d_progs[n];
-    bool allNative = p.ret.sort == Sort::NATIVE;
+    bool allNative = p.ret.sort == Sort::NATIVE || p.ret.sort == Sort::DECL;
     for (const ArgInfo& a : p.args)
     {
-      allNative &= (a.sort == Sort::NATIVE);
+      allNative &= (a.sort == Sort::NATIVE || a.sort == Sort::DECL);
     }
     if (allNative && p.why.empty())
     {
@@ -3768,19 +4032,19 @@ void KairosMetaReduce::finalize()
       // the datatype helpers (Kairos/Runtime/Datatypes.lean), over native
       // declarations
       {"__eo_typeof_dt_sel_return",
-       {3, "Native.dtSelReturn arg1 arg2 arg3", "Native.dtSelReturn_sim hI arg1 arg2 arg3", {},
-        false, false, {"Datatype", "native_Nat", "native_Nat"}}},
+       {3, "Native.dtSelReturn arg1 arg2 arg3", "Native.dtSelReturn_sim hI h1 arg2 arg3", {},
+        false, false, {"KDt", "native_Nat", "native_Nat"}}},
       {"__eo_typeof_dt_cons_rec",
-       {3, "Native.dtConsType arg1 arg2 arg3", "Native.dtConsType_sim hI h1 arg2 arg3", {},
-        false, false, {"Term", "Datatype", "native_Nat"}}},
+       {3, "Native.dtConsType arg1 arg2 arg3", "Native.dtConsType_sim hI h1 h2 arg3", {},
+        false, false, {"Term", "KDt", "native_Nat"}}},
       {"__eo_datatype_constructors_rec",
        {4, "Native.dtConstructors arg1 arg2 arg3 arg4",
-        "Native.dtConstructors_sim arg1 arg2 arg3 arg4 hI", {}, false, false,
-        {"native_String", "DatatypeDecl", "Datatype", "native_Nat"}}},
+        "Native.dtConstructors_sim arg1 h1 h2 arg4 hI", {}, false, false,
+        {"native_String", "KDecl", "KDt", "native_Nat"}}},
       {"__eo_datatype_cons_selectors_rec",
        {6, "Native.dtSelectors arg1 arg2 arg3 arg4 arg5 arg6",
-        "Native.dtSelectors_sim arg1 arg2 arg3 arg4 arg5 arg6 hI", {}, false, false,
-        {"native_String", "DatatypeDecl", "native_Nat", "Datatype", "native_Nat", "native_Nat"}}},
+        "Native.dtSelectors_sim arg1 h1 arg3 h2 arg5 arg6 hI", {}, false, false,
+        {"native_String", "KDecl", "native_Nat", "KDt", "native_Nat", "native_Nat"}}},
   };
   for (const std::string& n : d_names)
   {

@@ -2,6 +2,7 @@
 -- signature of the pinned Logos. Do not edit.
 import Kairos.Gen.Intern
 import KairosVerification.Runtime.Prog
+import KairosVerification.Runtime.Val
 
 set_option linter.unusedVariables false
 
@@ -9,6 +10,8 @@ namespace Kairos
 open Eo Store SmtEval
 
 variable {sem : Sem} {σ : Store}
+
+mutual
 
 theorem internTerm_sim : (t : Term) → ∀ {σ : Store}, Inv sem σ →
     Sim sem σ (internTerm t) t
@@ -50,20 +53,58 @@ theorem internTerm_sim : (t : Term) → ∀ {σ : Store}, Inv sem σ →
     refine Sim.step (Ctx.nil σ) (internTerm_sim f1 hI) fun i1 σ1 hI1 hΓ1 => ?_
     refine Sim.step hΓ1 (internTerm_sim f2 hI1) fun i2 σ2 hI2 hΓ2 => ?_
     exact intern_Var hI2 hΓ2 (.tail _ (.head _)) (.head _)
-  | .DatatypeType f1 f2, σ, hI => by simp only [internTerm]; exact intern_leaf hI rfl
+  | .DatatypeType f1 f2, σ, hI => by
+    simp only [internTerm]
+    refine Sim.stepR (Ctx.nil σ) (internDecl_sim f2 hI) fun i2 σ1 hI1 hΓ1 => ?_
+    exact intern_DatatypeType hI1 hΓ1 (.head _)
   | .DatatypeTypeRef f1, σ, hI => by simp only [internTerm]; exact intern_leaf hI rfl
   | .DtcAppType f1 f2, σ, hI => by
     simp only [internTerm]
     refine Sim.step (Ctx.nil σ) (internTerm_sim f1 hI) fun i1 σ1 hI1 hΓ1 => ?_
     refine Sim.step hΓ1 (internTerm_sim f2 hI1) fun i2 σ2 hI2 hΓ2 => ?_
     exact intern_DtcAppType hI2 hΓ2 (.tail _ (.head _)) (.head _)
-  | .DtCons f1 f2 f3, σ, hI => by simp only [internTerm]; exact intern_leaf hI rfl
-  | .DtSel f1 f2 f3 f4, σ, hI => by simp only [internTerm]; exact intern_leaf hI rfl
+  | .DtCons f1 f2 f3, σ, hI => by
+    simp only [internTerm]
+    refine Sim.stepR (Ctx.nil σ) (internDecl_sim f2 hI) fun i2 σ1 hI1 hΓ1 => ?_
+    exact intern_DtCons hI1 hΓ1 (.head _)
+  | .DtSel f1 f2 f3 f4, σ, hI => by
+    simp only [internTerm]
+    refine Sim.stepR (Ctx.nil σ) (internDecl_sim f2 hI) fun i2 σ1 hI1 hΓ1 => ?_
+    exact intern_DtSel hI1 hΓ1 (.head _)
   | .USort f1, σ, hI => by simp only [internTerm]; exact intern_leaf hI rfl
   | .UConst f1 f2, σ, hI => by
     simp only [internTerm]
     refine Sim.step (Ctx.nil σ) (internTerm_sim f2 hI) fun i2 σ1 hI1 hΓ1 => ?_
     exact intern_UConst hI1 hΓ1 (.head _)
+
+theorem internDecl_sim : (D : DatatypeDecl) → ∀ {σ : Store}, Inv sem σ →
+    SimR declRep sem σ (internDecl D) D
+  | .nil, σ, hI => by simp only [internDecl]; exact SimR.decl_nil hI
+  | .cons s d r, σ, hI => by
+    simp only [internDecl]
+    refine SimR.step (Ctx.nil σ) (internDt_sim d hI) fun d' σ1 hI1 hΓ1 => ?_
+    refine SimR.step hΓ1 (internDecl_sim r hI1) fun r' σ2 hI2 hΓ2 => ?_
+    exact SimR.decl_cons hI2 hΓ2 (.tail _ (.head _)) (.head _)
+
+theorem internDt_sim : (D : Datatype) → ∀ {σ : Store}, Inv sem σ →
+    SimR dtListRep sem σ (internDt D) D
+  | .null, σ, hI => by simp only [internDt]; exact SimR.dt_nil hI
+  | .sum c r, σ, hI => by
+    simp only [internDt]
+    refine SimR.step (Ctx.nil σ) (internCons_sim c hI) fun c' σ1 hI1 hΓ1 => ?_
+    refine SimR.step hΓ1 (internDt_sim r hI1) fun r' σ2 hI2 hΓ2 => ?_
+    exact SimR.dt_cons hI2 hΓ2 (.tail _ (.head _)) (.head _)
+
+theorem internCons_sim : (D : DatatypeCons) → ∀ {σ : Store}, Inv sem σ →
+    SimR consRep sem σ (internCons D) D
+  | .unit, σ, hI => by simp only [internCons]; exact SimR.cons_nil hI
+  | .cons T c, σ, hI => by
+    simp only [internCons]
+    refine SimR.step (Ctx.nil σ) (SimR.of_sim (internTerm_sim T hI)) fun t σ1 hI1 hΓ1 => ?_
+    refine SimR.step hΓ1 (internCons_sim c hI1) fun c' σ2 hI2 hΓ2 => ?_
+    exact SimR.cons_cons hI2 hΓ2 (.tail _ (.head _)) (.head _)
+
+end
 
 /-- A program computed by Logos on decoded arguments. -/
 theorem Sim.lift {t : Term} (hI : Inv sem σ) : Sim sem σ (internTerm t) t :=

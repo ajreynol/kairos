@@ -12,12 +12,13 @@ set_option maxRecDepth 100000
 namespace Kairos.Gen
 open Eo Kairos Store SmtEval
 
-/-! Generated 1135 of 1178 programs (0 lifted, 24 native); 4 over native values are Logos's own. Left out:
+/-! Generated 1135 of 1178 programs (0 lifted, 24 native); 3 over native values are Logos's own. Left out:
   __eo_Numeral: defined by a non-program definition
   __eo_Rational: defined by a non-program definition
   __eo_Binary: defined by a non-program definition
   __eo_String: defined by a non-program definition
   __eo_empty_binary: defined by a non-program definition
+  __eo_dtc_resolve: an argument of a type not supported yet
   __eo_StateObj_proven: a checker definition
   __eo_state_proven_nth: a checker definition
   __eo_state_is_closed: an SMT-level definition
@@ -286,13 +287,13 @@ def m__eo_is_var_internal_2 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
 def m__eo_dt_constructors_1 (σ : Store) (arg1 : Id) : Option Unit :=
   Store.stuck arg1 (some ())
 
-def m__eo_dt_constructors_2 (σ : Store) (arg1 : Id) : Option (native_String × DatatypeDecl) :=
+def m__eo_dt_constructors_2 (σ : Store) (arg1 : Id) : Option (native_String × KDecl) :=
   σ.m_DatatypeType arg1 fun s dd => some (s, dd)
 
 def m__eo_dt_selectors_1 (σ : Store) (arg1 : Id) : Option Unit :=
   Store.stuck arg1 (some ())
 
-def m__eo_dt_selectors_2 (σ : Store) (arg1 : Id) : Option (native_String × DatatypeDecl × native_Nat) :=
+def m__eo_dt_selectors_2 (σ : Store) (arg1 : Id) : Option (native_String × KDecl × native_Nat) :=
   σ.m_DtCons arg1 fun s dd n => some (s, dd, n)
 
 def m__eo_lit_type_Binary_1 (σ : Store) (arg1 : Id) : Option Unit :=
@@ -886,13 +887,13 @@ def m__eo_typeof_5 (σ : Store) (arg1 : Id) : Option (native_Int × native_Int) 
 def m__eo_typeof_6 (σ : Store) (arg1 : Id) : Option (native_String × Id) :=
   σ.m_Var arg1 fun kp16 T => σ.m_String kp16 fun s => some (s, T)
 
-def m__eo_typeof_7 (σ : Store) (arg1 : Id) : Option (native_String × DatatypeDecl) :=
+def m__eo_typeof_7 (σ : Store) (arg1 : Id) : Option (native_String × KDecl) :=
   σ.m_DatatypeType arg1 fun s dd => some (s, dd)
 
-def m__eo_typeof_8 (σ : Store) (arg1 : Id) : Option (native_String × DatatypeDecl × native_Nat) :=
+def m__eo_typeof_8 (σ : Store) (arg1 : Id) : Option (native_String × KDecl × native_Nat) :=
   σ.m_DtCons arg1 fun s dd i => some (s, dd, i)
 
-def m__eo_typeof_9 (σ : Store) (arg1 : Id) : Option (native_String × DatatypeDecl × native_Nat × native_Nat) :=
+def m__eo_typeof_9 (σ : Store) (arg1 : Id) : Option (native_String × KDecl × native_Nat × native_Nat) :=
   σ.m_DtSel arg1 fun s dd i j => some (s, dd, i, j)
 
 def m__eo_typeof_10 (σ : Store) (arg1 : Id) : Option native_Nat :=
@@ -905,7 +906,7 @@ def m__eo_typeof_12 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 .Type (some ())
 
 def m__eo_typeof_13 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp43 __eo_U => σ.m_Apply kp43 fun kp44 __eo_T => σ.leaf kp44 .FunType (some (__eo_T, __eo_U))
+  σ.m_Apply arg1 fun kp49 __eo_U => σ.m_Apply kp49 fun kp50 __eo_T => σ.leaf kp50 .FunType (some (__eo_T, __eo_U))
 
 def m__eo_typeof_14 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 .Bool (some ())
@@ -917,7 +918,7 @@ def m__eo_typeof_16 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 .__eo_List_nil (some ())
 
 def m__eo_typeof_17 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp61 __eo_x1 => σ.leaf kp61 .__eo_List_cons (some __eo_x1)
+  σ.m_Apply arg1 fun kp67 __eo_x1 => σ.leaf kp67 .__eo_List_cons (some __eo_x1)
 
 def m__eo_typeof_18 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp.Int) (some ())
@@ -926,367 +927,367 @@ def m__eo_typeof_19 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp.Real) (some ())
 
 def m__eo_typeof_20 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp78 __eo_x1 => σ.leaf kp78 (.UOp UserOp.BitVec) (some __eo_x1)
+  σ.m_Apply arg1 fun kp84 __eo_x1 => σ.leaf kp84 (.UOp UserOp.BitVec) (some __eo_x1)
 
 def m__eo_typeof_21 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp.Char) (some ())
 
 def m__eo_typeof_22 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp87 __eo_x1 => σ.leaf kp87 (.UOp UserOp.Seq) (some __eo_x1)
+  σ.m_Apply arg1 fun kp93 __eo_x1 => σ.leaf kp93 (.UOp UserOp.Seq) (some __eo_x1)
 
 def m__eo_typeof_23 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp96 __eo_x2 => σ.m_Apply kp96 fun kp100 __eo_x1 => σ.leaf kp100 (.UOp UserOp._at__at_Pair) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp102 __eo_x2 => σ.m_Apply kp102 fun kp106 __eo_x1 => σ.leaf kp106 (.UOp UserOp._at__at_Pair) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_24 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp114 __eo_x2 => σ.m_Apply kp114 fun kp118 __eo_x1 => σ.leaf kp118 (.UOp UserOp._at__at_pair) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp120 __eo_x2 => σ.m_Apply kp120 fun kp124 __eo_x1 => σ.leaf kp124 (.UOp UserOp._at__at_pair) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_25 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp132 __eo_x1 => σ.leaf kp132 (.UOp UserOp._at__at_TypedList) (some __eo_x1)
+  σ.m_Apply arg1 fun kp138 __eo_x1 => σ.leaf kp138 (.UOp UserOp._at__at_TypedList) (some __eo_x1)
 
 def m__eo_typeof_26 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp141 __eo_x1 => σ.leaf kp141 (.UOp UserOp._at__at_TypedList_nil) (some __eo_x1)
+  σ.m_Apply arg1 fun kp147 __eo_x1 => σ.leaf kp147 (.UOp UserOp._at__at_TypedList_nil) (some __eo_x1)
 
 def m__eo_typeof_27 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp150 __eo_x2 => σ.m_Apply kp150 fun kp154 __eo_x1 => σ.leaf kp154 (.UOp UserOp._at__at_TypedList_cons) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp156 __eo_x2 => σ.m_Apply kp156 fun kp160 __eo_x1 => σ.leaf kp160 (.UOp UserOp._at__at_TypedList_cons) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_28 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp168 __eo_x3 => σ.m_Apply kp168 fun kp172 __eo_x2 => σ.m_Apply kp172 fun kp176 __eo_x1 => σ.leaf kp176 (.UOp UserOp.ite) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp174 __eo_x3 => σ.m_Apply kp174 fun kp178 __eo_x2 => σ.m_Apply kp178 fun kp182 __eo_x1 => σ.leaf kp182 (.UOp UserOp.ite) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_29 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp195 __eo_x1 => σ.leaf kp195 (.UOp UserOp.not) (some __eo_x1)
+  σ.m_Apply arg1 fun kp201 __eo_x1 => σ.leaf kp201 (.UOp UserOp.not) (some __eo_x1)
 
 def m__eo_typeof_30 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp204 __eo_x2 => σ.m_Apply kp204 fun kp208 __eo_x1 => σ.leaf kp208 (.UOp UserOp.or) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp210 __eo_x2 => σ.m_Apply kp210 fun kp214 __eo_x1 => σ.leaf kp214 (.UOp UserOp.or) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_31 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp222 __eo_x2 => σ.m_Apply kp222 fun kp226 __eo_x1 => σ.leaf kp226 (.UOp UserOp.and) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp228 __eo_x2 => σ.m_Apply kp228 fun kp232 __eo_x1 => σ.leaf kp232 (.UOp UserOp.and) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_32 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp240 __eo_x2 => σ.m_Apply kp240 fun kp244 __eo_x1 => σ.leaf kp244 (.UOp UserOp.imp) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp246 __eo_x2 => σ.m_Apply kp246 fun kp250 __eo_x1 => σ.leaf kp250 (.UOp UserOp.imp) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_33 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp258 __eo_x2 => σ.m_Apply kp258 fun kp262 __eo_x1 => σ.leaf kp262 (.UOp UserOp.xor) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp264 __eo_x2 => σ.m_Apply kp264 fun kp268 __eo_x1 => σ.leaf kp268 (.UOp UserOp.xor) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_34 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp276 __eo_x2 => σ.m_Apply kp276 fun kp280 __eo_x1 => σ.leaf kp280 (.UOp UserOp.eq) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp282 __eo_x2 => σ.m_Apply kp282 fun kp286 __eo_x1 => σ.leaf kp286 (.UOp UserOp.eq) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_35 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp294 __eo_x2 => σ.m_Apply kp294 fun kp298 __eo_x1 => σ.leaf kp298 (.UOp UserOp.lambda) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp300 __eo_x2 => σ.m_Apply kp300 fun kp304 __eo_x1 => σ.leaf kp304 (.UOp UserOp.lambda) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_36 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp312 __eo_x1 => σ.leaf kp312 (.UOp UserOp.distinct) (some __eo_x1)
+  σ.m_Apply arg1 fun kp318 __eo_x1 => σ.leaf kp318 (.UOp UserOp.distinct) (some __eo_x1)
 
 def m__eo_typeof_37 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp321 __eo_x1 => σ.leaf kp321 (.UOp UserOp._at_purify) (some __eo_x1)
+  σ.m_Apply arg1 fun kp327 __eo_x1 => σ.leaf kp327 (.UOp UserOp._at_purify) (some __eo_x1)
 
 def m__eo_typeof_38 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp330 __eo_x2 => σ.m_Apply kp330 fun kp334 __eo_x1 => σ.leaf kp334 (.UOp UserOp.plus) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp336 __eo_x2 => σ.m_Apply kp336 fun kp340 __eo_x1 => σ.leaf kp340 (.UOp UserOp.plus) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_39 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp348 __eo_x2 => σ.m_Apply kp348 fun kp352 __eo_x1 => σ.leaf kp352 (.UOp UserOp.neg) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp354 __eo_x2 => σ.m_Apply kp354 fun kp358 __eo_x1 => σ.leaf kp358 (.UOp UserOp.neg) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_40 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp366 __eo_x2 => σ.m_Apply kp366 fun kp370 __eo_x1 => σ.leaf kp370 (.UOp UserOp.mult) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp372 __eo_x2 => σ.m_Apply kp372 fun kp376 __eo_x1 => σ.leaf kp376 (.UOp UserOp.mult) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_41 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp384 __eo_x2 => σ.m_Apply kp384 fun kp388 __eo_x1 => σ.leaf kp388 (.UOp UserOp.lt) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp390 __eo_x2 => σ.m_Apply kp390 fun kp394 __eo_x1 => σ.leaf kp394 (.UOp UserOp.lt) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_42 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp402 __eo_x2 => σ.m_Apply kp402 fun kp406 __eo_x1 => σ.leaf kp406 (.UOp UserOp.leq) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp408 __eo_x2 => σ.m_Apply kp408 fun kp412 __eo_x1 => σ.leaf kp412 (.UOp UserOp.leq) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_43 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp420 __eo_x2 => σ.m_Apply kp420 fun kp424 __eo_x1 => σ.leaf kp424 (.UOp UserOp.gt) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp426 __eo_x2 => σ.m_Apply kp426 fun kp430 __eo_x1 => σ.leaf kp430 (.UOp UserOp.gt) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_44 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp438 __eo_x2 => σ.m_Apply kp438 fun kp442 __eo_x1 => σ.leaf kp442 (.UOp UserOp.geq) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp444 __eo_x2 => σ.m_Apply kp444 fun kp448 __eo_x1 => σ.leaf kp448 (.UOp UserOp.geq) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_45 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp456 __eo_x1 => σ.leaf kp456 (.UOp UserOp.to_real) (some __eo_x1)
+  σ.m_Apply arg1 fun kp462 __eo_x1 => σ.leaf kp462 (.UOp UserOp.to_real) (some __eo_x1)
 
 def m__eo_typeof_46 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp465 __eo_x1 => σ.leaf kp465 (.UOp UserOp.to_int) (some __eo_x1)
+  σ.m_Apply arg1 fun kp471 __eo_x1 => σ.leaf kp471 (.UOp UserOp.to_int) (some __eo_x1)
 
 def m__eo_typeof_47 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp474 __eo_x1 => σ.leaf kp474 (.UOp UserOp.is_int) (some __eo_x1)
+  σ.m_Apply arg1 fun kp480 __eo_x1 => σ.leaf kp480 (.UOp UserOp.is_int) (some __eo_x1)
 
 def m__eo_typeof_48 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp483 __eo_x1 => σ.leaf kp483 (.UOp UserOp.abs) (some __eo_x1)
+  σ.m_Apply arg1 fun kp489 __eo_x1 => σ.leaf kp489 (.UOp UserOp.abs) (some __eo_x1)
 
 def m__eo_typeof_49 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp492 __eo_x1 => σ.leaf kp492 (.UOp UserOp.__eoo_neg_2) (some __eo_x1)
+  σ.m_Apply arg1 fun kp498 __eo_x1 => σ.leaf kp498 (.UOp UserOp.__eoo_neg_2) (some __eo_x1)
 
 def m__eo_typeof_50 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp501 __eo_x2 => σ.m_Apply kp501 fun kp505 __eo_x1 => σ.leaf kp505 (.UOp UserOp.div) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp507 __eo_x2 => σ.m_Apply kp507 fun kp511 __eo_x1 => σ.leaf kp511 (.UOp UserOp.div) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_51 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp519 __eo_x2 => σ.m_Apply kp519 fun kp523 __eo_x1 => σ.leaf kp523 (.UOp UserOp.mod) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp525 __eo_x2 => σ.m_Apply kp525 fun kp529 __eo_x1 => σ.leaf kp529 (.UOp UserOp.mod) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_52 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp537 __eo_x2 => σ.m_Apply kp537 fun kp541 __eo_x1 => σ.leaf kp541 (.UOp UserOp.divisible) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp543 __eo_x2 => σ.m_Apply kp543 fun kp547 __eo_x1 => σ.leaf kp547 (.UOp UserOp.divisible) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_53 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp555 __eo_x1 => σ.leaf kp555 (.UOp UserOp.int_pow2) (some __eo_x1)
+  σ.m_Apply arg1 fun kp561 __eo_x1 => σ.leaf kp561 (.UOp UserOp.int_pow2) (some __eo_x1)
 
 def m__eo_typeof_54 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp564 __eo_x1 => σ.leaf kp564 (.UOp UserOp.int_log2) (some __eo_x1)
+  σ.m_Apply arg1 fun kp570 __eo_x1 => σ.leaf kp570 (.UOp UserOp.int_log2) (some __eo_x1)
 
 def m__eo_typeof_55 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp573 __eo_x1 => σ.leaf kp573 (.UOp UserOp.int_ispow2) (some __eo_x1)
+  σ.m_Apply arg1 fun kp579 __eo_x1 => σ.leaf kp579 (.UOp UserOp.int_ispow2) (some __eo_x1)
 
 def m__eo_typeof_56 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp582 __eo_x2 => σ.m_Apply kp582 fun kp586 __eo_x1 => σ.leaf kp586 (.UOp UserOp.div_total) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp588 __eo_x2 => σ.m_Apply kp588 fun kp592 __eo_x1 => σ.leaf kp592 (.UOp UserOp.div_total) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_57 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp600 __eo_x2 => σ.m_Apply kp600 fun kp604 __eo_x1 => σ.leaf kp604 (.UOp UserOp.mod_total) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp606 __eo_x2 => σ.m_Apply kp606 fun kp610 __eo_x1 => σ.leaf kp610 (.UOp UserOp.mod_total) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_58 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp618 __eo_x1 => σ.leaf kp618 (.UOp UserOp._at_int_div_by_zero) (some __eo_x1)
+  σ.m_Apply arg1 fun kp624 __eo_x1 => σ.leaf kp624 (.UOp UserOp._at_int_div_by_zero) (some __eo_x1)
 
 def m__eo_typeof_59 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp627 __eo_x1 => σ.leaf kp627 (.UOp UserOp._at_mod_by_zero) (some __eo_x1)
+  σ.m_Apply arg1 fun kp633 __eo_x1 => σ.leaf kp633 (.UOp UserOp._at_mod_by_zero) (some __eo_x1)
 
 def m__eo_typeof_60 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp636 __eo_x2 => σ.m_Apply kp636 fun kp640 __eo_x1 => σ.leaf kp640 (.UOp UserOp.Array) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp642 __eo_x2 => σ.m_Apply kp642 fun kp646 __eo_x1 => σ.leaf kp646 (.UOp UserOp.Array) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_61 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp654 __eo_x2 => σ.m_Apply kp654 fun kp658 __eo_x1 => σ.leaf kp658 (.UOp UserOp.select) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp660 __eo_x2 => σ.m_Apply kp660 fun kp664 __eo_x1 => σ.leaf kp664 (.UOp UserOp.select) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_62 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp672 __eo_x3 => σ.m_Apply kp672 fun kp676 __eo_x2 => σ.m_Apply kp676 fun kp680 __eo_x1 => σ.leaf kp680 (.UOp UserOp.store) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp678 __eo_x3 => σ.m_Apply kp678 fun kp682 __eo_x2 => σ.m_Apply kp682 fun kp686 __eo_x1 => σ.leaf kp686 (.UOp UserOp.store) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_63 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp699 __eo_x2 => σ.m_Apply kp699 fun kp703 __eo_x1 => σ.leaf kp703 (.UOp UserOp._at_array_deq_diff) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp705 __eo_x2 => σ.m_Apply kp705 fun kp709 __eo_x1 => σ.leaf kp709 (.UOp UserOp._at_array_deq_diff) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_64 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp717 __eo_x1 => σ.leaf kp717 (.UOp UserOp._at_bvsize) (some __eo_x1)
+  σ.m_Apply arg1 fun kp723 __eo_x1 => σ.leaf kp723 (.UOp UserOp._at_bvsize) (some __eo_x1)
 
 def m__eo_typeof_65 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp726 __eo_x2 => σ.m_Apply kp726 fun kp730 __eo_x1 => σ.leaf kp730 (.UOp UserOp.concat) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp732 __eo_x2 => σ.m_Apply kp732 fun kp736 __eo_x1 => σ.leaf kp736 (.UOp UserOp.concat) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_66 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp744 __eo_x3 => σ.m_UOp2 kp744 fun ko748 __eo_x1 __eo_x2 => kguard (ko748 = UserOp2.extract) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp750 __eo_x3 => σ.m_UOp2 kp750 fun ko754 __eo_x1 __eo_x2 => kguard (ko754 = UserOp2.extract) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_67 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp767 __eo_x2 => σ.m_UOp1 kp767 fun ko771 __eo_x1 => kguard (ko771 = UserOp1.repeat) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp773 __eo_x2 => σ.m_UOp1 kp773 fun ko777 __eo_x1 => kguard (ko777 = UserOp1.repeat) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_68 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp784 __eo_x1 => σ.leaf kp784 (.UOp UserOp.bvnot) (some __eo_x1)
+  σ.m_Apply arg1 fun kp790 __eo_x1 => σ.leaf kp790 (.UOp UserOp.bvnot) (some __eo_x1)
 
 def m__eo_typeof_69 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp793 __eo_x2 => σ.m_Apply kp793 fun kp797 __eo_x1 => σ.leaf kp797 (.UOp UserOp.bvand) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp799 __eo_x2 => σ.m_Apply kp799 fun kp803 __eo_x1 => σ.leaf kp803 (.UOp UserOp.bvand) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_70 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp811 __eo_x2 => σ.m_Apply kp811 fun kp815 __eo_x1 => σ.leaf kp815 (.UOp UserOp.bvor) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp817 __eo_x2 => σ.m_Apply kp817 fun kp821 __eo_x1 => σ.leaf kp821 (.UOp UserOp.bvor) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_71 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp829 __eo_x2 => σ.m_Apply kp829 fun kp833 __eo_x1 => σ.leaf kp833 (.UOp UserOp.bvnand) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp835 __eo_x2 => σ.m_Apply kp835 fun kp839 __eo_x1 => σ.leaf kp839 (.UOp UserOp.bvnand) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_72 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp847 __eo_x2 => σ.m_Apply kp847 fun kp851 __eo_x1 => σ.leaf kp851 (.UOp UserOp.bvnor) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp853 __eo_x2 => σ.m_Apply kp853 fun kp857 __eo_x1 => σ.leaf kp857 (.UOp UserOp.bvnor) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_73 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp865 __eo_x2 => σ.m_Apply kp865 fun kp869 __eo_x1 => σ.leaf kp869 (.UOp UserOp.bvxor) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp871 __eo_x2 => σ.m_Apply kp871 fun kp875 __eo_x1 => σ.leaf kp875 (.UOp UserOp.bvxor) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_74 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp883 __eo_x2 => σ.m_Apply kp883 fun kp887 __eo_x1 => σ.leaf kp887 (.UOp UserOp.bvxnor) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp889 __eo_x2 => σ.m_Apply kp889 fun kp893 __eo_x1 => σ.leaf kp893 (.UOp UserOp.bvxnor) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_75 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp901 __eo_x2 => σ.m_Apply kp901 fun kp905 __eo_x1 => σ.leaf kp905 (.UOp UserOp.bvcomp) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp907 __eo_x2 => σ.m_Apply kp907 fun kp911 __eo_x1 => σ.leaf kp911 (.UOp UserOp.bvcomp) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_76 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp919 __eo_x1 => σ.leaf kp919 (.UOp UserOp.bvneg) (some __eo_x1)
+  σ.m_Apply arg1 fun kp925 __eo_x1 => σ.leaf kp925 (.UOp UserOp.bvneg) (some __eo_x1)
 
 def m__eo_typeof_77 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp928 __eo_x2 => σ.m_Apply kp928 fun kp932 __eo_x1 => σ.leaf kp932 (.UOp UserOp.bvadd) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp934 __eo_x2 => σ.m_Apply kp934 fun kp938 __eo_x1 => σ.leaf kp938 (.UOp UserOp.bvadd) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_78 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp946 __eo_x2 => σ.m_Apply kp946 fun kp950 __eo_x1 => σ.leaf kp950 (.UOp UserOp.bvmul) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp952 __eo_x2 => σ.m_Apply kp952 fun kp956 __eo_x1 => σ.leaf kp956 (.UOp UserOp.bvmul) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_79 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp964 __eo_x2 => σ.m_Apply kp964 fun kp968 __eo_x1 => σ.leaf kp968 (.UOp UserOp.bvudiv) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp970 __eo_x2 => σ.m_Apply kp970 fun kp974 __eo_x1 => σ.leaf kp974 (.UOp UserOp.bvudiv) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_80 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp982 __eo_x2 => σ.m_Apply kp982 fun kp986 __eo_x1 => σ.leaf kp986 (.UOp UserOp.bvurem) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp988 __eo_x2 => σ.m_Apply kp988 fun kp992 __eo_x1 => σ.leaf kp992 (.UOp UserOp.bvurem) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_81 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1000 __eo_x2 => σ.m_Apply kp1000 fun kp1004 __eo_x1 => σ.leaf kp1004 (.UOp UserOp.bvsub) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1006 __eo_x2 => σ.m_Apply kp1006 fun kp1010 __eo_x1 => σ.leaf kp1010 (.UOp UserOp.bvsub) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_82 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1018 __eo_x2 => σ.m_Apply kp1018 fun kp1022 __eo_x1 => σ.leaf kp1022 (.UOp UserOp.bvsdiv) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1024 __eo_x2 => σ.m_Apply kp1024 fun kp1028 __eo_x1 => σ.leaf kp1028 (.UOp UserOp.bvsdiv) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_83 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1036 __eo_x2 => σ.m_Apply kp1036 fun kp1040 __eo_x1 => σ.leaf kp1040 (.UOp UserOp.bvsrem) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1042 __eo_x2 => σ.m_Apply kp1042 fun kp1046 __eo_x1 => σ.leaf kp1046 (.UOp UserOp.bvsrem) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_84 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1054 __eo_x2 => σ.m_Apply kp1054 fun kp1058 __eo_x1 => σ.leaf kp1058 (.UOp UserOp.bvsmod) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1060 __eo_x2 => σ.m_Apply kp1060 fun kp1064 __eo_x1 => σ.leaf kp1064 (.UOp UserOp.bvsmod) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_85 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1072 __eo_x2 => σ.m_Apply kp1072 fun kp1076 __eo_x1 => σ.leaf kp1076 (.UOp UserOp.bvult) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1078 __eo_x2 => σ.m_Apply kp1078 fun kp1082 __eo_x1 => σ.leaf kp1082 (.UOp UserOp.bvult) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_86 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1090 __eo_x2 => σ.m_Apply kp1090 fun kp1094 __eo_x1 => σ.leaf kp1094 (.UOp UserOp.bvule) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1096 __eo_x2 => σ.m_Apply kp1096 fun kp1100 __eo_x1 => σ.leaf kp1100 (.UOp UserOp.bvule) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_87 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1108 __eo_x2 => σ.m_Apply kp1108 fun kp1112 __eo_x1 => σ.leaf kp1112 (.UOp UserOp.bvugt) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1114 __eo_x2 => σ.m_Apply kp1114 fun kp1118 __eo_x1 => σ.leaf kp1118 (.UOp UserOp.bvugt) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_88 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1126 __eo_x2 => σ.m_Apply kp1126 fun kp1130 __eo_x1 => σ.leaf kp1130 (.UOp UserOp.bvuge) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1132 __eo_x2 => σ.m_Apply kp1132 fun kp1136 __eo_x1 => σ.leaf kp1136 (.UOp UserOp.bvuge) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_89 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1144 __eo_x2 => σ.m_Apply kp1144 fun kp1148 __eo_x1 => σ.leaf kp1148 (.UOp UserOp.bvslt) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1150 __eo_x2 => σ.m_Apply kp1150 fun kp1154 __eo_x1 => σ.leaf kp1154 (.UOp UserOp.bvslt) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_90 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1162 __eo_x2 => σ.m_Apply kp1162 fun kp1166 __eo_x1 => σ.leaf kp1166 (.UOp UserOp.bvsle) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1168 __eo_x2 => σ.m_Apply kp1168 fun kp1172 __eo_x1 => σ.leaf kp1172 (.UOp UserOp.bvsle) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_91 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1180 __eo_x2 => σ.m_Apply kp1180 fun kp1184 __eo_x1 => σ.leaf kp1184 (.UOp UserOp.bvsgt) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1186 __eo_x2 => σ.m_Apply kp1186 fun kp1190 __eo_x1 => σ.leaf kp1190 (.UOp UserOp.bvsgt) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_92 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1198 __eo_x2 => σ.m_Apply kp1198 fun kp1202 __eo_x1 => σ.leaf kp1202 (.UOp UserOp.bvsge) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1204 __eo_x2 => σ.m_Apply kp1204 fun kp1208 __eo_x1 => σ.leaf kp1208 (.UOp UserOp.bvsge) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_93 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1216 __eo_x2 => σ.m_Apply kp1216 fun kp1220 __eo_x1 => σ.leaf kp1220 (.UOp UserOp.bvshl) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1222 __eo_x2 => σ.m_Apply kp1222 fun kp1226 __eo_x1 => σ.leaf kp1226 (.UOp UserOp.bvshl) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_94 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1234 __eo_x2 => σ.m_Apply kp1234 fun kp1238 __eo_x1 => σ.leaf kp1238 (.UOp UserOp.bvlshr) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1240 __eo_x2 => σ.m_Apply kp1240 fun kp1244 __eo_x1 => σ.leaf kp1244 (.UOp UserOp.bvlshr) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_95 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1252 __eo_x2 => σ.m_Apply kp1252 fun kp1256 __eo_x1 => σ.leaf kp1256 (.UOp UserOp.bvashr) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1258 __eo_x2 => σ.m_Apply kp1258 fun kp1262 __eo_x1 => σ.leaf kp1262 (.UOp UserOp.bvashr) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_96 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1270 __eo_x2 => σ.m_UOp1 kp1270 fun ko1274 __eo_x1 => kguard (ko1274 = UserOp1.zero_extend) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1276 __eo_x2 => σ.m_UOp1 kp1276 fun ko1280 __eo_x1 => kguard (ko1280 = UserOp1.zero_extend) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_97 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1287 __eo_x2 => σ.m_UOp1 kp1287 fun ko1291 __eo_x1 => kguard (ko1291 = UserOp1.sign_extend) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1293 __eo_x2 => σ.m_UOp1 kp1293 fun ko1297 __eo_x1 => kguard (ko1297 = UserOp1.sign_extend) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_98 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1304 __eo_x2 => σ.m_UOp1 kp1304 fun ko1308 __eo_x1 => kguard (ko1308 = UserOp1.rotate_left) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1310 __eo_x2 => σ.m_UOp1 kp1310 fun ko1314 __eo_x1 => kguard (ko1314 = UserOp1.rotate_left) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_99 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1321 __eo_x2 => σ.m_UOp1 kp1321 fun ko1325 __eo_x1 => kguard (ko1325 = UserOp1.rotate_right) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1327 __eo_x2 => σ.m_UOp1 kp1327 fun ko1331 __eo_x1 => kguard (ko1331 = UserOp1.rotate_right) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_100 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1338 __eo_x3 => σ.m_Apply kp1338 fun kp1342 __eo_x2 => σ.m_Apply kp1342 fun kp1346 __eo_x1 => σ.leaf kp1346 (.UOp UserOp.bvite) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1344 __eo_x3 => σ.m_Apply kp1344 fun kp1348 __eo_x2 => σ.m_Apply kp1348 fun kp1352 __eo_x1 => σ.leaf kp1352 (.UOp UserOp.bvite) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_101 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1365 __eo_x2 => σ.m_Apply kp1365 fun kp1369 __eo_x1 => σ.leaf kp1369 (.UOp UserOp.bvuaddo) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1371 __eo_x2 => σ.m_Apply kp1371 fun kp1375 __eo_x1 => σ.leaf kp1375 (.UOp UserOp.bvuaddo) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_102 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1383 __eo_x1 => σ.leaf kp1383 (.UOp UserOp.bvnego) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1389 __eo_x1 => σ.leaf kp1389 (.UOp UserOp.bvnego) (some __eo_x1)
 
 def m__eo_typeof_103 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1392 __eo_x2 => σ.m_Apply kp1392 fun kp1396 __eo_x1 => σ.leaf kp1396 (.UOp UserOp.bvsaddo) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1398 __eo_x2 => σ.m_Apply kp1398 fun kp1402 __eo_x1 => σ.leaf kp1402 (.UOp UserOp.bvsaddo) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_104 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1410 __eo_x2 => σ.m_Apply kp1410 fun kp1414 __eo_x1 => σ.leaf kp1414 (.UOp UserOp.bvumulo) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1416 __eo_x2 => σ.m_Apply kp1416 fun kp1420 __eo_x1 => σ.leaf kp1420 (.UOp UserOp.bvumulo) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_105 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1428 __eo_x2 => σ.m_Apply kp1428 fun kp1432 __eo_x1 => σ.leaf kp1432 (.UOp UserOp.bvsmulo) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1434 __eo_x2 => σ.m_Apply kp1434 fun kp1438 __eo_x1 => σ.leaf kp1438 (.UOp UserOp.bvsmulo) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_106 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1446 __eo_x2 => σ.m_Apply kp1446 fun kp1450 __eo_x1 => σ.leaf kp1450 (.UOp UserOp.bvusubo) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1452 __eo_x2 => σ.m_Apply kp1452 fun kp1456 __eo_x1 => σ.leaf kp1456 (.UOp UserOp.bvusubo) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_107 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1464 __eo_x2 => σ.m_Apply kp1464 fun kp1468 __eo_x1 => σ.leaf kp1468 (.UOp UserOp.bvssubo) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1470 __eo_x2 => σ.m_Apply kp1470 fun kp1474 __eo_x1 => σ.leaf kp1474 (.UOp UserOp.bvssubo) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_108 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1482 __eo_x2 => σ.m_Apply kp1482 fun kp1486 __eo_x1 => σ.leaf kp1486 (.UOp UserOp.bvsdivo) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1488 __eo_x2 => σ.m_Apply kp1488 fun kp1492 __eo_x1 => σ.leaf kp1492 (.UOp UserOp.bvsdivo) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_109 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1500 __eo_x2 => σ.m_Apply kp1500 fun kp1504 __eo_x1 => σ.leaf kp1504 (.UOp UserOp.bvultbv) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1506 __eo_x2 => σ.m_Apply kp1506 fun kp1510 __eo_x1 => σ.leaf kp1510 (.UOp UserOp.bvultbv) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_110 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1518 __eo_x2 => σ.m_Apply kp1518 fun kp1522 __eo_x1 => σ.leaf kp1522 (.UOp UserOp.bvsltbv) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1524 __eo_x2 => σ.m_Apply kp1524 fun kp1528 __eo_x1 => σ.leaf kp1528 (.UOp UserOp.bvsltbv) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_111 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1536 __eo_x1 => σ.leaf kp1536 (.UOp UserOp.bvredand) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1542 __eo_x1 => σ.leaf kp1542 (.UOp UserOp.bvredand) (some __eo_x1)
 
 def m__eo_typeof_112 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1545 __eo_x1 => σ.leaf kp1545 (.UOp UserOp.bvredor) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1551 __eo_x1 => σ.leaf kp1551 (.UOp UserOp.bvredor) (some __eo_x1)
 
 def m__eo_typeof_113 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1554 __eo_x2 => σ.m_UOp1 kp1554 fun ko1558 __eo_x1 => kguard (ko1558 = UserOp1._at_bit) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1560 __eo_x2 => σ.m_UOp1 kp1560 fun ko1564 __eo_x1 => kguard (ko1564 = UserOp1._at_bit) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_114 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1571 __eo_x2 => σ.m_Apply kp1571 fun kp1575 __eo_x1 => σ.leaf kp1575 (.UOp UserOp._at_from_bools) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1577 __eo_x2 => σ.m_Apply kp1577 fun kp1581 __eo_x1 => σ.leaf kp1581 (.UOp UserOp._at_from_bools) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_115 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp.RegLan) (some ())
 
 def m__eo_typeof_116 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_UOp1 arg1 fun ko1589 __eo_x1 => kguard (ko1589 = UserOp1.seq_empty) (some __eo_x1)
+  σ.m_UOp1 arg1 fun ko1595 __eo_x1 => kguard (ko1595 = UserOp1.seq_empty) (some __eo_x1)
 
 def m__eo_typeof_117 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1597 __eo_x1 => σ.leaf kp1597 (.UOp UserOp.str_len) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1603 __eo_x1 => σ.leaf kp1603 (.UOp UserOp.str_len) (some __eo_x1)
 
 def m__eo_typeof_118 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1606 __eo_x2 => σ.m_Apply kp1606 fun kp1610 __eo_x1 => σ.leaf kp1610 (.UOp UserOp.str_concat) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1612 __eo_x2 => σ.m_Apply kp1612 fun kp1616 __eo_x1 => σ.leaf kp1616 (.UOp UserOp.str_concat) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_119 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1624 __eo_x3 => σ.m_Apply kp1624 fun kp1628 __eo_x2 => σ.m_Apply kp1628 fun kp1632 __eo_x1 => σ.leaf kp1632 (.UOp UserOp.str_substr) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1630 __eo_x3 => σ.m_Apply kp1630 fun kp1634 __eo_x2 => σ.m_Apply kp1634 fun kp1638 __eo_x1 => σ.leaf kp1638 (.UOp UserOp.str_substr) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_120 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1651 __eo_x2 => σ.m_Apply kp1651 fun kp1655 __eo_x1 => σ.leaf kp1655 (.UOp UserOp.str_contains) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1657 __eo_x2 => σ.m_Apply kp1657 fun kp1661 __eo_x1 => σ.leaf kp1661 (.UOp UserOp.str_contains) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_121 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1669 __eo_x3 => σ.m_Apply kp1669 fun kp1673 __eo_x2 => σ.m_Apply kp1673 fun kp1677 __eo_x1 => σ.leaf kp1677 (.UOp UserOp.str_replace) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1675 __eo_x3 => σ.m_Apply kp1675 fun kp1679 __eo_x2 => σ.m_Apply kp1679 fun kp1683 __eo_x1 => σ.leaf kp1683 (.UOp UserOp.str_replace) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_122 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1696 __eo_x3 => σ.m_Apply kp1696 fun kp1700 __eo_x2 => σ.m_Apply kp1700 fun kp1704 __eo_x1 => σ.leaf kp1704 (.UOp UserOp.str_indexof) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1702 __eo_x3 => σ.m_Apply kp1702 fun kp1706 __eo_x2 => σ.m_Apply kp1706 fun kp1710 __eo_x1 => σ.leaf kp1710 (.UOp UserOp.str_indexof) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_123 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1723 __eo_x2 => σ.m_Apply kp1723 fun kp1727 __eo_x1 => σ.leaf kp1727 (.UOp UserOp.str_at) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1729 __eo_x2 => σ.m_Apply kp1729 fun kp1733 __eo_x1 => σ.leaf kp1733 (.UOp UserOp.str_at) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_124 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1741 __eo_x2 => σ.m_Apply kp1741 fun kp1745 __eo_x1 => σ.leaf kp1745 (.UOp UserOp.str_prefixof) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1747 __eo_x2 => σ.m_Apply kp1747 fun kp1751 __eo_x1 => σ.leaf kp1751 (.UOp UserOp.str_prefixof) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_125 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1759 __eo_x2 => σ.m_Apply kp1759 fun kp1763 __eo_x1 => σ.leaf kp1763 (.UOp UserOp.str_suffixof) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1765 __eo_x2 => σ.m_Apply kp1765 fun kp1769 __eo_x1 => σ.leaf kp1769 (.UOp UserOp.str_suffixof) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_126 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1777 __eo_x1 => σ.leaf kp1777 (.UOp UserOp.str_rev) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1783 __eo_x1 => σ.leaf kp1783 (.UOp UserOp.str_rev) (some __eo_x1)
 
 def m__eo_typeof_127 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1786 __eo_x3 => σ.m_Apply kp1786 fun kp1790 __eo_x2 => σ.m_Apply kp1790 fun kp1794 __eo_x1 => σ.leaf kp1794 (.UOp UserOp.str_update) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1792 __eo_x3 => σ.m_Apply kp1792 fun kp1796 __eo_x2 => σ.m_Apply kp1796 fun kp1800 __eo_x1 => σ.leaf kp1800 (.UOp UserOp.str_update) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_128 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1813 __eo_x1 => σ.leaf kp1813 (.UOp UserOp.str_to_lower) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1819 __eo_x1 => σ.leaf kp1819 (.UOp UserOp.str_to_lower) (some __eo_x1)
 
 def m__eo_typeof_129 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1822 __eo_x1 => σ.leaf kp1822 (.UOp UserOp.str_to_upper) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1828 __eo_x1 => σ.leaf kp1828 (.UOp UserOp.str_to_upper) (some __eo_x1)
 
 def m__eo_typeof_130 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1831 __eo_x1 => σ.leaf kp1831 (.UOp UserOp.str_to_code) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1837 __eo_x1 => σ.leaf kp1837 (.UOp UserOp.str_to_code) (some __eo_x1)
 
 def m__eo_typeof_131 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1840 __eo_x1 => σ.leaf kp1840 (.UOp UserOp.str_from_code) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1846 __eo_x1 => σ.leaf kp1846 (.UOp UserOp.str_from_code) (some __eo_x1)
 
 def m__eo_typeof_132 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1849 __eo_x1 => σ.leaf kp1849 (.UOp UserOp.str_is_digit) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1855 __eo_x1 => σ.leaf kp1855 (.UOp UserOp.str_is_digit) (some __eo_x1)
 
 def m__eo_typeof_133 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1858 __eo_x1 => σ.leaf kp1858 (.UOp UserOp.str_to_int) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1864 __eo_x1 => σ.leaf kp1864 (.UOp UserOp.str_to_int) (some __eo_x1)
 
 def m__eo_typeof_134 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp1867 __eo_x1 => σ.leaf kp1867 (.UOp UserOp.str_from_int) (some __eo_x1)
+  σ.m_Apply arg1 fun kp1873 __eo_x1 => σ.leaf kp1873 (.UOp UserOp.str_from_int) (some __eo_x1)
 
 def m__eo_typeof_135 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1876 __eo_x2 => σ.m_Apply kp1876 fun kp1880 __eo_x1 => σ.leaf kp1880 (.UOp UserOp.str_lt) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1882 __eo_x2 => σ.m_Apply kp1882 fun kp1886 __eo_x1 => σ.leaf kp1886 (.UOp UserOp.str_lt) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_136 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp1894 __eo_x2 => σ.m_Apply kp1894 fun kp1898 __eo_x1 => σ.leaf kp1898 (.UOp UserOp.str_leq) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp1900 __eo_x2 => σ.m_Apply kp1900 fun kp1904 __eo_x1 => σ.leaf kp1904 (.UOp UserOp.str_leq) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_137 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1912 __eo_x3 => σ.m_Apply kp1912 fun kp1916 __eo_x2 => σ.m_Apply kp1916 fun kp1920 __eo_x1 => σ.leaf kp1920 (.UOp UserOp.str_replace_all) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1918 __eo_x3 => σ.m_Apply kp1918 fun kp1922 __eo_x2 => σ.m_Apply kp1922 fun kp1926 __eo_x1 => σ.leaf kp1926 (.UOp UserOp.str_replace_all) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_138 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1939 __eo_x3 => σ.m_Apply kp1939 fun kp1943 __eo_x2 => σ.m_Apply kp1943 fun kp1947 __eo_x1 => σ.leaf kp1947 (.UOp UserOp.str_replace_re) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1945 __eo_x3 => σ.m_Apply kp1945 fun kp1949 __eo_x2 => σ.m_Apply kp1949 fun kp1953 __eo_x1 => σ.leaf kp1953 (.UOp UserOp.str_replace_re) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_139 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1966 __eo_x3 => σ.m_Apply kp1966 fun kp1970 __eo_x2 => σ.m_Apply kp1970 fun kp1974 __eo_x1 => σ.leaf kp1974 (.UOp UserOp.str_replace_re_all) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1972 __eo_x3 => σ.m_Apply kp1972 fun kp1976 __eo_x2 => σ.m_Apply kp1976 fun kp1980 __eo_x1 => σ.leaf kp1980 (.UOp UserOp.str_replace_re_all) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_140 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp1993 __eo_x3 => σ.m_Apply kp1993 fun kp1997 __eo_x2 => σ.m_Apply kp1997 fun kp2001 __eo_x1 => σ.leaf kp2001 (.UOp UserOp.str_indexof_re) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp1999 __eo_x3 => σ.m_Apply kp1999 fun kp2003 __eo_x2 => σ.m_Apply kp2003 fun kp2007 __eo_x1 => σ.leaf kp2007 (.UOp UserOp.str_indexof_re) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_141 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp.re_allchar) (some ())
@@ -1298,163 +1299,163 @@ def m__eo_typeof_143 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp.re_all) (some ())
 
 def m__eo_typeof_144 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2020 __eo_x1 => σ.leaf kp2020 (.UOp UserOp.str_to_re) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2026 __eo_x1 => σ.leaf kp2026 (.UOp UserOp.str_to_re) (some __eo_x1)
 
 def m__eo_typeof_145 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2029 __eo_x1 => σ.leaf kp2029 (.UOp UserOp.re_mult) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2035 __eo_x1 => σ.leaf kp2035 (.UOp UserOp.re_mult) (some __eo_x1)
 
 def m__eo_typeof_146 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2038 __eo_x1 => σ.leaf kp2038 (.UOp UserOp.re_plus) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2044 __eo_x1 => σ.leaf kp2044 (.UOp UserOp.re_plus) (some __eo_x1)
 
 def m__eo_typeof_147 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2047 __eo_x2 => σ.m_UOp1 kp2047 fun ko2051 __eo_x1 => kguard (ko2051 = UserOp1.re_exp) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2053 __eo_x2 => σ.m_UOp1 kp2053 fun ko2057 __eo_x1 => kguard (ko2057 = UserOp1.re_exp) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_148 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2064 __eo_x1 => σ.leaf kp2064 (.UOp UserOp.re_opt) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2070 __eo_x1 => σ.leaf kp2070 (.UOp UserOp.re_opt) (some __eo_x1)
 
 def m__eo_typeof_149 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2073 __eo_x1 => σ.leaf kp2073 (.UOp UserOp.re_comp) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2079 __eo_x1 => σ.leaf kp2079 (.UOp UserOp.re_comp) (some __eo_x1)
 
 def m__eo_typeof_150 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2082 __eo_x2 => σ.m_Apply kp2082 fun kp2086 __eo_x1 => σ.leaf kp2086 (.UOp UserOp.re_range) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2088 __eo_x2 => σ.m_Apply kp2088 fun kp2092 __eo_x1 => σ.leaf kp2092 (.UOp UserOp.re_range) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_151 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2100 __eo_x2 => σ.m_Apply kp2100 fun kp2104 __eo_x1 => σ.leaf kp2104 (.UOp UserOp.re_concat) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2106 __eo_x2 => σ.m_Apply kp2106 fun kp2110 __eo_x1 => σ.leaf kp2110 (.UOp UserOp.re_concat) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_152 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2118 __eo_x2 => σ.m_Apply kp2118 fun kp2122 __eo_x1 => σ.leaf kp2122 (.UOp UserOp.re_inter) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2124 __eo_x2 => σ.m_Apply kp2124 fun kp2128 __eo_x1 => σ.leaf kp2128 (.UOp UserOp.re_inter) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_153 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2136 __eo_x2 => σ.m_Apply kp2136 fun kp2140 __eo_x1 => σ.leaf kp2140 (.UOp UserOp.re_union) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2142 __eo_x2 => σ.m_Apply kp2142 fun kp2146 __eo_x1 => σ.leaf kp2146 (.UOp UserOp.re_union) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_154 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2154 __eo_x2 => σ.m_Apply kp2154 fun kp2158 __eo_x1 => σ.leaf kp2158 (.UOp UserOp.re_diff) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2160 __eo_x2 => σ.m_Apply kp2160 fun kp2164 __eo_x1 => σ.leaf kp2164 (.UOp UserOp.re_diff) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_155 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp2172 __eo_x3 => σ.m_UOp2 kp2172 fun ko2176 __eo_x1 __eo_x2 => kguard (ko2176 = UserOp2.re_loop) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp2178 __eo_x3 => σ.m_UOp2 kp2178 fun ko2182 __eo_x1 __eo_x2 => kguard (ko2182 = UserOp2.re_loop) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_156 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2195 __eo_x2 => σ.m_Apply kp2195 fun kp2199 __eo_x1 => σ.leaf kp2199 (.UOp UserOp.str_in_re) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2201 __eo_x2 => σ.m_Apply kp2201 fun kp2205 __eo_x1 => σ.leaf kp2205 (.UOp UserOp.str_in_re) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_157 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2213 __eo_x1 => σ.leaf kp2213 (.UOp UserOp.seq_unit) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2219 __eo_x1 => σ.leaf kp2219 (.UOp UserOp.seq_unit) (some __eo_x1)
 
 def m__eo_typeof_158 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2222 __eo_x2 => σ.m_Apply kp2222 fun kp2226 __eo_x1 => σ.leaf kp2226 (.UOp UserOp.seq_nth) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2228 __eo_x2 => σ.m_Apply kp2228 fun kp2232 __eo_x1 => σ.leaf kp2232 (.UOp UserOp.seq_nth) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_159 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_UOp3 arg1 fun ko2240 __eo_x1 __eo_x2 __eo_x3 => kguard (ko2240 = UserOp3._at_re_unfold_pos_component) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_UOp3 arg1 fun ko2246 __eo_x1 __eo_x2 __eo_x3 => kguard (ko2246 = UserOp3._at_re_unfold_pos_component) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_160 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2260 __eo_x2 => σ.m_Apply kp2260 fun kp2264 __eo_x1 => σ.leaf kp2264 (.UOp UserOp._at_strings_deq_diff) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2266 __eo_x2 => σ.m_Apply kp2266 fun kp2270 __eo_x1 => σ.leaf kp2270 (.UOp UserOp._at_strings_deq_diff) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_161 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2278 __eo_x2 => σ.m_Apply kp2278 fun kp2282 __eo_x1 => σ.leaf kp2282 (.UOp UserOp._at_strings_stoi_result) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2284 __eo_x2 => σ.m_Apply kp2284 fun kp2288 __eo_x1 => σ.leaf kp2288 (.UOp UserOp._at_strings_stoi_result) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_162 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2296 __eo_x1 => σ.leaf kp2296 (.UOp UserOp._at_strings_stoi_non_digit) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2302 __eo_x1 => σ.leaf kp2302 (.UOp UserOp._at_strings_stoi_non_digit) (some __eo_x1)
 
 def m__eo_typeof_163 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2305 __eo_x2 => σ.m_Apply kp2305 fun kp2309 __eo_x1 => σ.leaf kp2309 (.UOp UserOp._at_strings_itos_result) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2311 __eo_x2 => σ.m_Apply kp2311 fun kp2315 __eo_x1 => σ.leaf kp2315 (.UOp UserOp._at_strings_itos_result) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_164 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2323 __eo_x2 => σ.m_Apply kp2323 fun kp2327 __eo_x1 => σ.leaf kp2327 (.UOp UserOp._at_strings_num_occur) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2329 __eo_x2 => σ.m_Apply kp2329 fun kp2333 __eo_x1 => σ.leaf kp2333 (.UOp UserOp._at_strings_num_occur) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_165 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2341 __eo_x2 => σ.m_Apply kp2341 fun kp2345 __eo_x1 => σ.leaf kp2345 (.UOp UserOp._at_strings_num_occur_re) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2347 __eo_x2 => σ.m_Apply kp2347 fun kp2351 __eo_x1 => σ.leaf kp2351 (.UOp UserOp._at_strings_num_occur_re) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_166 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp2359 __eo_x3 => σ.m_Apply kp2359 fun kp2363 __eo_x2 => σ.m_Apply kp2363 fun kp2367 __eo_x1 => σ.leaf kp2367 (.UOp UserOp._at_strings_occur_index) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp2365 __eo_x3 => σ.m_Apply kp2365 fun kp2369 __eo_x2 => σ.m_Apply kp2369 fun kp2373 __eo_x1 => σ.leaf kp2373 (.UOp UserOp._at_strings_occur_index) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_167 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp2386 __eo_x3 => σ.m_Apply kp2386 fun kp2390 __eo_x2 => σ.m_Apply kp2390 fun kp2394 __eo_x1 => σ.leaf kp2394 (.UOp UserOp._at_strings_occur_index_re) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp2392 __eo_x3 => σ.m_Apply kp2392 fun kp2396 __eo_x2 => σ.m_Apply kp2396 fun kp2400 __eo_x1 => σ.leaf kp2400 (.UOp UserOp._at_strings_occur_index_re) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_168 (σ : Store) (arg1 : Id) : Option (Id × Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp2413 __eo_x4 => σ.m_Apply kp2413 fun kp2417 __eo_x3 => σ.m_Apply kp2417 fun kp2421 __eo_x2 => σ.m_Apply kp2421 fun kp2425 __eo_x1 => σ.leaf kp2425 (.UOp UserOp._at_strings_replace_all_result) (some (__eo_x1, __eo_x2, __eo_x3, __eo_x4))
+  σ.m_Apply arg1 fun kp2419 __eo_x4 => σ.m_Apply kp2419 fun kp2423 __eo_x3 => σ.m_Apply kp2423 fun kp2427 __eo_x2 => σ.m_Apply kp2427 fun kp2431 __eo_x1 => σ.leaf kp2431 (.UOp UserOp._at_strings_replace_all_result) (some (__eo_x1, __eo_x2, __eo_x3, __eo_x4))
 
 def m__eo_typeof_169 (σ : Store) (arg1 : Id) : Option (Id × Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp2449 __eo_x4 => σ.m_Apply kp2449 fun kp2453 __eo_x3 => σ.m_Apply kp2453 fun kp2457 __eo_x2 => σ.m_Apply kp2457 fun kp2461 __eo_x1 => σ.leaf kp2461 (.UOp UserOp._at_strings_replace_re_all_result) (some (__eo_x1, __eo_x2, __eo_x3, __eo_x4))
+  σ.m_Apply arg1 fun kp2455 __eo_x4 => σ.m_Apply kp2455 fun kp2459 __eo_x3 => σ.m_Apply kp2459 fun kp2463 __eo_x2 => σ.m_Apply kp2463 fun kp2467 __eo_x1 => σ.leaf kp2467 (.UOp UserOp._at_strings_replace_re_all_result) (some (__eo_x1, __eo_x2, __eo_x3, __eo_x4))
 
 def m__eo_typeof_170 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_UOp3 arg1 fun ko2485 __eo_x1 __eo_x2 __eo_x3 => kguard (ko2485 = UserOp3._at_witness_string_length) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_UOp3 arg1 fun ko2491 __eo_x1 __eo_x2 __eo_x3 => kguard (ko2491 = UserOp3._at_witness_string_length) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_171 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2505 __eo_x2 => σ.m_UOp1 kp2505 fun ko2509 __eo_x1 => kguard (ko2509 = UserOp1.is) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2511 __eo_x2 => σ.m_UOp1 kp2511 fun ko2515 __eo_x1 => kguard (ko2515 = UserOp1.is) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_172 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp2522 __eo_x3 => σ.m_Apply kp2522 fun kp2526 __eo_x2 => σ.m_UOp1 kp2526 fun ko2530 __eo_x1 => kguard (ko2530 = UserOp1.update) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp2528 __eo_x3 => σ.m_Apply kp2528 fun kp2532 __eo_x2 => σ.m_UOp1 kp2532 fun ko2536 __eo_x1 => kguard (ko2536 = UserOp1.update) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_173 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp.UnitTuple) (some ())
 
 def m__eo_typeof_174 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2548 __eo_x2 => σ.m_Apply kp2548 fun kp2552 __eo_x1 => σ.leaf kp2552 (.UOp UserOp.Tuple) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2554 __eo_x2 => σ.m_Apply kp2554 fun kp2558 __eo_x1 => σ.leaf kp2558 (.UOp UserOp.Tuple) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_175 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp.tuple_unit) (some ())
 
 def m__eo_typeof_176 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2566 __eo_x2 => σ.m_Apply kp2566 fun kp2570 __eo_x1 => σ.leaf kp2570 (.UOp UserOp.tuple) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2572 __eo_x2 => σ.m_Apply kp2572 fun kp2576 __eo_x1 => σ.leaf kp2576 (.UOp UserOp.tuple) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_177 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2584 __eo_x2 => σ.m_UOp1 kp2584 fun ko2588 __eo_x1 => kguard (ko2588 = UserOp1.tuple_select) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2590 __eo_x2 => σ.m_UOp1 kp2590 fun ko2594 __eo_x1 => kguard (ko2594 = UserOp1.tuple_select) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_178 (σ : Store) (arg1 : Id) : Option (Id × Id × Id) :=
-  σ.m_Apply arg1 fun kp2601 __eo_x3 => σ.m_Apply kp2601 fun kp2605 __eo_x2 => σ.m_UOp1 kp2605 fun ko2609 __eo_x1 => kguard (ko2609 = UserOp1.tuple_update) (some (__eo_x1, __eo_x2, __eo_x3))
+  σ.m_Apply arg1 fun kp2607 __eo_x3 => σ.m_Apply kp2607 fun kp2611 __eo_x2 => σ.m_UOp1 kp2611 fun ko2615 __eo_x1 => kguard (ko2615 = UserOp1.tuple_update) (some (__eo_x1, __eo_x2, __eo_x3))
 
 def m__eo_typeof_179 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2627 __eo_x1 => σ.leaf kp2627 (.UOp UserOp.Set) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2633 __eo_x1 => σ.leaf kp2633 (.UOp UserOp.Set) (some __eo_x1)
 
 def m__eo_typeof_180 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_UOp1 arg1 fun ko2636 __eo_x1 => kguard (ko2636 = UserOp1.set_empty) (some __eo_x1)
+  σ.m_UOp1 arg1 fun ko2642 __eo_x1 => kguard (ko2642 = UserOp1.set_empty) (some __eo_x1)
 
 def m__eo_typeof_181 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2644 __eo_x1 => σ.leaf kp2644 (.UOp UserOp.set_singleton) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2650 __eo_x1 => σ.leaf kp2650 (.UOp UserOp.set_singleton) (some __eo_x1)
 
 def m__eo_typeof_182 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2653 __eo_x2 => σ.m_Apply kp2653 fun kp2657 __eo_x1 => σ.leaf kp2657 (.UOp UserOp.set_union) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2659 __eo_x2 => σ.m_Apply kp2659 fun kp2663 __eo_x1 => σ.leaf kp2663 (.UOp UserOp.set_union) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_183 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2671 __eo_x2 => σ.m_Apply kp2671 fun kp2675 __eo_x1 => σ.leaf kp2675 (.UOp UserOp.set_inter) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2677 __eo_x2 => σ.m_Apply kp2677 fun kp2681 __eo_x1 => σ.leaf kp2681 (.UOp UserOp.set_inter) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_184 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2689 __eo_x2 => σ.m_Apply kp2689 fun kp2693 __eo_x1 => σ.leaf kp2693 (.UOp UserOp.set_minus) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2695 __eo_x2 => σ.m_Apply kp2695 fun kp2699 __eo_x1 => σ.leaf kp2699 (.UOp UserOp.set_minus) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_185 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2707 __eo_x2 => σ.m_Apply kp2707 fun kp2711 __eo_x1 => σ.leaf kp2711 (.UOp UserOp.set_member) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2713 __eo_x2 => σ.m_Apply kp2713 fun kp2717 __eo_x1 => σ.leaf kp2717 (.UOp UserOp.set_member) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_186 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2725 __eo_x2 => σ.m_Apply kp2725 fun kp2729 __eo_x1 => σ.leaf kp2729 (.UOp UserOp.set_subset) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2731 __eo_x2 => σ.m_Apply kp2731 fun kp2735 __eo_x1 => σ.leaf kp2735 (.UOp UserOp.set_subset) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_187 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2743 __eo_x1 => σ.leaf kp2743 (.UOp UserOp.set_choose) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2749 __eo_x1 => σ.leaf kp2749 (.UOp UserOp.set_choose) (some __eo_x1)
 
 def m__eo_typeof_188 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2752 __eo_x1 => σ.leaf kp2752 (.UOp UserOp.set_is_empty) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2758 __eo_x1 => σ.leaf kp2758 (.UOp UserOp.set_is_empty) (some __eo_x1)
 
 def m__eo_typeof_189 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2761 __eo_x1 => σ.leaf kp2761 (.UOp UserOp.set_is_singleton) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2767 __eo_x1 => σ.leaf kp2767 (.UOp UserOp.set_is_singleton) (some __eo_x1)
 
 def m__eo_typeof_190 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2770 __eo_x2 => σ.m_Apply kp2770 fun kp2774 __eo_x1 => σ.leaf kp2774 (.UOp UserOp.set_insert) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2776 __eo_x2 => σ.m_Apply kp2776 fun kp2780 __eo_x1 => σ.leaf kp2780 (.UOp UserOp.set_insert) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_191 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2788 __eo_x2 => σ.m_Apply kp2788 fun kp2792 __eo_x1 => σ.leaf kp2792 (.UOp UserOp._at_sets_deq_diff) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2794 __eo_x2 => σ.m_Apply kp2794 fun kp2798 __eo_x1 => σ.leaf kp2798 (.UOp UserOp._at_sets_deq_diff) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_192 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2806 __eo_x2 => σ.m_Apply kp2806 fun kp2810 __eo_x1 => σ.leaf kp2810 (.UOp UserOp.qdiv) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2812 __eo_x2 => σ.m_Apply kp2812 fun kp2816 __eo_x1 => σ.leaf kp2816 (.UOp UserOp.qdiv) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_193 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2824 __eo_x2 => σ.m_Apply kp2824 fun kp2828 __eo_x1 => σ.leaf kp2828 (.UOp UserOp.qdiv_total) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2830 __eo_x2 => σ.m_Apply kp2830 fun kp2834 __eo_x1 => σ.leaf kp2834 (.UOp UserOp.qdiv_total) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_194 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2842 __eo_x1 => σ.leaf kp2842 (.UOp UserOp._at_div_by_zero) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2848 __eo_x1 => σ.leaf kp2848 (.UOp UserOp._at_div_by_zero) (some __eo_x1)
 
 def m__eo_typeof_195 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp._at__at_Monomial) (some ())
 
 def m__eo_typeof_196 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2851 __eo_x2 => σ.m_Apply kp2851 fun kp2855 __eo_x1 => σ.leaf kp2855 (.UOp UserOp._at__at_mon) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2857 __eo_x2 => σ.m_Apply kp2857 fun kp2861 __eo_x1 => σ.leaf kp2861 (.UOp UserOp._at__at_mon) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_197 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp._at__at_Polynomial) (some ())
@@ -1463,31 +1464,31 @@ def m__eo_typeof_198 (σ : Store) (arg1 : Id) : Option Unit :=
   σ.leaf arg1 (.UOp UserOp._at__at_poly_zero) (some ())
 
 def m__eo_typeof_199 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2869 __eo_x2 => σ.m_Apply kp2869 fun kp2873 __eo_x1 => σ.leaf kp2873 (.UOp UserOp._at__at_poly) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2875 __eo_x2 => σ.m_Apply kp2875 fun kp2879 __eo_x1 => σ.leaf kp2879 (.UOp UserOp._at__at_poly) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_200 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2887 __eo_x2 => σ.m_Apply kp2887 fun kp2891 __eo_x1 => σ.leaf kp2891 (.UOp UserOp.forall) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2893 __eo_x2 => σ.m_Apply kp2893 fun kp2897 __eo_x1 => σ.leaf kp2897 (.UOp UserOp.forall) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_201 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2905 __eo_x2 => σ.m_Apply kp2905 fun kp2909 __eo_x1 => σ.leaf kp2909 (.UOp UserOp.exists) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2911 __eo_x2 => σ.m_Apply kp2911 fun kp2915 __eo_x1 => σ.leaf kp2915 (.UOp UserOp.exists) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_202 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_UOp2 arg1 fun ko2923 __eo_x1 __eo_x2 => kguard (ko2923 = UserOp2._at_quantifiers_skolemize) (some (__eo_x1, __eo_x2))
+  σ.m_UOp2 arg1 fun ko2929 __eo_x1 __eo_x2 => kguard (ko2929 = UserOp2._at_quantifiers_skolemize) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_203 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2937 __eo_x2 => σ.m_UOp1 kp2937 fun ko2941 __eo_x1 => kguard (ko2941 = UserOp1.int_to_bv) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2943 __eo_x2 => σ.m_UOp1 kp2943 fun ko2947 __eo_x1 => kguard (ko2947 = UserOp1.int_to_bv) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_204 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2954 __eo_x1 => σ.leaf kp2954 (.UOp UserOp.ubv_to_int) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2960 __eo_x1 => σ.leaf kp2960 (.UOp UserOp.ubv_to_int) (some __eo_x1)
 
 def m__eo_typeof_205 (σ : Store) (arg1 : Id) : Option Id :=
-  σ.m_Apply arg1 fun kp2963 __eo_x1 => σ.leaf kp2963 (.UOp UserOp.sbv_to_int) (some __eo_x1)
+  σ.m_Apply arg1 fun kp2969 __eo_x1 => σ.leaf kp2969 (.UOp UserOp.sbv_to_int) (some __eo_x1)
 
 def m__eo_typeof_206 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_Apply arg1 fun kp2972 __eo_x2 => σ.m_Apply kp2972 fun kp2976 __eo_x1 => σ.leaf kp2976 (.UOp UserOp._at__at_aci_sorted) (some (__eo_x1, __eo_x2))
+  σ.m_Apply arg1 fun kp2978 __eo_x2 => σ.m_Apply kp2978 fun kp2982 __eo_x1 => σ.leaf kp2982 (.UOp UserOp._at__at_aci_sorted) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_207 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
-  σ.m_UOp2 arg1 fun ko2990 __eo_x1 __eo_x2 => kguard (ko2990 = UserOp2._at_const) (some (__eo_x1, __eo_x2))
+  σ.m_UOp2 arg1 fun ko2996 __eo_x1 __eo_x2 => kguard (ko2996 = UserOp2._at_const) (some (__eo_x1, __eo_x2))
 
 def m__eo_typeof_208 (σ : Store) (arg1 : Id) : Option (Id × Id) :=
   σ.m_Apply arg1 fun __eo_f __eo_x => some (__eo_f, __eo_x)
@@ -11267,7 +11268,7 @@ def k__eo_is_var : Nat → Id → K Id
 /-! ### 1 program: __eo_datatype_constructors_rec -/
 
 /-- Native: Kairos/Runtime/Lists.lean or Datatypes.lean. -/
-def k__eo_datatype_constructors_rec : Nat → native_String → DatatypeDecl → Datatype → native_Nat → K Id
+def k__eo_datatype_constructors_rec : Nat → native_String → KDecl → KDt → native_Nat → K Id
   | 0, _, _, _, _ => throw .fuel
   | kfuel + 1, arg1, arg2, arg3, arg4 => Native.dtConstructors arg1 arg2 arg3 arg4
 
@@ -11289,7 +11290,7 @@ def k__eo_dt_constructors : Nat → Id → K Id
         pure 0)
     <|
     kcase (m__eo_dt_constructors_2 σ arg1) (fun (s, dd) => do
-        k__eo_datatype_constructors_rec kfuel s dd (__eo_dd_lookup s dd) native_nat_zero)
+        k__eo_datatype_constructors_rec kfuel s dd (KDecl.lookupDt s dd) native_nat_zero)
     <|
     -- case
      do
@@ -11298,7 +11299,7 @@ def k__eo_dt_constructors : Nat → Id → K Id
 /-! ### 1 program: __eo_datatype_cons_selectors_rec -/
 
 /-- Native: Kairos/Runtime/Lists.lean or Datatypes.lean. -/
-def k__eo_datatype_cons_selectors_rec : Nat → native_String → DatatypeDecl → native_Nat → Datatype → native_Nat → native_Nat → K Id
+def k__eo_datatype_cons_selectors_rec : Nat → native_String → KDecl → native_Nat → KDt → native_Nat → native_Nat → K Id
   | 0, _, _, _, _, _, _ => throw .fuel
   | kfuel + 1, arg1, arg2, arg3, arg4, arg5, arg6 => Native.dtSelectors arg1 arg2 arg3 arg4 arg5 arg6
 
@@ -11320,7 +11321,7 @@ def k__eo_dt_selectors : Nat → Id → K Id
         pure 0)
     <|
     kcase (m__eo_dt_selectors_2 σ arg1) (fun (s, dd, n) => do
-        k__eo_datatype_cons_selectors_rec kfuel s dd n (__eo_dd_resolve s dd) n native_nat_zero)
+        k__eo_datatype_cons_selectors_rec kfuel s dd n (KDecl.resolve s dd) n native_nat_zero)
     <|
     -- case
      do
@@ -12282,14 +12283,14 @@ def k__eo_typeof_divisible : Nat → Id → Id → K Id
 /-! ### 1 program: __eo_typeof_dt_cons_rec -/
 
 /-- Native: Kairos/Runtime/Lists.lean or Datatypes.lean. -/
-def k__eo_typeof_dt_cons_rec : Nat → Id → Datatype → native_Nat → K Id
+def k__eo_typeof_dt_cons_rec : Nat → Id → KDt → native_Nat → K Id
   | 0, _, _, _ => throw .fuel
   | kfuel + 1, arg1, arg2, arg3 => Native.dtConsType arg1 arg2 arg3
 
 /-! ### 1 program: __eo_typeof_dt_sel_return -/
 
 /-- Native: Kairos/Runtime/Lists.lean or Datatypes.lean. -/
-def k__eo_typeof_dt_sel_return : Nat → Datatype → native_Nat → native_Nat → K Id
+def k__eo_typeof_dt_sel_return : Nat → KDt → native_Nat → native_Nat → K Id
   | 0, _, _, _ => throw .fuel
   | kfuel + 1, arg1, arg2, arg3 => Native.dtSelReturn arg1 arg2 arg3
 
@@ -13278,15 +13279,15 @@ def k__eo_typeof : Nat → Id → K Id
         intern .Type)
     <|
     kcase (m__eo_typeof_8 σ arg1) (fun (s, dd, i) => do
-        let kt21 ← (intern (.DatatypeType s dd))
-        k__eo_typeof_dt_cons_rec kfuel kt21 (__eo_dd_resolve s dd) i)
+        let kt25 ← (intern (.DatatypeType s dd))
+        k__eo_typeof_dt_cons_rec kfuel kt25 (KDecl.resolve s dd) i)
     <|
     kcase (m__eo_typeof_9 σ arg1) (fun (s, dd, i, j) => do
-        let kt25 ← (intern (.DatatypeType s dd))
-        let kt29 ← (k__eo_typeof_dt_sel_return kfuel (__eo_dd_resolve s dd) i j)
-        let kt33 ← (intern .FunType)
-        let kt37 ← (k__eo_mk_apply kfuel kt33 kt25)
-        k__eo_mk_apply kfuel kt37 kt29)
+        let kt31 ← (intern (.DatatypeType s dd))
+        let kt35 ← (k__eo_typeof_dt_sel_return kfuel (KDecl.resolve s dd) i j)
+        let kt39 ← (intern .FunType)
+        let kt43 ← (k__eo_mk_apply kfuel kt39 kt31)
+        k__eo_mk_apply kfuel kt43 kt35)
     <|
     kcase (m__eo_typeof_10 σ arg1) (fun i => do
         intern .Type)
@@ -13298,9 +13299,9 @@ def k__eo_typeof : Nat → Id → K Id
         intern .Type)
     <|
     kcase (m__eo_typeof_13 σ arg1) (fun (__eo_T, __eo_U) => do
-        let kt53 ← (k__eo_typeof kfuel __eo_T)
-        let kt57 ← (k__eo_typeof kfuel __eo_U)
-        k__eo_typeof_fun_type kfuel kt53 kt57)
+        let kt59 ← (k__eo_typeof kfuel __eo_T)
+        let kt63 ← (k__eo_typeof kfuel __eo_U)
+        k__eo_typeof_fun_type kfuel kt59 kt63)
     <|
     kcase (m__eo_typeof_14 σ arg1) (fun _ => do
         intern .Type)
@@ -13312,10 +13313,10 @@ def k__eo_typeof : Nat → Id → K Id
         intern .__eo_List)
     <|
     kcase (m__eo_typeof_17 σ arg1) (fun __eo_x1 => do
-        let kt66 ← (intern .__eo_List)
-        let kt70 ← (intern .FunType)
-        let kt74 ← (intern (.Apply kt70 kt66))
-        intern (.Apply kt74 kt66))
+        let kt72 ← (intern .__eo_List)
+        let kt76 ← (intern .FunType)
+        let kt80 ← (intern (.Apply kt76 kt72))
+        intern (.Apply kt80 kt72))
     <|
     kcase (m__eo_typeof_18 σ arg1) (fun _ => do
         intern .Type)
@@ -13324,584 +13325,584 @@ def k__eo_typeof : Nat → Id → K Id
         intern .Type)
     <|
     kcase (m__eo_typeof_20 σ arg1) (fun __eo_x1 => do
-        let kt83 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_BitVec kfuel kt83)
+        let kt89 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_BitVec kfuel kt89)
     <|
     kcase (m__eo_typeof_21 σ arg1) (fun _ => do
         intern .Type)
     <|
     kcase (m__eo_typeof_22 σ arg1) (fun __eo_x1 => do
-        let kt92 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_Seq kfuel kt92)
+        let kt98 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_Seq kfuel kt98)
     <|
     kcase (m__eo_typeof_23 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt106 ← (k__eo_typeof kfuel __eo_x1)
-        let kt110 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at__at_Pair kfuel kt106 kt110)
+        let kt112 ← (k__eo_typeof kfuel __eo_x1)
+        let kt116 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at__at_Pair kfuel kt112 kt116)
     <|
     kcase (m__eo_typeof_24 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt124 ← (k__eo_typeof kfuel __eo_x1)
-        let kt128 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at__at_pair kfuel kt124 kt128)
+        let kt130 ← (k__eo_typeof kfuel __eo_x1)
+        let kt134 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at__at_pair kfuel kt130 kt134)
     <|
     kcase (m__eo_typeof_25 σ arg1) (fun __eo_x1 => do
-        let kt137 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_Seq kfuel kt137)
+        let kt143 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_Seq kfuel kt143)
     <|
     kcase (m__eo_typeof_26 σ arg1) (fun __eo_x1 => do
-        let kt146 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof__at__at_TypedList_nil kfuel kt146 __eo_x1)
+        let kt152 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof__at__at_TypedList_nil kfuel kt152 __eo_x1)
     <|
     kcase (m__eo_typeof_27 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt160 ← (k__eo_typeof kfuel __eo_x1)
-        let kt164 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at__at_TypedList_cons kfuel kt160 kt164)
+        let kt166 ← (k__eo_typeof kfuel __eo_x1)
+        let kt170 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at__at_TypedList_cons kfuel kt166 kt170)
     <|
     kcase (m__eo_typeof_28 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt183 ← (k__eo_typeof kfuel __eo_x1)
-        let kt187 ← (k__eo_typeof kfuel __eo_x2)
-        let kt191 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_ite kfuel kt183 kt187 kt191)
+        let kt189 ← (k__eo_typeof kfuel __eo_x1)
+        let kt193 ← (k__eo_typeof kfuel __eo_x2)
+        let kt197 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_ite kfuel kt189 kt193 kt197)
     <|
     kcase (m__eo_typeof_29 σ arg1) (fun __eo_x1 => do
-        let kt200 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_not kfuel kt200)
+        let kt206 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_not kfuel kt206)
     <|
     kcase (m__eo_typeof_30 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt214 ← (k__eo_typeof kfuel __eo_x1)
-        let kt218 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_or kfuel kt214 kt218)
+        let kt220 ← (k__eo_typeof kfuel __eo_x1)
+        let kt224 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_or kfuel kt220 kt224)
     <|
     kcase (m__eo_typeof_31 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt232 ← (k__eo_typeof kfuel __eo_x1)
-        let kt236 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_or kfuel kt232 kt236)
+        let kt238 ← (k__eo_typeof kfuel __eo_x1)
+        let kt242 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_or kfuel kt238 kt242)
     <|
     kcase (m__eo_typeof_32 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt250 ← (k__eo_typeof kfuel __eo_x1)
-        let kt254 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_or kfuel kt250 kt254)
+        let kt256 ← (k__eo_typeof kfuel __eo_x1)
+        let kt260 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_or kfuel kt256 kt260)
     <|
     kcase (m__eo_typeof_33 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt268 ← (k__eo_typeof kfuel __eo_x1)
-        let kt272 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_or kfuel kt268 kt272)
+        let kt274 ← (k__eo_typeof kfuel __eo_x1)
+        let kt278 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_or kfuel kt274 kt278)
     <|
     kcase (m__eo_typeof_34 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt286 ← (k__eo_typeof kfuel __eo_x1)
-        let kt290 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_eq kfuel kt286 kt290)
+        let kt292 ← (k__eo_typeof kfuel __eo_x1)
+        let kt296 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_eq kfuel kt292 kt296)
     <|
     kcase (m__eo_typeof_35 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt304 ← (k__eo_typeof kfuel __eo_x1)
-        let kt308 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_lambda kfuel kt304 __eo_x1 kt308)
+        let kt310 ← (k__eo_typeof kfuel __eo_x1)
+        let kt314 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_lambda kfuel kt310 __eo_x1 kt314)
     <|
     kcase (m__eo_typeof_36 σ arg1) (fun __eo_x1 => do
-        let kt317 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_distinct kfuel kt317)
+        let kt323 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_distinct kfuel kt323)
     <|
     kcase (m__eo_typeof_37 σ arg1) (fun __eo_x1 => do
-        let kt326 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof__at_purify kfuel kt326)
+        let kt332 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof__at_purify kfuel kt332)
     <|
     kcase (m__eo_typeof_38 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt340 ← (k__eo_typeof kfuel __eo_x1)
-        let kt344 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_plus kfuel kt340 kt344)
+        let kt346 ← (k__eo_typeof kfuel __eo_x1)
+        let kt350 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_plus kfuel kt346 kt350)
     <|
     kcase (m__eo_typeof_39 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt358 ← (k__eo_typeof kfuel __eo_x1)
-        let kt362 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_plus kfuel kt358 kt362)
+        let kt364 ← (k__eo_typeof kfuel __eo_x1)
+        let kt368 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_plus kfuel kt364 kt368)
     <|
     kcase (m__eo_typeof_40 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt376 ← (k__eo_typeof kfuel __eo_x1)
-        let kt380 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_plus kfuel kt376 kt380)
+        let kt382 ← (k__eo_typeof kfuel __eo_x1)
+        let kt386 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_plus kfuel kt382 kt386)
     <|
     kcase (m__eo_typeof_41 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt394 ← (k__eo_typeof kfuel __eo_x1)
-        let kt398 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_lt kfuel kt394 kt398)
+        let kt400 ← (k__eo_typeof kfuel __eo_x1)
+        let kt404 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_lt kfuel kt400 kt404)
     <|
     kcase (m__eo_typeof_42 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt412 ← (k__eo_typeof kfuel __eo_x1)
-        let kt416 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_lt kfuel kt412 kt416)
+        let kt418 ← (k__eo_typeof kfuel __eo_x1)
+        let kt422 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_lt kfuel kt418 kt422)
     <|
     kcase (m__eo_typeof_43 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt430 ← (k__eo_typeof kfuel __eo_x1)
-        let kt434 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_lt kfuel kt430 kt434)
+        let kt436 ← (k__eo_typeof kfuel __eo_x1)
+        let kt440 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_lt kfuel kt436 kt440)
     <|
     kcase (m__eo_typeof_44 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt448 ← (k__eo_typeof kfuel __eo_x1)
-        let kt452 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_lt kfuel kt448 kt452)
+        let kt454 ← (k__eo_typeof kfuel __eo_x1)
+        let kt458 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_lt kfuel kt454 kt458)
     <|
     kcase (m__eo_typeof_45 σ arg1) (fun __eo_x1 => do
-        let kt461 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_to_real kfuel kt461)
+        let kt467 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_to_real kfuel kt467)
     <|
     kcase (m__eo_typeof_46 σ arg1) (fun __eo_x1 => do
-        let kt470 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_to_int kfuel kt470)
+        let kt476 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_to_int kfuel kt476)
     <|
     kcase (m__eo_typeof_47 σ arg1) (fun __eo_x1 => do
-        let kt479 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_is_int kfuel kt479)
+        let kt485 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_is_int kfuel kt485)
     <|
     kcase (m__eo_typeof_48 σ arg1) (fun __eo_x1 => do
-        let kt488 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_abs kfuel kt488)
+        let kt494 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_abs kfuel kt494)
     <|
     kcase (m__eo_typeof_49 σ arg1) (fun __eo_x1 => do
-        let kt497 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_abs kfuel kt497)
+        let kt503 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_abs kfuel kt503)
     <|
     kcase (m__eo_typeof_50 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt511 ← (k__eo_typeof kfuel __eo_x1)
-        let kt515 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_div kfuel kt511 kt515)
+        let kt517 ← (k__eo_typeof kfuel __eo_x1)
+        let kt521 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_div kfuel kt517 kt521)
     <|
     kcase (m__eo_typeof_51 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt529 ← (k__eo_typeof kfuel __eo_x1)
-        let kt533 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_div kfuel kt529 kt533)
+        let kt535 ← (k__eo_typeof kfuel __eo_x1)
+        let kt539 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_div kfuel kt535 kt539)
     <|
     kcase (m__eo_typeof_52 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt547 ← (k__eo_typeof kfuel __eo_x1)
-        let kt551 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_divisible kfuel kt547 kt551)
+        let kt553 ← (k__eo_typeof kfuel __eo_x1)
+        let kt557 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_divisible kfuel kt553 kt557)
     <|
     kcase (m__eo_typeof_53 σ arg1) (fun __eo_x1 => do
-        let kt560 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_int_pow2 kfuel kt560)
+        let kt566 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_int_pow2 kfuel kt566)
     <|
     kcase (m__eo_typeof_54 σ arg1) (fun __eo_x1 => do
-        let kt569 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_int_pow2 kfuel kt569)
+        let kt575 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_int_pow2 kfuel kt575)
     <|
     kcase (m__eo_typeof_55 σ arg1) (fun __eo_x1 => do
-        let kt578 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_int_ispow2 kfuel kt578)
+        let kt584 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_int_ispow2 kfuel kt584)
     <|
     kcase (m__eo_typeof_56 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt592 ← (k__eo_typeof kfuel __eo_x1)
-        let kt596 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_div kfuel kt592 kt596)
+        let kt598 ← (k__eo_typeof kfuel __eo_x1)
+        let kt602 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_div kfuel kt598 kt602)
     <|
     kcase (m__eo_typeof_57 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt610 ← (k__eo_typeof kfuel __eo_x1)
-        let kt614 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_div kfuel kt610 kt614)
+        let kt616 ← (k__eo_typeof kfuel __eo_x1)
+        let kt620 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_div kfuel kt616 kt620)
     <|
     kcase (m__eo_typeof_58 σ arg1) (fun __eo_x1 => do
-        let kt623 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_int_pow2 kfuel kt623)
+        let kt629 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_int_pow2 kfuel kt629)
     <|
     kcase (m__eo_typeof_59 σ arg1) (fun __eo_x1 => do
-        let kt632 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_int_pow2 kfuel kt632)
+        let kt638 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_int_pow2 kfuel kt638)
     <|
     kcase (m__eo_typeof_60 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt646 ← (k__eo_typeof kfuel __eo_x1)
-        let kt650 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at__at_Pair kfuel kt646 kt650)
+        let kt652 ← (k__eo_typeof kfuel __eo_x1)
+        let kt656 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at__at_Pair kfuel kt652 kt656)
     <|
     kcase (m__eo_typeof_61 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt664 ← (k__eo_typeof kfuel __eo_x1)
-        let kt668 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_select kfuel kt664 kt668)
+        let kt670 ← (k__eo_typeof kfuel __eo_x1)
+        let kt674 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_select kfuel kt670 kt674)
     <|
     kcase (m__eo_typeof_62 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt687 ← (k__eo_typeof kfuel __eo_x1)
-        let kt691 ← (k__eo_typeof kfuel __eo_x2)
-        let kt695 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_store kfuel kt687 kt691 kt695)
+        let kt693 ← (k__eo_typeof kfuel __eo_x1)
+        let kt697 ← (k__eo_typeof kfuel __eo_x2)
+        let kt701 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_store kfuel kt693 kt697 kt701)
     <|
     kcase (m__eo_typeof_63 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt709 ← (k__eo_typeof kfuel __eo_x1)
-        let kt713 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_array_deq_diff kfuel kt709 kt713)
+        let kt715 ← (k__eo_typeof kfuel __eo_x1)
+        let kt719 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_array_deq_diff kfuel kt715 kt719)
     <|
     kcase (m__eo_typeof_64 σ arg1) (fun __eo_x1 => do
-        let kt722 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof__at_bvsize kfuel kt722)
+        let kt728 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof__at_bvsize kfuel kt728)
     <|
     kcase (m__eo_typeof_65 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt736 ← (k__eo_typeof kfuel __eo_x1)
-        let kt740 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_concat kfuel kt736 kt740)
+        let kt742 ← (k__eo_typeof kfuel __eo_x1)
+        let kt746 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_concat kfuel kt742 kt746)
     <|
     kcase (m__eo_typeof_66 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt755 ← (k__eo_typeof kfuel __eo_x1)
-        let kt759 ← (k__eo_typeof kfuel __eo_x2)
-        let kt763 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_extract kfuel kt755 __eo_x1 kt759 __eo_x2 kt763)
+        let kt761 ← (k__eo_typeof kfuel __eo_x1)
+        let kt765 ← (k__eo_typeof kfuel __eo_x2)
+        let kt769 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_extract kfuel kt761 __eo_x1 kt765 __eo_x2 kt769)
     <|
     kcase (m__eo_typeof_67 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt776 ← (k__eo_typeof kfuel __eo_x1)
-        let kt780 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_repeat kfuel kt776 __eo_x1 kt780)
+        let kt782 ← (k__eo_typeof kfuel __eo_x1)
+        let kt786 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_repeat kfuel kt782 __eo_x1 kt786)
     <|
     kcase (m__eo_typeof_68 σ arg1) (fun __eo_x1 => do
-        let kt789 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_bvnot kfuel kt789)
+        let kt795 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_bvnot kfuel kt795)
     <|
     kcase (m__eo_typeof_69 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt803 ← (k__eo_typeof kfuel __eo_x1)
-        let kt807 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt803 kt807)
+        let kt809 ← (k__eo_typeof kfuel __eo_x1)
+        let kt813 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt809 kt813)
     <|
     kcase (m__eo_typeof_70 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt821 ← (k__eo_typeof kfuel __eo_x1)
-        let kt825 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt821 kt825)
+        let kt827 ← (k__eo_typeof kfuel __eo_x1)
+        let kt831 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt827 kt831)
     <|
     kcase (m__eo_typeof_71 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt839 ← (k__eo_typeof kfuel __eo_x1)
-        let kt843 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt839 kt843)
+        let kt845 ← (k__eo_typeof kfuel __eo_x1)
+        let kt849 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt845 kt849)
     <|
     kcase (m__eo_typeof_72 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt857 ← (k__eo_typeof kfuel __eo_x1)
-        let kt861 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt857 kt861)
+        let kt863 ← (k__eo_typeof kfuel __eo_x1)
+        let kt867 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt863 kt867)
     <|
     kcase (m__eo_typeof_73 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt875 ← (k__eo_typeof kfuel __eo_x1)
-        let kt879 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt875 kt879)
+        let kt881 ← (k__eo_typeof kfuel __eo_x1)
+        let kt885 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt881 kt885)
     <|
     kcase (m__eo_typeof_74 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt893 ← (k__eo_typeof kfuel __eo_x1)
-        let kt897 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt893 kt897)
+        let kt899 ← (k__eo_typeof kfuel __eo_x1)
+        let kt903 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt899 kt903)
     <|
     kcase (m__eo_typeof_75 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt911 ← (k__eo_typeof kfuel __eo_x1)
-        let kt915 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvcomp kfuel kt911 kt915)
+        let kt917 ← (k__eo_typeof kfuel __eo_x1)
+        let kt921 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvcomp kfuel kt917 kt921)
     <|
     kcase (m__eo_typeof_76 σ arg1) (fun __eo_x1 => do
-        let kt924 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_bvnot kfuel kt924)
+        let kt930 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_bvnot kfuel kt930)
     <|
     kcase (m__eo_typeof_77 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt938 ← (k__eo_typeof kfuel __eo_x1)
-        let kt942 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt938 kt942)
+        let kt944 ← (k__eo_typeof kfuel __eo_x1)
+        let kt948 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt944 kt948)
     <|
     kcase (m__eo_typeof_78 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt956 ← (k__eo_typeof kfuel __eo_x1)
-        let kt960 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt956 kt960)
+        let kt962 ← (k__eo_typeof kfuel __eo_x1)
+        let kt966 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt962 kt966)
     <|
     kcase (m__eo_typeof_79 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt974 ← (k__eo_typeof kfuel __eo_x1)
-        let kt978 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt974 kt978)
+        let kt980 ← (k__eo_typeof kfuel __eo_x1)
+        let kt984 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt980 kt984)
     <|
     kcase (m__eo_typeof_80 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt992 ← (k__eo_typeof kfuel __eo_x1)
-        let kt996 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt992 kt996)
+        let kt998 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1002 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt998 kt1002)
     <|
     kcase (m__eo_typeof_81 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1010 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1014 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt1010 kt1014)
+        let kt1016 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1020 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt1016 kt1020)
     <|
     kcase (m__eo_typeof_82 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1028 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1032 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt1028 kt1032)
+        let kt1034 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1038 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt1034 kt1038)
     <|
     kcase (m__eo_typeof_83 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1046 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1050 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt1046 kt1050)
+        let kt1052 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1056 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt1052 kt1056)
     <|
     kcase (m__eo_typeof_84 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1064 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1068 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt1064 kt1068)
+        let kt1070 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1074 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt1070 kt1074)
     <|
     kcase (m__eo_typeof_85 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1082 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1086 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1082 kt1086)
+        let kt1088 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1092 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1088 kt1092)
     <|
     kcase (m__eo_typeof_86 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1100 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1104 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1100 kt1104)
+        let kt1106 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1110 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1106 kt1110)
     <|
     kcase (m__eo_typeof_87 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1118 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1122 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1118 kt1122)
+        let kt1124 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1128 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1124 kt1128)
     <|
     kcase (m__eo_typeof_88 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1136 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1140 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1136 kt1140)
+        let kt1142 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1146 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1142 kt1146)
     <|
     kcase (m__eo_typeof_89 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1154 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1158 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1154 kt1158)
+        let kt1160 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1164 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1160 kt1164)
     <|
     kcase (m__eo_typeof_90 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1172 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1176 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1172 kt1176)
+        let kt1178 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1182 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1178 kt1182)
     <|
     kcase (m__eo_typeof_91 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1190 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1194 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1190 kt1194)
+        let kt1196 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1200 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1196 kt1200)
     <|
     kcase (m__eo_typeof_92 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1208 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1212 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1208 kt1212)
+        let kt1214 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1218 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1214 kt1218)
     <|
     kcase (m__eo_typeof_93 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1226 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1230 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt1226 kt1230)
+        let kt1232 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1236 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt1232 kt1236)
     <|
     kcase (m__eo_typeof_94 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1244 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1248 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt1244 kt1248)
+        let kt1250 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1254 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt1250 kt1254)
     <|
     kcase (m__eo_typeof_95 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1262 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1266 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvand kfuel kt1262 kt1266)
+        let kt1268 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1272 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvand kfuel kt1268 kt1272)
     <|
     kcase (m__eo_typeof_96 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1279 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1283 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_zero_extend kfuel kt1279 __eo_x1 kt1283)
+        let kt1285 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1289 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_zero_extend kfuel kt1285 __eo_x1 kt1289)
     <|
     kcase (m__eo_typeof_97 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1296 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1300 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_zero_extend kfuel kt1296 __eo_x1 kt1300)
+        let kt1302 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1306 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_zero_extend kfuel kt1302 __eo_x1 kt1306)
     <|
     kcase (m__eo_typeof_98 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1313 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1317 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_rotate_left kfuel kt1313 __eo_x1 kt1317)
+        let kt1319 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1323 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_rotate_left kfuel kt1319 __eo_x1 kt1323)
     <|
     kcase (m__eo_typeof_99 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1330 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1334 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_rotate_left kfuel kt1330 __eo_x1 kt1334)
+        let kt1336 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1340 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_rotate_left kfuel kt1336 __eo_x1 kt1340)
     <|
     kcase (m__eo_typeof_100 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt1353 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1357 ← (k__eo_typeof kfuel __eo_x2)
-        let kt1361 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_bvite kfuel kt1353 kt1357 kt1361)
+        let kt1359 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1363 ← (k__eo_typeof kfuel __eo_x2)
+        let kt1367 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_bvite kfuel kt1359 kt1363 kt1367)
     <|
     kcase (m__eo_typeof_101 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1375 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1379 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1375 kt1379)
+        let kt1381 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1385 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1381 kt1385)
     <|
     kcase (m__eo_typeof_102 σ arg1) (fun __eo_x1 => do
-        let kt1388 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_bvnego kfuel kt1388)
+        let kt1394 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_bvnego kfuel kt1394)
     <|
     kcase (m__eo_typeof_103 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1402 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1406 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1402 kt1406)
+        let kt1408 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1412 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1408 kt1412)
     <|
     kcase (m__eo_typeof_104 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1420 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1424 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1420 kt1424)
+        let kt1426 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1430 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1426 kt1430)
     <|
     kcase (m__eo_typeof_105 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1438 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1442 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1438 kt1442)
+        let kt1444 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1448 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1444 kt1448)
     <|
     kcase (m__eo_typeof_106 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1456 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1460 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1456 kt1460)
+        let kt1462 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1466 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1462 kt1466)
     <|
     kcase (m__eo_typeof_107 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1474 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1478 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1474 kt1478)
+        let kt1480 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1484 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1480 kt1484)
     <|
     kcase (m__eo_typeof_108 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1492 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1496 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvult kfuel kt1492 kt1496)
+        let kt1498 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1502 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvult kfuel kt1498 kt1502)
     <|
     kcase (m__eo_typeof_109 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1510 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1514 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvcomp kfuel kt1510 kt1514)
+        let kt1516 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1520 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvcomp kfuel kt1516 kt1520)
     <|
     kcase (m__eo_typeof_110 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1528 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1532 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_bvcomp kfuel kt1528 kt1532)
+        let kt1534 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1538 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_bvcomp kfuel kt1534 kt1538)
     <|
     kcase (m__eo_typeof_111 σ arg1) (fun __eo_x1 => do
-        let kt1541 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_bvredand kfuel kt1541)
+        let kt1547 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_bvredand kfuel kt1547)
     <|
     kcase (m__eo_typeof_112 σ arg1) (fun __eo_x1 => do
-        let kt1550 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_bvredand kfuel kt1550)
+        let kt1556 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_bvredand kfuel kt1556)
     <|
     kcase (m__eo_typeof_113 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1563 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1567 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_bit kfuel kt1563 kt1567)
+        let kt1569 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1573 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_bit kfuel kt1569 kt1573)
     <|
     kcase (m__eo_typeof_114 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1581 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1585 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_from_bools kfuel kt1581 kt1585)
+        let kt1587 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1591 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_from_bools kfuel kt1587 kt1591)
     <|
     kcase (m__eo_typeof_115 σ arg1) (fun _ => do
         intern .Type)
     <|
     kcase (m__eo_typeof_116 σ arg1) (fun __eo_x1 => do
-        let kt1593 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_seq_empty kfuel kt1593 __eo_x1)
+        let kt1599 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_seq_empty kfuel kt1599 __eo_x1)
     <|
     kcase (m__eo_typeof_117 σ arg1) (fun __eo_x1 => do
-        let kt1602 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_len kfuel kt1602)
+        let kt1608 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_len kfuel kt1608)
     <|
     kcase (m__eo_typeof_118 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1616 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1620 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_str_concat kfuel kt1616 kt1620)
+        let kt1622 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1626 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_str_concat kfuel kt1622 kt1626)
     <|
     kcase (m__eo_typeof_119 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt1639 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1643 ← (k__eo_typeof kfuel __eo_x2)
-        let kt1647 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_substr kfuel kt1639 kt1643 kt1647)
+        let kt1645 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1649 ← (k__eo_typeof kfuel __eo_x2)
+        let kt1653 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_substr kfuel kt1645 kt1649 kt1653)
     <|
     kcase (m__eo_typeof_120 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1661 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1665 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_str_contains kfuel kt1661 kt1665)
+        let kt1667 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1671 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_str_contains kfuel kt1667 kt1671)
     <|
     kcase (m__eo_typeof_121 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt1684 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1688 ← (k__eo_typeof kfuel __eo_x2)
-        let kt1692 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_replace kfuel kt1684 kt1688 kt1692)
+        let kt1690 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1694 ← (k__eo_typeof kfuel __eo_x2)
+        let kt1698 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_replace kfuel kt1690 kt1694 kt1698)
     <|
     kcase (m__eo_typeof_122 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt1711 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1715 ← (k__eo_typeof kfuel __eo_x2)
-        let kt1719 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_indexof kfuel kt1711 kt1715 kt1719)
+        let kt1717 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1721 ← (k__eo_typeof kfuel __eo_x2)
+        let kt1725 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_indexof kfuel kt1717 kt1721 kt1725)
     <|
     kcase (m__eo_typeof_123 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1733 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1737 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_str_at kfuel kt1733 kt1737)
+        let kt1739 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1743 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_str_at kfuel kt1739 kt1743)
     <|
     kcase (m__eo_typeof_124 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1751 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1755 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_str_contains kfuel kt1751 kt1755)
+        let kt1757 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1761 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_str_contains kfuel kt1757 kt1761)
     <|
     kcase (m__eo_typeof_125 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1769 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1773 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_str_contains kfuel kt1769 kt1773)
+        let kt1775 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1779 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_str_contains kfuel kt1775 kt1779)
     <|
     kcase (m__eo_typeof_126 σ arg1) (fun __eo_x1 => do
-        let kt1782 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_rev kfuel kt1782)
+        let kt1788 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_rev kfuel kt1788)
     <|
     kcase (m__eo_typeof_127 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt1801 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1805 ← (k__eo_typeof kfuel __eo_x2)
-        let kt1809 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_update kfuel kt1801 kt1805 kt1809)
+        let kt1807 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1811 ← (k__eo_typeof kfuel __eo_x2)
+        let kt1815 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_update kfuel kt1807 kt1811 kt1815)
     <|
     kcase (m__eo_typeof_128 σ arg1) (fun __eo_x1 => do
-        let kt1818 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_to_lower kfuel kt1818)
+        let kt1824 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_to_lower kfuel kt1824)
     <|
     kcase (m__eo_typeof_129 σ arg1) (fun __eo_x1 => do
-        let kt1827 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_to_lower kfuel kt1827)
+        let kt1833 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_to_lower kfuel kt1833)
     <|
     kcase (m__eo_typeof_130 σ arg1) (fun __eo_x1 => do
-        let kt1836 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_to_code kfuel kt1836)
+        let kt1842 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_to_code kfuel kt1842)
     <|
     kcase (m__eo_typeof_131 σ arg1) (fun __eo_x1 => do
-        let kt1845 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_from_code kfuel kt1845)
+        let kt1851 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_from_code kfuel kt1851)
     <|
     kcase (m__eo_typeof_132 σ arg1) (fun __eo_x1 => do
-        let kt1854 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_is_digit kfuel kt1854)
+        let kt1860 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_is_digit kfuel kt1860)
     <|
     kcase (m__eo_typeof_133 σ arg1) (fun __eo_x1 => do
-        let kt1863 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_to_code kfuel kt1863)
+        let kt1869 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_to_code kfuel kt1869)
     <|
     kcase (m__eo_typeof_134 σ arg1) (fun __eo_x1 => do
-        let kt1872 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_from_code kfuel kt1872)
+        let kt1878 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_from_code kfuel kt1878)
     <|
     kcase (m__eo_typeof_135 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1886 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1890 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_str_lt kfuel kt1886 kt1890)
+        let kt1892 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1896 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_str_lt kfuel kt1892 kt1896)
     <|
     kcase (m__eo_typeof_136 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt1904 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1908 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_str_lt kfuel kt1904 kt1908)
+        let kt1910 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1914 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_str_lt kfuel kt1910 kt1914)
     <|
     kcase (m__eo_typeof_137 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt1927 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1931 ← (k__eo_typeof kfuel __eo_x2)
-        let kt1935 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_replace kfuel kt1927 kt1931 kt1935)
+        let kt1933 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1937 ← (k__eo_typeof kfuel __eo_x2)
+        let kt1941 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_replace kfuel kt1933 kt1937 kt1941)
     <|
     kcase (m__eo_typeof_138 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt1954 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1958 ← (k__eo_typeof kfuel __eo_x2)
-        let kt1962 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_replace_re kfuel kt1954 kt1958 kt1962)
+        let kt1960 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1964 ← (k__eo_typeof kfuel __eo_x2)
+        let kt1968 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_replace_re kfuel kt1960 kt1964 kt1968)
     <|
     kcase (m__eo_typeof_139 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt1981 ← (k__eo_typeof kfuel __eo_x1)
-        let kt1985 ← (k__eo_typeof kfuel __eo_x2)
-        let kt1989 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_replace_re kfuel kt1981 kt1985 kt1989)
+        let kt1987 ← (k__eo_typeof kfuel __eo_x1)
+        let kt1991 ← (k__eo_typeof kfuel __eo_x2)
+        let kt1995 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_replace_re kfuel kt1987 kt1991 kt1995)
     <|
     kcase (m__eo_typeof_140 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt2008 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2012 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2016 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_indexof_re kfuel kt2008 kt2012 kt2016)
+        let kt2014 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2018 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2022 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_indexof_re kfuel kt2014 kt2018 kt2022)
     <|
     kcase (m__eo_typeof_141 σ arg1) (fun _ => do
         intern (.UOp UserOp.RegLan))
@@ -13913,260 +13914,260 @@ def k__eo_typeof : Nat → Id → K Id
         intern (.UOp UserOp.RegLan))
     <|
     kcase (m__eo_typeof_144 σ arg1) (fun __eo_x1 => do
-        let kt2025 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_to_re kfuel kt2025)
+        let kt2031 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_to_re kfuel kt2031)
     <|
     kcase (m__eo_typeof_145 σ arg1) (fun __eo_x1 => do
-        let kt2034 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_re_mult kfuel kt2034)
+        let kt2040 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_re_mult kfuel kt2040)
     <|
     kcase (m__eo_typeof_146 σ arg1) (fun __eo_x1 => do
-        let kt2043 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_re_mult kfuel kt2043)
+        let kt2049 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_re_mult kfuel kt2049)
     <|
     kcase (m__eo_typeof_147 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2056 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2060 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_re_exp kfuel kt2056 __eo_x1 kt2060)
+        let kt2062 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2066 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_re_exp kfuel kt2062 __eo_x1 kt2066)
     <|
     kcase (m__eo_typeof_148 σ arg1) (fun __eo_x1 => do
-        let kt2069 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_re_mult kfuel kt2069)
+        let kt2075 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_re_mult kfuel kt2075)
     <|
     kcase (m__eo_typeof_149 σ arg1) (fun __eo_x1 => do
-        let kt2078 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_re_mult kfuel kt2078)
+        let kt2084 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_re_mult kfuel kt2084)
     <|
     kcase (m__eo_typeof_150 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2092 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2096 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_re_range kfuel kt2092 kt2096)
+        let kt2098 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2102 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_re_range kfuel kt2098 kt2102)
     <|
     kcase (m__eo_typeof_151 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2110 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2114 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_re_concat kfuel kt2110 kt2114)
+        let kt2116 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2120 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_re_concat kfuel kt2116 kt2120)
     <|
     kcase (m__eo_typeof_152 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2128 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2132 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_re_concat kfuel kt2128 kt2132)
+        let kt2134 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2138 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_re_concat kfuel kt2134 kt2138)
     <|
     kcase (m__eo_typeof_153 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2146 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2150 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_re_concat kfuel kt2146 kt2150)
+        let kt2152 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2156 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_re_concat kfuel kt2152 kt2156)
     <|
     kcase (m__eo_typeof_154 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2164 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2168 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_re_concat kfuel kt2164 kt2168)
+        let kt2170 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2174 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_re_concat kfuel kt2170 kt2174)
     <|
     kcase (m__eo_typeof_155 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt2183 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2187 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2191 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_re_loop kfuel kt2183 __eo_x1 kt2187 __eo_x2 kt2191)
+        let kt2189 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2193 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2197 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_re_loop kfuel kt2189 __eo_x1 kt2193 __eo_x2 kt2197)
     <|
     kcase (m__eo_typeof_156 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2205 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2209 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_str_in_re kfuel kt2205 kt2209)
+        let kt2211 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2215 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_str_in_re kfuel kt2211 kt2215)
     <|
     kcase (m__eo_typeof_157 σ arg1) (fun __eo_x1 => do
-        let kt2218 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_seq_unit kfuel kt2218)
+        let kt2224 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_seq_unit kfuel kt2224)
     <|
     kcase (m__eo_typeof_158 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2232 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2236 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_seq_nth kfuel kt2232 kt2236)
+        let kt2238 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2242 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_seq_nth kfuel kt2238 kt2242)
     <|
     kcase (m__eo_typeof_159 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt2248 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2252 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2256 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof__at_re_unfold_pos_component kfuel kt2248 kt2252 kt2256)
+        let kt2254 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2258 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2262 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof__at_re_unfold_pos_component kfuel kt2254 kt2258 kt2262)
     <|
     kcase (m__eo_typeof_160 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2270 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2274 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_strings_deq_diff kfuel kt2270 kt2274)
+        let kt2276 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2280 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_strings_deq_diff kfuel kt2276 kt2280)
     <|
     kcase (m__eo_typeof_161 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2288 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2292 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_strings_stoi_result kfuel kt2288 kt2292)
+        let kt2294 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2298 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_strings_stoi_result kfuel kt2294 kt2298)
     <|
     kcase (m__eo_typeof_162 σ arg1) (fun __eo_x1 => do
-        let kt2301 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_str_to_code kfuel kt2301)
+        let kt2307 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_str_to_code kfuel kt2307)
     <|
     kcase (m__eo_typeof_163 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2315 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2319 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_div kfuel kt2315 kt2319)
+        let kt2321 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2325 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_div kfuel kt2321 kt2325)
     <|
     kcase (m__eo_typeof_164 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2333 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2337 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_strings_deq_diff kfuel kt2333 kt2337)
+        let kt2339 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2343 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_strings_deq_diff kfuel kt2339 kt2343)
     <|
     kcase (m__eo_typeof_165 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2351 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2355 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_strings_num_occur_re kfuel kt2351 kt2355)
+        let kt2357 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2361 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_strings_num_occur_re kfuel kt2357 kt2361)
     <|
     kcase (m__eo_typeof_166 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt2374 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2378 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2382 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_indexof kfuel kt2374 kt2378 kt2382)
+        let kt2380 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2384 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2388 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_indexof kfuel kt2380 kt2384 kt2388)
     <|
     kcase (m__eo_typeof_167 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt2401 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2405 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2409 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_str_indexof_re kfuel kt2401 kt2405 kt2409)
+        let kt2407 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2411 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2415 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_str_indexof_re kfuel kt2407 kt2411 kt2415)
     <|
     kcase (m__eo_typeof_168 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3, __eo_x4) => do
-        let kt2433 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2437 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2441 ← (k__eo_typeof kfuel __eo_x3)
-        let kt2445 ← (k__eo_typeof kfuel __eo_x4)
-        k__eo_typeof__at_strings_replace_all_result kfuel kt2433 kt2437 kt2441 kt2445)
+        let kt2439 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2443 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2447 ← (k__eo_typeof kfuel __eo_x3)
+        let kt2451 ← (k__eo_typeof kfuel __eo_x4)
+        k__eo_typeof__at_strings_replace_all_result kfuel kt2439 kt2443 kt2447 kt2451)
     <|
     kcase (m__eo_typeof_169 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3, __eo_x4) => do
-        let kt2469 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2473 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2477 ← (k__eo_typeof kfuel __eo_x3)
-        let kt2481 ← (k__eo_typeof kfuel __eo_x4)
-        k__eo_typeof__at_strings_replace_re_all_result kfuel kt2469 kt2473 kt2477 kt2481)
+        let kt2475 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2479 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2483 ← (k__eo_typeof kfuel __eo_x3)
+        let kt2487 ← (k__eo_typeof kfuel __eo_x4)
+        k__eo_typeof__at_strings_replace_re_all_result kfuel kt2475 kt2479 kt2483 kt2487)
     <|
     kcase (m__eo_typeof_170 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt2493 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2497 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2501 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof__at_witness_string_length kfuel kt2493 __eo_x1 kt2497 kt2501)
+        let kt2499 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2503 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2507 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof__at_witness_string_length kfuel kt2499 __eo_x1 kt2503 kt2507)
     <|
     kcase (m__eo_typeof_171 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2514 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2518 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_is kfuel kt2514 kt2518)
+        let kt2520 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2524 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_is kfuel kt2520 kt2524)
     <|
     kcase (m__eo_typeof_172 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt2536 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2540 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2544 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_update kfuel kt2536 kt2540 kt2544)
+        let kt2542 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2546 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2550 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_update kfuel kt2542 kt2546 kt2550)
     <|
     kcase (m__eo_typeof_173 σ arg1) (fun _ => do
         intern .Type)
     <|
     kcase (m__eo_typeof_174 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2558 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2562 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at__at_Pair kfuel kt2558 kt2562)
+        let kt2564 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2568 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at__at_Pair kfuel kt2564 kt2568)
     <|
     kcase (m__eo_typeof_175 σ arg1) (fun _ => do
         intern (.UOp UserOp.UnitTuple))
     <|
     kcase (m__eo_typeof_176 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2576 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2580 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_tuple kfuel kt2576 kt2580)
+        let kt2582 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2586 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_tuple kfuel kt2582 kt2586)
     <|
     kcase (m__eo_typeof_177 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2593 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2597 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_tuple_select kfuel kt2593 __eo_x1 kt2597)
+        let kt2599 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2603 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_tuple_select kfuel kt2599 __eo_x1 kt2603)
     <|
     kcase (m__eo_typeof_178 σ arg1) (fun (__eo_x1, __eo_x2, __eo_x3) => do
-        let kt2615 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2619 ← (k__eo_typeof kfuel __eo_x2)
-        let kt2623 ← (k__eo_typeof kfuel __eo_x3)
-        k__eo_typeof_tuple_update kfuel kt2615 __eo_x1 kt2619 kt2623)
+        let kt2621 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2625 ← (k__eo_typeof kfuel __eo_x2)
+        let kt2629 ← (k__eo_typeof kfuel __eo_x3)
+        k__eo_typeof_tuple_update kfuel kt2621 __eo_x1 kt2625 kt2629)
     <|
     kcase (m__eo_typeof_179 σ arg1) (fun __eo_x1 => do
-        let kt2632 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_Seq kfuel kt2632)
+        let kt2638 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_Seq kfuel kt2638)
     <|
     kcase (m__eo_typeof_180 σ arg1) (fun __eo_x1 => do
-        let kt2640 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_set_empty kfuel kt2640 __eo_x1)
+        let kt2646 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_set_empty kfuel kt2646 __eo_x1)
     <|
     kcase (m__eo_typeof_181 σ arg1) (fun __eo_x1 => do
-        let kt2649 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_set_singleton kfuel kt2649)
+        let kt2655 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_set_singleton kfuel kt2655)
     <|
     kcase (m__eo_typeof_182 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2663 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2667 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_set_union kfuel kt2663 kt2667)
+        let kt2669 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2673 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_set_union kfuel kt2669 kt2673)
     <|
     kcase (m__eo_typeof_183 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2681 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2685 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_set_union kfuel kt2681 kt2685)
+        let kt2687 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2691 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_set_union kfuel kt2687 kt2691)
     <|
     kcase (m__eo_typeof_184 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2699 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2703 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_set_union kfuel kt2699 kt2703)
+        let kt2705 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2709 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_set_union kfuel kt2705 kt2709)
     <|
     kcase (m__eo_typeof_185 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2717 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2721 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_set_member kfuel kt2717 kt2721)
+        let kt2723 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2727 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_set_member kfuel kt2723 kt2727)
     <|
     kcase (m__eo_typeof_186 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2735 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2739 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_set_subset kfuel kt2735 kt2739)
+        let kt2741 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2745 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_set_subset kfuel kt2741 kt2745)
     <|
     kcase (m__eo_typeof_187 σ arg1) (fun __eo_x1 => do
-        let kt2748 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_set_choose kfuel kt2748)
+        let kt2754 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_set_choose kfuel kt2754)
     <|
     kcase (m__eo_typeof_188 σ arg1) (fun __eo_x1 => do
-        let kt2757 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_set_is_empty kfuel kt2757)
+        let kt2763 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_set_is_empty kfuel kt2763)
     <|
     kcase (m__eo_typeof_189 σ arg1) (fun __eo_x1 => do
-        let kt2766 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof_set_is_empty kfuel kt2766)
+        let kt2772 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof_set_is_empty kfuel kt2772)
     <|
     kcase (m__eo_typeof_190 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2780 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2784 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_set_insert kfuel kt2780 kt2784)
+        let kt2786 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2790 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_set_insert kfuel kt2786 kt2790)
     <|
     kcase (m__eo_typeof_191 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2798 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2802 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_sets_deq_diff kfuel kt2798 kt2802)
+        let kt2804 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2808 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_sets_deq_diff kfuel kt2804 kt2808)
     <|
     kcase (m__eo_typeof_192 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2816 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2820 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_qdiv kfuel kt2816 kt2820)
+        let kt2822 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2826 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_qdiv kfuel kt2822 kt2826)
     <|
     kcase (m__eo_typeof_193 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2834 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2838 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_qdiv kfuel kt2834 kt2838)
+        let kt2840 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2844 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_qdiv kfuel kt2840 kt2844)
     <|
     kcase (m__eo_typeof_194 σ arg1) (fun __eo_x1 => do
-        let kt2847 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof__at_div_by_zero kfuel kt2847)
+        let kt2853 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof__at_div_by_zero kfuel kt2853)
     <|
     kcase (m__eo_typeof_195 σ arg1) (fun _ => do
         intern .Type)
     <|
     kcase (m__eo_typeof_196 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2861 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2865 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at__at_mon kfuel kt2861 kt2865)
+        let kt2867 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2871 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at__at_mon kfuel kt2867 kt2871)
     <|
     kcase (m__eo_typeof_197 σ arg1) (fun _ => do
         intern .Type)
@@ -14175,52 +14176,52 @@ def k__eo_typeof : Nat → Id → K Id
         intern (.UOp UserOp._at__at_Polynomial))
     <|
     kcase (m__eo_typeof_199 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2879 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2883 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at__at_poly kfuel kt2879 kt2883)
+        let kt2885 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2889 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at__at_poly kfuel kt2885 kt2889)
     <|
     kcase (m__eo_typeof_200 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2897 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2901 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_forall kfuel kt2897 kt2901)
+        let kt2903 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2907 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_forall kfuel kt2903 kt2907)
     <|
     kcase (m__eo_typeof_201 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2915 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2919 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_forall kfuel kt2915 kt2919)
+        let kt2921 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2925 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_forall kfuel kt2921 kt2925)
     <|
     kcase (m__eo_typeof_202 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2929 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2933 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_quantifiers_skolemize kfuel kt2929 __eo_x1 kt2933 __eo_x2)
+        let kt2935 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2939 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_quantifiers_skolemize kfuel kt2935 __eo_x1 kt2939 __eo_x2)
     <|
     kcase (m__eo_typeof_203 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2946 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2950 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof_int_to_bv kfuel kt2946 __eo_x1 kt2950)
+        let kt2952 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2956 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof_int_to_bv kfuel kt2952 __eo_x1 kt2956)
     <|
     kcase (m__eo_typeof_204 σ arg1) (fun __eo_x1 => do
-        let kt2959 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof__at_bvsize kfuel kt2959)
+        let kt2965 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof__at_bvsize kfuel kt2965)
     <|
     kcase (m__eo_typeof_205 σ arg1) (fun __eo_x1 => do
-        let kt2968 ← (k__eo_typeof kfuel __eo_x1)
-        k__eo_typeof__at_bvsize kfuel kt2968)
+        let kt2974 ← (k__eo_typeof kfuel __eo_x1)
+        k__eo_typeof__at_bvsize kfuel kt2974)
     <|
     kcase (m__eo_typeof_206 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2982 ← (k__eo_typeof kfuel __eo_x1)
-        let kt2986 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at__at_aci_sorted kfuel kt2982 kt2986)
+        let kt2988 ← (k__eo_typeof kfuel __eo_x1)
+        let kt2992 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at__at_aci_sorted kfuel kt2988 kt2992)
     <|
     kcase (m__eo_typeof_207 σ arg1) (fun (__eo_x1, __eo_x2) => do
-        let kt2996 ← (k__eo_typeof kfuel __eo_x1)
-        let kt3000 ← (k__eo_typeof kfuel __eo_x2)
-        k__eo_typeof__at_const kfuel kt2996 kt3000 __eo_x2)
+        let kt3002 ← (k__eo_typeof kfuel __eo_x1)
+        let kt3006 ← (k__eo_typeof kfuel __eo_x2)
+        k__eo_typeof__at_const kfuel kt3002 kt3006 __eo_x2)
     <|
     kcase (m__eo_typeof_208 σ arg1) (fun (__eo_f, __eo_x) => do
-        let kt3008 ← (k__eo_typeof kfuel __eo_f)
-        let kt3012 ← (k__eo_typeof kfuel __eo_x)
-        k__eo_typeof_apply kfuel kt3008 kt3012)
+        let kt3014 ← (k__eo_typeof kfuel __eo_f)
+        let kt3018 ← (k__eo_typeof kfuel __eo_x)
+        k__eo_typeof_apply kfuel kt3014 kt3018)
     <|
     -- default
      do

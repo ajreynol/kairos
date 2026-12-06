@@ -9,6 +9,7 @@ caller gives up.
 -/
 import Kairos.Runtime.Compact
 import KairosVerification.Runtime.Monad
+import KairosVerification.Runtime.DeclBase
 
 namespace Kairos
 open Eo Store
@@ -25,6 +26,11 @@ theorem Node.mapIds?_spec {f : Id → Option Id} {n n' : Node} (h : n.mapIds? f 
     Option.bind_eq_some_iff, Option.some.injEq] at h <;>
     first
     | (subst h; exact ⟨fun j hj => by simp [Node.children] at hj, fun _ _ _ => rfl⟩)
+    | (obtain ⟨a, ha, rfl⟩ := h
+       obtain ⟨h1, h2⟩ := KDecl.mapIds?_spec ha
+       exact ⟨fun j hj => by simpa [Node.children] using h1 j (by simpa [Node.children] using hj),
+         fun d d' hd => by
+           simp only [Node.toTerm, h2 d d' fun c hc => hd c (by simpa [Node.children] using hc)]⟩)
     | (obtain ⟨a, ha, rfl⟩ := h
        refine ⟨fun j hj => ?_, fun d d' hd => ?_⟩
        · simp only [Node.children, List.mem_singleton] at hj; subst hj

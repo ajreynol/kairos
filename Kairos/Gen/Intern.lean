@@ -7,6 +7,8 @@ set_option linter.unusedVariables false
 namespace Kairos
 open Eo Store SmtEval
 
+mutual
+
 /-- Intern a Logos term, bottom up. -/
 def internTerm : Term → K Id
   | .UOp f1 => intern (.UOp f1)
@@ -42,17 +44,47 @@ def internTerm : Term → K Id
     let i1 ← internTerm f1
     let i2 ← internTerm f2
     intern (.Var i1 i2)
-  | .DatatypeType f1 f2 => intern (.DatatypeType f1 f2)
+  | .DatatypeType f1 f2 => do
+    let i2 ← internDecl f2
+    intern (.DatatypeType f1 i2)
   | .DatatypeTypeRef f1 => intern (.DatatypeTypeRef f1)
   | .DtcAppType f1 f2 => do
     let i1 ← internTerm f1
     let i2 ← internTerm f2
     intern (.DtcAppType i1 i2)
-  | .DtCons f1 f2 f3 => intern (.DtCons f1 f2 f3)
-  | .DtSel f1 f2 f3 f4 => intern (.DtSel f1 f2 f3 f4)
+  | .DtCons f1 f2 f3 => do
+    let i2 ← internDecl f2
+    intern (.DtCons f1 i2 f3)
+  | .DtSel f1 f2 f3 f4 => do
+    let i2 ← internDecl f2
+    intern (.DtSel f1 i2 f3 f4)
   | .USort f1 => intern (.USort f1)
   | .UConst f1 f2 => do
     let i2 ← internTerm f2
     intern (.UConst f1 i2)
+
+/-- Intern the field types of a datatype declaration. -/
+def internDecl : DatatypeDecl → K KDecl
+  | .nil => pure []
+  | .cons s d r => do
+    let d' ← internDt d
+    let r' ← internDecl r
+    pure ((s, d') :: r')
+
+def internDt : Datatype → K (List (List Id))
+  | .null => pure []
+  | .sum c r => do
+    let c' ← internCons c
+    let r' ← internDt r
+    pure (c' :: r')
+
+def internCons : DatatypeCons → K (List Id)
+  | .unit => pure []
+  | .cons T c => do
+    let t ← internTerm T
+    let c' ← internCons c
+    pure (t :: c')
+
+end
 
 end Kairos

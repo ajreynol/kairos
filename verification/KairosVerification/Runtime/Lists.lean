@@ -1053,6 +1053,13 @@ theorem child_lt {σ : Store} (hI : Inv sem σ) {a : Id} {n : Node} (hv : σ.vie
   have ha : a < σ.size := Classical.byContradiction fun h => hn (hv ▸ view_out h)
   exact lt_of_child hI ha (hv ▸ hj)
 
+theorem cmpId_decl {σ : Store} {a : Id}
+    (ih : ∀ m, m < a → ∀ b, cmpId σ m b = termCmp (σ.decode m) (σ.decode b)) {dd dd' : KDecl}
+    (hlt : ∀ j, j ∈ dd.ids → j < a) :
+    KDecl.cmp (fun x y => if _h : x < a then cmpId σ x y else .eq) dd dd' =
+      datatypeDeclCmp (KDecl.toDecl σ.decode dd) (KDecl.toDecl σ.decode dd') :=
+  KDecl.cmp_spec fun i hi j => by simp only [hlt i hi, ↓reduceDIte, ih i (hlt i hi)]
+
 theorem cmpId_spec {σ : Store} (hI : Inv sem σ) :
     ∀ a b : Id, cmpId σ a b = termCmp (σ.decode a) (σ.decode b) := by
   intro a
@@ -1072,6 +1079,7 @@ theorem cmpId_spec {σ : Store} (hI : Inv sem σ) :
       (try simp only [hva, Node.children, List.mem_cons, List.mem_nil_iff, or_false,
         forall_eq_or_imp, forall_eq] at hlt) <;>
       simp only [Node.toTerm, termCmp, hlt, and_self, ↓reduceDIte, ih] <;>
+      (try simp only [cmpId_decl ih hlt]) <;>
       (try rfl)
 
 theorem cmp_sim {σ : Store} (hI : Inv sem σ) {a b : Id} (ha : a < σ.size) (hb : b < σ.size) :

@@ -354,12 +354,19 @@ theorem Stable.intern (n : Node) : Stable (intern n) := fun σ hI => by
 
 theorem internTerm_stable : ∀ t : Term, Stable (internTerm t) := by
   intro t
-  induction t using internTerm.induct <;> simp only [internTerm] <;>
+  induction t using Term.rec (motive_2 := fun d => Stable (internDecl d))
+      (motive_3 := fun d => Stable (internDt d)) (motive_4 := fun c => Stable (internCons c)) <;>
+    simp only [internTerm, internDecl, internDt, internCons] <;>
     repeat first
+      | exact Stable.bind ‹Stable (internTerm _)› fun _ =>
+          Stable.bind ‹Stable (internCons _)› fun _ => Stable.pure _
+      | (intro hI
+         exact (Stable.bind ‹Stable (internTerm _)› fun _ =>
+          Stable.bind ‹Stable (internCons _)› fun _ => Stable.pure _) _ hI)
       | exact Stable.intern _
       | exact Stable.pure _
       | assumption
-      | (refine Stable.bind (by assumption) fun _ => ?_)
+      | (refine Stable.bind ?_ fun _ => ?_)
 
 theorem TInv.init : TInv Store.init where
   stuck0 := rfl

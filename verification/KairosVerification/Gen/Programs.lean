@@ -1423,21 +1423,22 @@ theorem m__eo_dt_constructors_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} 
   intro e; have := decode_stuck_inv hI h1 e; subst this
   simp [m__eo_dt_constructors_1, stuck_of_zero] at h
 
-theorem m__eo_dt_constructors_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : DatatypeDecl}
+theorem m__eo_dt_constructors_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : KDecl}
     (h1 : arg1 < σ.size)
     (h : m__eo_dt_constructors_2 σ arg1 = some (r_s, r_dd)) :
-    σ.decode arg1 = (Term.DatatypeType r_s r_dd) := by
+    KDecl.valid σ r_dd ∧ σ.decode arg1 = (Term.DatatypeType r_s (KDecl.toDecl σ.decode r_dd)) := by
   unfold m__eo_dt_constructors_2 at h
   obtain ⟨s, dd, v0, h⟩ := m_DatatypeType_some h
+  have w1 := decl_valid_of_view (dd := dd) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  simp only [decode_of_view hI v0, Node.toTerm]
+  refine ⟨w1, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
 
 theorem m__eo_dt_constructors_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_dt_constructors_2 σ arg1 = none) :
     ∀ (s : native_String) (dd : DatatypeDecl), σ.decode arg1 = (Term.DatatypeType s dd) → False := by
   intro s dd eq1
-  have v0 := decode_DatatypeType_inv hI eq1
+  obtain ⟨dd, v0, e0⟩ := decode_DatatypeType_inv hI eq1
   simp [m__eo_dt_constructors_2, kguard, m_DatatypeType_of_view v0] at h
 
 theorem m__eo_dt_selectors_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -1452,21 +1453,22 @@ theorem m__eo_dt_selectors_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} (h1
   intro e; have := decode_stuck_inv hI h1 e; subst this
   simp [m__eo_dt_selectors_1, stuck_of_zero] at h
 
-theorem m__eo_dt_selectors_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : DatatypeDecl} {r_n : native_Nat}
+theorem m__eo_dt_selectors_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : KDecl} {r_n : native_Nat}
     (h1 : arg1 < σ.size)
     (h : m__eo_dt_selectors_2 σ arg1 = some (r_s, r_dd, r_n)) :
-    σ.decode arg1 = (Term.DtCons r_s r_dd r_n) := by
+    KDecl.valid σ r_dd ∧ σ.decode arg1 = (Term.DtCons r_s (KDecl.toDecl σ.decode r_dd) r_n) := by
   unfold m__eo_dt_selectors_2 at h
   obtain ⟨s, dd, n, v0, h⟩ := m_DtCons_some h
+  have w1 := decl_valid_of_view (dd := dd) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  simp only [decode_of_view hI v0, Node.toTerm]
+  refine ⟨w1, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
 
 theorem m__eo_dt_selectors_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_dt_selectors_2 σ arg1 = none) :
     ∀ (s : native_String) (dd : DatatypeDecl) (n : native_Nat), σ.decode arg1 = (Term.DtCons s dd n) → False := by
   intro s dd n eq1
-  have v0 := decode_DtCons_inv hI eq1
+  obtain ⟨dd, v0, e0⟩ := decode_DtCons_inv hI eq1
   simp [m__eo_dt_selectors_2, kguard, m_DtCons_of_view v0] at h
 
 theorem m__eo_lit_type_Binary_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -5072,55 +5074,58 @@ theorem m__eo_typeof_6_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
   have v1 := decode_String_inv hI e17
   simp [m__eo_typeof_6, kguard, m_Var_of_view v0, m_String_of_view v1] at h
 
-theorem m__eo_typeof_7_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : DatatypeDecl}
+theorem m__eo_typeof_7_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : KDecl}
     (h1 : arg1 < σ.size)
     (h : m__eo_typeof_7 σ arg1 = some (r_s, r_dd)) :
-    σ.decode arg1 = (Term.DatatypeType r_s r_dd) := by
+    KDecl.valid σ r_dd ∧ σ.decode arg1 = (Term.DatatypeType r_s (KDecl.toDecl σ.decode r_dd)) := by
   unfold m__eo_typeof_7 at h
   obtain ⟨s, dd, v0, h⟩ := m_DatatypeType_some h
+  have w22 := decl_valid_of_view (dd := dd) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  simp only [decode_of_view hI v0, Node.toTerm]
+  refine ⟨w22, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
 
 theorem m__eo_typeof_7_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_7 σ arg1 = none) :
     ∀ (s : native_String) (dd : DatatypeDecl), σ.decode arg1 = (Term.DatatypeType s dd) → False := by
   intro s dd eq1
-  have v0 := decode_DatatypeType_inv hI eq1
+  obtain ⟨dd, v0, e21⟩ := decode_DatatypeType_inv hI eq1
   simp [m__eo_typeof_7, kguard, m_DatatypeType_of_view v0] at h
 
-theorem m__eo_typeof_8_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : DatatypeDecl} {r_i : native_Nat}
+theorem m__eo_typeof_8_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : KDecl} {r_i : native_Nat}
     (h1 : arg1 < σ.size)
     (h : m__eo_typeof_8 σ arg1 = some (r_s, r_dd, r_i)) :
-    σ.decode arg1 = (Term.DtCons r_s r_dd r_i) := by
+    KDecl.valid σ r_dd ∧ σ.decode arg1 = (Term.DtCons r_s (KDecl.toDecl σ.decode r_dd) r_i) := by
   unfold m__eo_typeof_8 at h
   obtain ⟨s, dd, i, v0, h⟩ := m_DtCons_some h
+  have w24 := decl_valid_of_view (dd := dd) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  simp only [decode_of_view hI v0, Node.toTerm]
+  refine ⟨w24, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
 
 theorem m__eo_typeof_8_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_8 σ arg1 = none) :
     ∀ (s : native_String) (dd : DatatypeDecl) (i : native_Nat), σ.decode arg1 = (Term.DtCons s dd i) → False := by
   intro s dd i eq1
-  have v0 := decode_DtCons_inv hI eq1
+  obtain ⟨dd, v0, e23⟩ := decode_DtCons_inv hI eq1
   simp [m__eo_typeof_8, kguard, m_DtCons_of_view v0] at h
 
-theorem m__eo_typeof_9_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : DatatypeDecl} {r_i : native_Nat} {r_j : native_Nat}
+theorem m__eo_typeof_9_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : native_String} {r_dd : KDecl} {r_i : native_Nat} {r_j : native_Nat}
     (h1 : arg1 < σ.size)
     (h : m__eo_typeof_9 σ arg1 = some (r_s, r_dd, r_i, r_j)) :
-    σ.decode arg1 = (Term.DtSel r_s r_dd r_i r_j) := by
+    KDecl.valid σ r_dd ∧ σ.decode arg1 = (Term.DtSel r_s (KDecl.toDecl σ.decode r_dd) r_i r_j) := by
   unfold m__eo_typeof_9 at h
   obtain ⟨s, dd, i, j, v0, h⟩ := m_DtSel_some h
+  have w30 := decl_valid_of_view (dd := dd) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-  simp only [decode_of_view hI v0, Node.toTerm]
+  refine ⟨w30, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
 
 theorem m__eo_typeof_9_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_9 σ arg1 = none) :
     ∀ (s : native_String) (dd : DatatypeDecl) (i : native_Nat) (j : native_Nat), σ.decode arg1 = (Term.DtSel s dd i j) → False := by
   intro s dd i j eq1
-  have v0 := decode_DtSel_inv hI eq1
+  obtain ⟨dd, v0, e29⟩ := decode_DtSel_inv hI eq1
   simp [m__eo_typeof_9, kguard, m_DtSel_of_view v0] at h
 
 theorem m__eo_typeof_10_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_i : native_Nat}
@@ -5146,16 +5151,16 @@ theorem m__eo_typeof_11_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_i : n
     r_T < σ.size ∧ σ.decode arg1 = (Term.UConst r_i (σ.decode r_T)) := by
   unfold m__eo_typeof_11 at h
   obtain ⟨i, T, v0, h⟩ := m_UConst_some h
-  have w42 := valid_of_view (j := T) hI h1 v0 (by simp [Node.children])
+  have w48 := valid_of_view (j := T) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w42, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
+  refine ⟨w48, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
 
 theorem m__eo_typeof_11_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_11 σ arg1 = none) :
     ∀ (i : native_Nat) (T : Term), σ.decode arg1 = (Term.UConst i T) → False := by
   intro i T eq1
-  obtain ⟨T, v0, e41⟩ := decode_UConst_inv hI eq1
+  obtain ⟨T, v0, e47⟩ := decode_UConst_inv hI eq1
   simp [m__eo_typeof_11, kguard, m_UConst_of_view v0] at h
 
 theorem m__eo_typeof_12_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -5178,24 +5183,24 @@ theorem m__eo_typeof_13_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_13 σ arg1 = some (r___eo_T, r___eo_U)) :
     r___eo_T < σ.size ∧ r___eo_U < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply Term.FunType (σ.decode r___eo_T)) (σ.decode r___eo_U)) := by
   unfold m__eo_typeof_13 at h
-  obtain ⟨kp43, __eo_U, v0, h⟩ := m_Apply_some h
-  have w45 := valid_of_view (j := kp43) hI h1 v0 (by simp [Node.children])
-  have w46 := valid_of_view (j := __eo_U) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp44, __eo_T, v1, h⟩ := m_Apply_some h
-  have w47 := valid_of_view (j := kp44) hI w45 v1 (by simp [Node.children])
-  have w48 := valid_of_view (j := __eo_T) hI w45 v1 (by simp [Node.children])
+  obtain ⟨kp49, __eo_U, v0, h⟩ := m_Apply_some h
+  have w51 := valid_of_view (j := kp49) hI h1 v0 (by simp [Node.children])
+  have w52 := valid_of_view (j := __eo_U) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp50, __eo_T, v1, h⟩ := m_Apply_some h
+  have w53 := valid_of_view (j := kp50) hI w51 v1 (by simp [Node.children])
+  have w54 := valid_of_view (j := __eo_T) hI w51 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w48, w46, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w54, w52, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_13_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_13 σ arg1 = none) :
     ∀ (__eo_T : Term) (__eo_U : Term), σ.decode arg1 = (Term.Apply (Term.Apply Term.FunType __eo_T) __eo_U) → False := by
   intro __eo_T __eo_U eq1
-  obtain ⟨kp43, __eo_U, v0, e49, e50⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp44, __eo_T, v1, e51, e52⟩ := decode_Apply_inv hI e49
-  have v2 := decode_leaf_inv (n := .FunType) (d := σ.decode) hI rfl e51
+  obtain ⟨kp49, __eo_U, v0, e55, e56⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp50, __eo_T, v1, e57, e58⟩ := decode_Apply_inv hI e55
+  have v2 := decode_leaf_inv (n := .FunType) (d := σ.decode) hI rfl e57
   simp [m__eo_typeof_13, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_14_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -5248,20 +5253,20 @@ theorem m__eo_typeof_17_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_17 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply Term.__eo_List_cons (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_17 at h
-  obtain ⟨kp61, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w64 := valid_of_view (j := kp61) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp67, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w70 := valid_of_view (j := kp67) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w65 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w71 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w65, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w71, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_17_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_17 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply Term.__eo_List_cons __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp61, __eo_x1, v0, e62, e63⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := .__eo_List_cons) (d := σ.decode) hI rfl e62
+  obtain ⟨kp67, __eo_x1, v0, e68, e69⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := .__eo_List_cons) (d := σ.decode) hI rfl e68
   simp [m__eo_typeof_17, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_18_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -5299,20 +5304,20 @@ theorem m__eo_typeof_20_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_20 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.BitVec) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_20 at h
-  obtain ⟨kp78, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w81 := valid_of_view (j := kp78) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp84, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w87 := valid_of_view (j := kp84) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w82 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w88 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w82, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w88, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_20_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_20 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.BitVec) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp78, __eo_x1, v0, e79, e80⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.BitVec)) (d := σ.decode) hI rfl e79
+  obtain ⟨kp84, __eo_x1, v0, e85, e86⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.BitVec)) (d := σ.decode) hI rfl e85
   simp [m__eo_typeof_20, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_21_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -5335,20 +5340,20 @@ theorem m__eo_typeof_22_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_22 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.Seq) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_22 at h
-  obtain ⟨kp87, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w90 := valid_of_view (j := kp87) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp93, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w96 := valid_of_view (j := kp93) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w91 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w97 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w91, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w97, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_22_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_22 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.Seq) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp87, __eo_x1, v0, e88, e89⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.Seq)) (d := σ.decode) hI rfl e88
+  obtain ⟨kp93, __eo_x1, v0, e94, e95⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.Seq)) (d := σ.decode) hI rfl e94
   simp [m__eo_typeof_22, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_23_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5356,24 +5361,24 @@ theorem m__eo_typeof_23_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_23 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_Pair) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_23 at h
-  obtain ⟨kp96, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w99 := valid_of_view (j := kp96) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp100, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w103 := valid_of_view (j := kp100) hI w99 v1 (by simp [Node.children])
+  obtain ⟨kp102, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w105 := valid_of_view (j := kp102) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp106, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w109 := valid_of_view (j := kp106) hI w105 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w104 := valid_of_view (j := __eo_x1) hI w99 v1 (by simp [Node.children])
-  have w105 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w110 := valid_of_view (j := __eo_x1) hI w105 v1 (by simp [Node.children])
+  have w111 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w104, w105, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w110, w111, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_23_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_23 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_Pair) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp96, __eo_x2, v0, e97, e98⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp100, __eo_x1, v1, e101, e102⟩ := decode_Apply_inv hI e97
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_Pair)) (d := σ.decode) hI rfl e101
+  obtain ⟨kp102, __eo_x2, v0, e103, e104⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp106, __eo_x1, v1, e107, e108⟩ := decode_Apply_inv hI e103
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_Pair)) (d := σ.decode) hI rfl e107
   simp [m__eo_typeof_23, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_24_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5381,24 +5386,24 @@ theorem m__eo_typeof_24_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_24 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_pair) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_24 at h
-  obtain ⟨kp114, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w117 := valid_of_view (j := kp114) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp118, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w121 := valid_of_view (j := kp118) hI w117 v1 (by simp [Node.children])
+  obtain ⟨kp120, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w123 := valid_of_view (j := kp120) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp124, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w127 := valid_of_view (j := kp124) hI w123 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w122 := valid_of_view (j := __eo_x1) hI w117 v1 (by simp [Node.children])
-  have w123 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w128 := valid_of_view (j := __eo_x1) hI w123 v1 (by simp [Node.children])
+  have w129 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w122, w123, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w128, w129, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_24_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_24 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_pair) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp114, __eo_x2, v0, e115, e116⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp118, __eo_x1, v1, e119, e120⟩ := decode_Apply_inv hI e115
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_pair)) (d := σ.decode) hI rfl e119
+  obtain ⟨kp120, __eo_x2, v0, e121, e122⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp124, __eo_x1, v1, e125, e126⟩ := decode_Apply_inv hI e121
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_pair)) (d := σ.decode) hI rfl e125
   simp [m__eo_typeof_24, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_25_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5406,20 +5411,20 @@ theorem m__eo_typeof_25_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_25 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at__at_TypedList) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_25 at h
-  obtain ⟨kp132, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w135 := valid_of_view (j := kp132) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp138, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w141 := valid_of_view (j := kp138) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w136 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w142 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w136, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w142, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_25_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_25 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at__at_TypedList) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp132, __eo_x1, v0, e133, e134⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at__at_TypedList)) (d := σ.decode) hI rfl e133
+  obtain ⟨kp138, __eo_x1, v0, e139, e140⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at__at_TypedList)) (d := σ.decode) hI rfl e139
   simp [m__eo_typeof_25, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_26_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5427,20 +5432,20 @@ theorem m__eo_typeof_26_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_26 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at__at_TypedList_nil) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_26 at h
-  obtain ⟨kp141, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w144 := valid_of_view (j := kp141) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp147, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w150 := valid_of_view (j := kp147) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w145 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w151 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w145, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w151, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_26_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_26 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at__at_TypedList_nil) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp141, __eo_x1, v0, e142, e143⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at__at_TypedList_nil)) (d := σ.decode) hI rfl e142
+  obtain ⟨kp147, __eo_x1, v0, e148, e149⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at__at_TypedList_nil)) (d := σ.decode) hI rfl e148
   simp [m__eo_typeof_26, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_27_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5448,24 +5453,24 @@ theorem m__eo_typeof_27_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_27 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_TypedList_cons) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_27 at h
-  obtain ⟨kp150, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w153 := valid_of_view (j := kp150) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp154, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w157 := valid_of_view (j := kp154) hI w153 v1 (by simp [Node.children])
+  obtain ⟨kp156, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w159 := valid_of_view (j := kp156) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp160, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w163 := valid_of_view (j := kp160) hI w159 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w158 := valid_of_view (j := __eo_x1) hI w153 v1 (by simp [Node.children])
-  have w159 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w164 := valid_of_view (j := __eo_x1) hI w159 v1 (by simp [Node.children])
+  have w165 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w158, w159, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w164, w165, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_27_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_27 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_TypedList_cons) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp150, __eo_x2, v0, e151, e152⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp154, __eo_x1, v1, e155, e156⟩ := decode_Apply_inv hI e151
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_TypedList_cons)) (d := σ.decode) hI rfl e155
+  obtain ⟨kp156, __eo_x2, v0, e157, e158⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp160, __eo_x1, v1, e161, e162⟩ := decode_Apply_inv hI e157
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_TypedList_cons)) (d := σ.decode) hI rfl e161
   simp [m__eo_typeof_27, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_28_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -5473,28 +5478,28 @@ theorem m__eo_typeof_28_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_28 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.ite) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_28 at h
-  obtain ⟨kp168, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w171 := valid_of_view (j := kp168) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp172, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w175 := valid_of_view (j := kp172) hI w171 v1 (by simp [Node.children])
-  obtain ⟨kp176, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w179 := valid_of_view (j := kp176) hI w175 v2 (by simp [Node.children])
+  obtain ⟨kp174, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w177 := valid_of_view (j := kp174) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp178, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w181 := valid_of_view (j := kp178) hI w177 v1 (by simp [Node.children])
+  obtain ⟨kp182, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w185 := valid_of_view (j := kp182) hI w181 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w180 := valid_of_view (j := __eo_x1) hI w175 v2 (by simp [Node.children])
-  have w181 := valid_of_view (j := __eo_x2) hI w171 v1 (by simp [Node.children])
-  have w182 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w186 := valid_of_view (j := __eo_x1) hI w181 v2 (by simp [Node.children])
+  have w187 := valid_of_view (j := __eo_x2) hI w177 v1 (by simp [Node.children])
+  have w188 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w180, w181, w182, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w186, w187, w188, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_28_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_28 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.ite) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp168, __eo_x3, v0, e169, e170⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp172, __eo_x2, v1, e173, e174⟩ := decode_Apply_inv hI e169
-  obtain ⟨kp176, __eo_x1, v2, e177, e178⟩ := decode_Apply_inv hI e173
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.ite)) (d := σ.decode) hI rfl e177
+  obtain ⟨kp174, __eo_x3, v0, e175, e176⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp178, __eo_x2, v1, e179, e180⟩ := decode_Apply_inv hI e175
+  obtain ⟨kp182, __eo_x1, v2, e183, e184⟩ := decode_Apply_inv hI e179
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.ite)) (d := σ.decode) hI rfl e183
   simp [m__eo_typeof_28, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_29_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5502,20 +5507,20 @@ theorem m__eo_typeof_29_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_29 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.not) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_29 at h
-  obtain ⟨kp195, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w198 := valid_of_view (j := kp195) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp201, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w204 := valid_of_view (j := kp201) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w199 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w205 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w199, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w205, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_29_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_29 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.not) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp195, __eo_x1, v0, e196, e197⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.not)) (d := σ.decode) hI rfl e196
+  obtain ⟨kp201, __eo_x1, v0, e202, e203⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.not)) (d := σ.decode) hI rfl e202
   simp [m__eo_typeof_29, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_30_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5523,24 +5528,24 @@ theorem m__eo_typeof_30_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_30 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.or) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_30 at h
-  obtain ⟨kp204, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w207 := valid_of_view (j := kp204) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp208, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w211 := valid_of_view (j := kp208) hI w207 v1 (by simp [Node.children])
+  obtain ⟨kp210, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w213 := valid_of_view (j := kp210) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp214, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w217 := valid_of_view (j := kp214) hI w213 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w212 := valid_of_view (j := __eo_x1) hI w207 v1 (by simp [Node.children])
-  have w213 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w218 := valid_of_view (j := __eo_x1) hI w213 v1 (by simp [Node.children])
+  have w219 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w212, w213, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w218, w219, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_30_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_30 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.or) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp204, __eo_x2, v0, e205, e206⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp208, __eo_x1, v1, e209, e210⟩ := decode_Apply_inv hI e205
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.or)) (d := σ.decode) hI rfl e209
+  obtain ⟨kp210, __eo_x2, v0, e211, e212⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp214, __eo_x1, v1, e215, e216⟩ := decode_Apply_inv hI e211
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.or)) (d := σ.decode) hI rfl e215
   simp [m__eo_typeof_30, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_31_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5548,24 +5553,24 @@ theorem m__eo_typeof_31_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_31 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.and) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_31 at h
-  obtain ⟨kp222, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w225 := valid_of_view (j := kp222) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp226, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w229 := valid_of_view (j := kp226) hI w225 v1 (by simp [Node.children])
+  obtain ⟨kp228, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w231 := valid_of_view (j := kp228) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp232, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w235 := valid_of_view (j := kp232) hI w231 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w230 := valid_of_view (j := __eo_x1) hI w225 v1 (by simp [Node.children])
-  have w231 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w236 := valid_of_view (j := __eo_x1) hI w231 v1 (by simp [Node.children])
+  have w237 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w230, w231, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w236, w237, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_31_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_31 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.and) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp222, __eo_x2, v0, e223, e224⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp226, __eo_x1, v1, e227, e228⟩ := decode_Apply_inv hI e223
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.and)) (d := σ.decode) hI rfl e227
+  obtain ⟨kp228, __eo_x2, v0, e229, e230⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp232, __eo_x1, v1, e233, e234⟩ := decode_Apply_inv hI e229
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.and)) (d := σ.decode) hI rfl e233
   simp [m__eo_typeof_31, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_32_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5573,24 +5578,24 @@ theorem m__eo_typeof_32_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_32 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.imp) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_32 at h
-  obtain ⟨kp240, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w243 := valid_of_view (j := kp240) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp244, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w247 := valid_of_view (j := kp244) hI w243 v1 (by simp [Node.children])
+  obtain ⟨kp246, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w249 := valid_of_view (j := kp246) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp250, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w253 := valid_of_view (j := kp250) hI w249 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w248 := valid_of_view (j := __eo_x1) hI w243 v1 (by simp [Node.children])
-  have w249 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w254 := valid_of_view (j := __eo_x1) hI w249 v1 (by simp [Node.children])
+  have w255 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w248, w249, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w254, w255, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_32_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_32 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.imp) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp240, __eo_x2, v0, e241, e242⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp244, __eo_x1, v1, e245, e246⟩ := decode_Apply_inv hI e241
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.imp)) (d := σ.decode) hI rfl e245
+  obtain ⟨kp246, __eo_x2, v0, e247, e248⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp250, __eo_x1, v1, e251, e252⟩ := decode_Apply_inv hI e247
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.imp)) (d := σ.decode) hI rfl e251
   simp [m__eo_typeof_32, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_33_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5598,24 +5603,24 @@ theorem m__eo_typeof_33_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_33 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.xor) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_33 at h
-  obtain ⟨kp258, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w261 := valid_of_view (j := kp258) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp262, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w265 := valid_of_view (j := kp262) hI w261 v1 (by simp [Node.children])
+  obtain ⟨kp264, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w267 := valid_of_view (j := kp264) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp268, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w271 := valid_of_view (j := kp268) hI w267 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w266 := valid_of_view (j := __eo_x1) hI w261 v1 (by simp [Node.children])
-  have w267 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w272 := valid_of_view (j := __eo_x1) hI w267 v1 (by simp [Node.children])
+  have w273 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w266, w267, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w272, w273, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_33_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_33 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.xor) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp258, __eo_x2, v0, e259, e260⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp262, __eo_x1, v1, e263, e264⟩ := decode_Apply_inv hI e259
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.xor)) (d := σ.decode) hI rfl e263
+  obtain ⟨kp264, __eo_x2, v0, e265, e266⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp268, __eo_x1, v1, e269, e270⟩ := decode_Apply_inv hI e265
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.xor)) (d := σ.decode) hI rfl e269
   simp [m__eo_typeof_33, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_34_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5623,24 +5628,24 @@ theorem m__eo_typeof_34_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_34 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_34 at h
-  obtain ⟨kp276, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w279 := valid_of_view (j := kp276) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp280, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w283 := valid_of_view (j := kp280) hI w279 v1 (by simp [Node.children])
+  obtain ⟨kp282, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w285 := valid_of_view (j := kp282) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp286, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w289 := valid_of_view (j := kp286) hI w285 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w284 := valid_of_view (j := __eo_x1) hI w279 v1 (by simp [Node.children])
-  have w285 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w290 := valid_of_view (j := __eo_x1) hI w285 v1 (by simp [Node.children])
+  have w291 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w284, w285, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w290, w291, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_34_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_34 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp276, __eo_x2, v0, e277, e278⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp280, __eo_x1, v1, e281, e282⟩ := decode_Apply_inv hI e277
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.eq)) (d := σ.decode) hI rfl e281
+  obtain ⟨kp282, __eo_x2, v0, e283, e284⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp286, __eo_x1, v1, e287, e288⟩ := decode_Apply_inv hI e283
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.eq)) (d := σ.decode) hI rfl e287
   simp [m__eo_typeof_34, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_35_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5648,24 +5653,24 @@ theorem m__eo_typeof_35_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_35 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.lambda) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_35 at h
-  obtain ⟨kp294, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w297 := valid_of_view (j := kp294) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp298, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w301 := valid_of_view (j := kp298) hI w297 v1 (by simp [Node.children])
+  obtain ⟨kp300, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w303 := valid_of_view (j := kp300) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp304, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w307 := valid_of_view (j := kp304) hI w303 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w302 := valid_of_view (j := __eo_x1) hI w297 v1 (by simp [Node.children])
-  have w303 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w308 := valid_of_view (j := __eo_x1) hI w303 v1 (by simp [Node.children])
+  have w309 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w302, w303, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w308, w309, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_35_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_35 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.lambda) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp294, __eo_x2, v0, e295, e296⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp298, __eo_x1, v1, e299, e300⟩ := decode_Apply_inv hI e295
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.lambda)) (d := σ.decode) hI rfl e299
+  obtain ⟨kp300, __eo_x2, v0, e301, e302⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp304, __eo_x1, v1, e305, e306⟩ := decode_Apply_inv hI e301
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.lambda)) (d := σ.decode) hI rfl e305
   simp [m__eo_typeof_35, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_36_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5673,20 +5678,20 @@ theorem m__eo_typeof_36_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_36 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.distinct) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_36 at h
-  obtain ⟨kp312, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w315 := valid_of_view (j := kp312) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp318, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w321 := valid_of_view (j := kp318) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w316 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w322 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w316, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w322, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_36_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_36 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.distinct) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp312, __eo_x1, v0, e313, e314⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.distinct)) (d := σ.decode) hI rfl e313
+  obtain ⟨kp318, __eo_x1, v0, e319, e320⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.distinct)) (d := σ.decode) hI rfl e319
   simp [m__eo_typeof_36, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_37_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5694,20 +5699,20 @@ theorem m__eo_typeof_37_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_37 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_purify) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_37 at h
-  obtain ⟨kp321, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w324 := valid_of_view (j := kp321) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp327, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w330 := valid_of_view (j := kp327) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w325 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w331 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w325, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w331, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_37_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_37 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_purify) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp321, __eo_x1, v0, e322, e323⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_purify)) (d := σ.decode) hI rfl e322
+  obtain ⟨kp327, __eo_x1, v0, e328, e329⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_purify)) (d := σ.decode) hI rfl e328
   simp [m__eo_typeof_37, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_38_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5715,24 +5720,24 @@ theorem m__eo_typeof_38_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_38 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.plus) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_38 at h
-  obtain ⟨kp330, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w333 := valid_of_view (j := kp330) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp334, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w337 := valid_of_view (j := kp334) hI w333 v1 (by simp [Node.children])
+  obtain ⟨kp336, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w339 := valid_of_view (j := kp336) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp340, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w343 := valid_of_view (j := kp340) hI w339 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w338 := valid_of_view (j := __eo_x1) hI w333 v1 (by simp [Node.children])
-  have w339 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w344 := valid_of_view (j := __eo_x1) hI w339 v1 (by simp [Node.children])
+  have w345 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w338, w339, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w344, w345, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_38_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_38 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.plus) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp330, __eo_x2, v0, e331, e332⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp334, __eo_x1, v1, e335, e336⟩ := decode_Apply_inv hI e331
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.plus)) (d := σ.decode) hI rfl e335
+  obtain ⟨kp336, __eo_x2, v0, e337, e338⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp340, __eo_x1, v1, e341, e342⟩ := decode_Apply_inv hI e337
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.plus)) (d := σ.decode) hI rfl e341
   simp [m__eo_typeof_38, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_39_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5740,24 +5745,24 @@ theorem m__eo_typeof_39_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_39 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.neg) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_39 at h
-  obtain ⟨kp348, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w351 := valid_of_view (j := kp348) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp352, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w355 := valid_of_view (j := kp352) hI w351 v1 (by simp [Node.children])
+  obtain ⟨kp354, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w357 := valid_of_view (j := kp354) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp358, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w361 := valid_of_view (j := kp358) hI w357 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w356 := valid_of_view (j := __eo_x1) hI w351 v1 (by simp [Node.children])
-  have w357 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w362 := valid_of_view (j := __eo_x1) hI w357 v1 (by simp [Node.children])
+  have w363 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w356, w357, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w362, w363, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_39_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_39 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.neg) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp348, __eo_x2, v0, e349, e350⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp352, __eo_x1, v1, e353, e354⟩ := decode_Apply_inv hI e349
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.neg)) (d := σ.decode) hI rfl e353
+  obtain ⟨kp354, __eo_x2, v0, e355, e356⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp358, __eo_x1, v1, e359, e360⟩ := decode_Apply_inv hI e355
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.neg)) (d := σ.decode) hI rfl e359
   simp [m__eo_typeof_39, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_40_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5765,24 +5770,24 @@ theorem m__eo_typeof_40_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_40 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.mult) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_40 at h
-  obtain ⟨kp366, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w369 := valid_of_view (j := kp366) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp370, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w373 := valid_of_view (j := kp370) hI w369 v1 (by simp [Node.children])
+  obtain ⟨kp372, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w375 := valid_of_view (j := kp372) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp376, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w379 := valid_of_view (j := kp376) hI w375 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w374 := valid_of_view (j := __eo_x1) hI w369 v1 (by simp [Node.children])
-  have w375 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w380 := valid_of_view (j := __eo_x1) hI w375 v1 (by simp [Node.children])
+  have w381 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w374, w375, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w380, w381, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_40_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_40 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.mult) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp366, __eo_x2, v0, e367, e368⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp370, __eo_x1, v1, e371, e372⟩ := decode_Apply_inv hI e367
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.mult)) (d := σ.decode) hI rfl e371
+  obtain ⟨kp372, __eo_x2, v0, e373, e374⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp376, __eo_x1, v1, e377, e378⟩ := decode_Apply_inv hI e373
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.mult)) (d := σ.decode) hI rfl e377
   simp [m__eo_typeof_40, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_41_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5790,24 +5795,24 @@ theorem m__eo_typeof_41_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_41 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.lt) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_41 at h
-  obtain ⟨kp384, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w387 := valid_of_view (j := kp384) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp388, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w391 := valid_of_view (j := kp388) hI w387 v1 (by simp [Node.children])
+  obtain ⟨kp390, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w393 := valid_of_view (j := kp390) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp394, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w397 := valid_of_view (j := kp394) hI w393 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w392 := valid_of_view (j := __eo_x1) hI w387 v1 (by simp [Node.children])
-  have w393 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w398 := valid_of_view (j := __eo_x1) hI w393 v1 (by simp [Node.children])
+  have w399 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w392, w393, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w398, w399, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_41_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_41 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.lt) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp384, __eo_x2, v0, e385, e386⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp388, __eo_x1, v1, e389, e390⟩ := decode_Apply_inv hI e385
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.lt)) (d := σ.decode) hI rfl e389
+  obtain ⟨kp390, __eo_x2, v0, e391, e392⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp394, __eo_x1, v1, e395, e396⟩ := decode_Apply_inv hI e391
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.lt)) (d := σ.decode) hI rfl e395
   simp [m__eo_typeof_41, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_42_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5815,24 +5820,24 @@ theorem m__eo_typeof_42_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_42 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.leq) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_42 at h
-  obtain ⟨kp402, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w405 := valid_of_view (j := kp402) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp406, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w409 := valid_of_view (j := kp406) hI w405 v1 (by simp [Node.children])
+  obtain ⟨kp408, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w411 := valid_of_view (j := kp408) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp412, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w415 := valid_of_view (j := kp412) hI w411 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w410 := valid_of_view (j := __eo_x1) hI w405 v1 (by simp [Node.children])
-  have w411 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w416 := valid_of_view (j := __eo_x1) hI w411 v1 (by simp [Node.children])
+  have w417 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w410, w411, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w416, w417, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_42_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_42 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.leq) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp402, __eo_x2, v0, e403, e404⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp406, __eo_x1, v1, e407, e408⟩ := decode_Apply_inv hI e403
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.leq)) (d := σ.decode) hI rfl e407
+  obtain ⟨kp408, __eo_x2, v0, e409, e410⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp412, __eo_x1, v1, e413, e414⟩ := decode_Apply_inv hI e409
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.leq)) (d := σ.decode) hI rfl e413
   simp [m__eo_typeof_42, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_43_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5840,24 +5845,24 @@ theorem m__eo_typeof_43_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_43 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.gt) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_43 at h
-  obtain ⟨kp420, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w423 := valid_of_view (j := kp420) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp424, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w427 := valid_of_view (j := kp424) hI w423 v1 (by simp [Node.children])
+  obtain ⟨kp426, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w429 := valid_of_view (j := kp426) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp430, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w433 := valid_of_view (j := kp430) hI w429 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w428 := valid_of_view (j := __eo_x1) hI w423 v1 (by simp [Node.children])
-  have w429 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w434 := valid_of_view (j := __eo_x1) hI w429 v1 (by simp [Node.children])
+  have w435 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w428, w429, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w434, w435, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_43_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_43 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.gt) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp420, __eo_x2, v0, e421, e422⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp424, __eo_x1, v1, e425, e426⟩ := decode_Apply_inv hI e421
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.gt)) (d := σ.decode) hI rfl e425
+  obtain ⟨kp426, __eo_x2, v0, e427, e428⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp430, __eo_x1, v1, e431, e432⟩ := decode_Apply_inv hI e427
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.gt)) (d := σ.decode) hI rfl e431
   simp [m__eo_typeof_43, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_44_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5865,24 +5870,24 @@ theorem m__eo_typeof_44_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_44 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.geq) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_44 at h
-  obtain ⟨kp438, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w441 := valid_of_view (j := kp438) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp442, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w445 := valid_of_view (j := kp442) hI w441 v1 (by simp [Node.children])
+  obtain ⟨kp444, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w447 := valid_of_view (j := kp444) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp448, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w451 := valid_of_view (j := kp448) hI w447 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w446 := valid_of_view (j := __eo_x1) hI w441 v1 (by simp [Node.children])
-  have w447 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w452 := valid_of_view (j := __eo_x1) hI w447 v1 (by simp [Node.children])
+  have w453 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w446, w447, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w452, w453, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_44_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_44 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.geq) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp438, __eo_x2, v0, e439, e440⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp442, __eo_x1, v1, e443, e444⟩ := decode_Apply_inv hI e439
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.geq)) (d := σ.decode) hI rfl e443
+  obtain ⟨kp444, __eo_x2, v0, e445, e446⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp448, __eo_x1, v1, e449, e450⟩ := decode_Apply_inv hI e445
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.geq)) (d := σ.decode) hI rfl e449
   simp [m__eo_typeof_44, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_45_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5890,20 +5895,20 @@ theorem m__eo_typeof_45_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_45 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.to_real) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_45 at h
-  obtain ⟨kp456, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w459 := valid_of_view (j := kp456) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp462, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w465 := valid_of_view (j := kp462) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w460 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w466 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w460, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w466, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_45_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_45 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.to_real) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp456, __eo_x1, v0, e457, e458⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.to_real)) (d := σ.decode) hI rfl e457
+  obtain ⟨kp462, __eo_x1, v0, e463, e464⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.to_real)) (d := σ.decode) hI rfl e463
   simp [m__eo_typeof_45, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_46_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5911,20 +5916,20 @@ theorem m__eo_typeof_46_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_46 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.to_int) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_46 at h
-  obtain ⟨kp465, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w468 := valid_of_view (j := kp465) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp471, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w474 := valid_of_view (j := kp471) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w469 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w475 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w469, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w475, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_46_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_46 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.to_int) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp465, __eo_x1, v0, e466, e467⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.to_int)) (d := σ.decode) hI rfl e466
+  obtain ⟨kp471, __eo_x1, v0, e472, e473⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.to_int)) (d := σ.decode) hI rfl e472
   simp [m__eo_typeof_46, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_47_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5932,20 +5937,20 @@ theorem m__eo_typeof_47_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_47 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.is_int) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_47 at h
-  obtain ⟨kp474, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w477 := valid_of_view (j := kp474) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp480, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w483 := valid_of_view (j := kp480) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w478 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w484 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w478, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w484, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_47_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_47 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.is_int) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp474, __eo_x1, v0, e475, e476⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.is_int)) (d := σ.decode) hI rfl e475
+  obtain ⟨kp480, __eo_x1, v0, e481, e482⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.is_int)) (d := σ.decode) hI rfl e481
   simp [m__eo_typeof_47, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_48_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5953,20 +5958,20 @@ theorem m__eo_typeof_48_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_48 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.abs) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_48 at h
-  obtain ⟨kp483, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w486 := valid_of_view (j := kp483) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp489, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w492 := valid_of_view (j := kp489) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w487 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w493 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w487, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w493, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_48_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_48 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.abs) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp483, __eo_x1, v0, e484, e485⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.abs)) (d := σ.decode) hI rfl e484
+  obtain ⟨kp489, __eo_x1, v0, e490, e491⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.abs)) (d := σ.decode) hI rfl e490
   simp [m__eo_typeof_48, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_49_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -5974,20 +5979,20 @@ theorem m__eo_typeof_49_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_49 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.__eoo_neg_2) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_49 at h
-  obtain ⟨kp492, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w495 := valid_of_view (j := kp492) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp498, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w501 := valid_of_view (j := kp498) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w496 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w502 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w496, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w502, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_49_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_49 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.__eoo_neg_2) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp492, __eo_x1, v0, e493, e494⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.__eoo_neg_2)) (d := σ.decode) hI rfl e493
+  obtain ⟨kp498, __eo_x1, v0, e499, e500⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.__eoo_neg_2)) (d := σ.decode) hI rfl e499
   simp [m__eo_typeof_49, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_50_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -5995,24 +6000,24 @@ theorem m__eo_typeof_50_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_50 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.div) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_50 at h
-  obtain ⟨kp501, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w504 := valid_of_view (j := kp501) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp505, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w508 := valid_of_view (j := kp505) hI w504 v1 (by simp [Node.children])
+  obtain ⟨kp507, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w510 := valid_of_view (j := kp507) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp511, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w514 := valid_of_view (j := kp511) hI w510 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w509 := valid_of_view (j := __eo_x1) hI w504 v1 (by simp [Node.children])
-  have w510 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w515 := valid_of_view (j := __eo_x1) hI w510 v1 (by simp [Node.children])
+  have w516 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w509, w510, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w515, w516, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_50_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_50 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.div) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp501, __eo_x2, v0, e502, e503⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp505, __eo_x1, v1, e506, e507⟩ := decode_Apply_inv hI e502
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.div)) (d := σ.decode) hI rfl e506
+  obtain ⟨kp507, __eo_x2, v0, e508, e509⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp511, __eo_x1, v1, e512, e513⟩ := decode_Apply_inv hI e508
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.div)) (d := σ.decode) hI rfl e512
   simp [m__eo_typeof_50, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_51_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6020,24 +6025,24 @@ theorem m__eo_typeof_51_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_51 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.mod) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_51 at h
-  obtain ⟨kp519, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w522 := valid_of_view (j := kp519) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp523, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w526 := valid_of_view (j := kp523) hI w522 v1 (by simp [Node.children])
+  obtain ⟨kp525, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w528 := valid_of_view (j := kp525) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp529, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w532 := valid_of_view (j := kp529) hI w528 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w527 := valid_of_view (j := __eo_x1) hI w522 v1 (by simp [Node.children])
-  have w528 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w533 := valid_of_view (j := __eo_x1) hI w528 v1 (by simp [Node.children])
+  have w534 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w527, w528, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w533, w534, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_51_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_51 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.mod) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp519, __eo_x2, v0, e520, e521⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp523, __eo_x1, v1, e524, e525⟩ := decode_Apply_inv hI e520
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.mod)) (d := σ.decode) hI rfl e524
+  obtain ⟨kp525, __eo_x2, v0, e526, e527⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp529, __eo_x1, v1, e530, e531⟩ := decode_Apply_inv hI e526
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.mod)) (d := σ.decode) hI rfl e530
   simp [m__eo_typeof_51, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_52_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6045,24 +6050,24 @@ theorem m__eo_typeof_52_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_52 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.divisible) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_52 at h
-  obtain ⟨kp537, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w540 := valid_of_view (j := kp537) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp541, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w544 := valid_of_view (j := kp541) hI w540 v1 (by simp [Node.children])
+  obtain ⟨kp543, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w546 := valid_of_view (j := kp543) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp547, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w550 := valid_of_view (j := kp547) hI w546 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w545 := valid_of_view (j := __eo_x1) hI w540 v1 (by simp [Node.children])
-  have w546 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w551 := valid_of_view (j := __eo_x1) hI w546 v1 (by simp [Node.children])
+  have w552 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w545, w546, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w551, w552, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_52_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_52 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.divisible) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp537, __eo_x2, v0, e538, e539⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp541, __eo_x1, v1, e542, e543⟩ := decode_Apply_inv hI e538
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.divisible)) (d := σ.decode) hI rfl e542
+  obtain ⟨kp543, __eo_x2, v0, e544, e545⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp547, __eo_x1, v1, e548, e549⟩ := decode_Apply_inv hI e544
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.divisible)) (d := σ.decode) hI rfl e548
   simp [m__eo_typeof_52, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_53_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -6070,20 +6075,20 @@ theorem m__eo_typeof_53_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_53 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.int_pow2) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_53 at h
-  obtain ⟨kp555, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w558 := valid_of_view (j := kp555) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp561, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w564 := valid_of_view (j := kp561) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w559 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w565 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w559, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w565, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_53_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_53 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.int_pow2) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp555, __eo_x1, v0, e556, e557⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.int_pow2)) (d := σ.decode) hI rfl e556
+  obtain ⟨kp561, __eo_x1, v0, e562, e563⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.int_pow2)) (d := σ.decode) hI rfl e562
   simp [m__eo_typeof_53, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_54_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -6091,20 +6096,20 @@ theorem m__eo_typeof_54_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_54 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.int_log2) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_54 at h
-  obtain ⟨kp564, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w567 := valid_of_view (j := kp564) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp570, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w573 := valid_of_view (j := kp570) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w568 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w574 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w568, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w574, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_54_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_54 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.int_log2) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp564, __eo_x1, v0, e565, e566⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.int_log2)) (d := σ.decode) hI rfl e565
+  obtain ⟨kp570, __eo_x1, v0, e571, e572⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.int_log2)) (d := σ.decode) hI rfl e571
   simp [m__eo_typeof_54, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_55_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -6112,20 +6117,20 @@ theorem m__eo_typeof_55_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_55 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.int_ispow2) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_55 at h
-  obtain ⟨kp573, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w576 := valid_of_view (j := kp573) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp579, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w582 := valid_of_view (j := kp579) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w577 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w583 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w577, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w583, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_55_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_55 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.int_ispow2) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp573, __eo_x1, v0, e574, e575⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.int_ispow2)) (d := σ.decode) hI rfl e574
+  obtain ⟨kp579, __eo_x1, v0, e580, e581⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.int_ispow2)) (d := σ.decode) hI rfl e580
   simp [m__eo_typeof_55, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_56_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6133,24 +6138,24 @@ theorem m__eo_typeof_56_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_56 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.div_total) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_56 at h
-  obtain ⟨kp582, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w585 := valid_of_view (j := kp582) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp586, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w589 := valid_of_view (j := kp586) hI w585 v1 (by simp [Node.children])
+  obtain ⟨kp588, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w591 := valid_of_view (j := kp588) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp592, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w595 := valid_of_view (j := kp592) hI w591 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w590 := valid_of_view (j := __eo_x1) hI w585 v1 (by simp [Node.children])
-  have w591 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w596 := valid_of_view (j := __eo_x1) hI w591 v1 (by simp [Node.children])
+  have w597 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w590, w591, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w596, w597, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_56_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_56 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.div_total) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp582, __eo_x2, v0, e583, e584⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp586, __eo_x1, v1, e587, e588⟩ := decode_Apply_inv hI e583
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.div_total)) (d := σ.decode) hI rfl e587
+  obtain ⟨kp588, __eo_x2, v0, e589, e590⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp592, __eo_x1, v1, e593, e594⟩ := decode_Apply_inv hI e589
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.div_total)) (d := σ.decode) hI rfl e593
   simp [m__eo_typeof_56, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_57_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6158,24 +6163,24 @@ theorem m__eo_typeof_57_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_57 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.mod_total) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_57 at h
-  obtain ⟨kp600, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w603 := valid_of_view (j := kp600) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp604, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w607 := valid_of_view (j := kp604) hI w603 v1 (by simp [Node.children])
+  obtain ⟨kp606, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w609 := valid_of_view (j := kp606) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp610, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w613 := valid_of_view (j := kp610) hI w609 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w608 := valid_of_view (j := __eo_x1) hI w603 v1 (by simp [Node.children])
-  have w609 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w614 := valid_of_view (j := __eo_x1) hI w609 v1 (by simp [Node.children])
+  have w615 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w608, w609, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w614, w615, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_57_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_57 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.mod_total) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp600, __eo_x2, v0, e601, e602⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp604, __eo_x1, v1, e605, e606⟩ := decode_Apply_inv hI e601
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.mod_total)) (d := σ.decode) hI rfl e605
+  obtain ⟨kp606, __eo_x2, v0, e607, e608⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp610, __eo_x1, v1, e611, e612⟩ := decode_Apply_inv hI e607
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.mod_total)) (d := σ.decode) hI rfl e611
   simp [m__eo_typeof_57, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_58_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -6183,20 +6188,20 @@ theorem m__eo_typeof_58_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_58 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_int_div_by_zero) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_58 at h
-  obtain ⟨kp618, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w621 := valid_of_view (j := kp618) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp624, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w627 := valid_of_view (j := kp624) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w622 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w628 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w622, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w628, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_58_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_58 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_int_div_by_zero) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp618, __eo_x1, v0, e619, e620⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_int_div_by_zero)) (d := σ.decode) hI rfl e619
+  obtain ⟨kp624, __eo_x1, v0, e625, e626⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_int_div_by_zero)) (d := σ.decode) hI rfl e625
   simp [m__eo_typeof_58, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_59_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -6204,20 +6209,20 @@ theorem m__eo_typeof_59_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_59 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_mod_by_zero) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_59 at h
-  obtain ⟨kp627, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w630 := valid_of_view (j := kp627) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp633, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w636 := valid_of_view (j := kp633) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w631 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w637 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w631, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w637, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_59_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_59 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_mod_by_zero) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp627, __eo_x1, v0, e628, e629⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_mod_by_zero)) (d := σ.decode) hI rfl e628
+  obtain ⟨kp633, __eo_x1, v0, e634, e635⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_mod_by_zero)) (d := σ.decode) hI rfl e634
   simp [m__eo_typeof_59, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_60_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6225,24 +6230,24 @@ theorem m__eo_typeof_60_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_60 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.Array) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_60 at h
-  obtain ⟨kp636, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w639 := valid_of_view (j := kp636) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp640, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w643 := valid_of_view (j := kp640) hI w639 v1 (by simp [Node.children])
+  obtain ⟨kp642, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w645 := valid_of_view (j := kp642) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp646, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w649 := valid_of_view (j := kp646) hI w645 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w644 := valid_of_view (j := __eo_x1) hI w639 v1 (by simp [Node.children])
-  have w645 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w650 := valid_of_view (j := __eo_x1) hI w645 v1 (by simp [Node.children])
+  have w651 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w644, w645, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w650, w651, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_60_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_60 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.Array) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp636, __eo_x2, v0, e637, e638⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp640, __eo_x1, v1, e641, e642⟩ := decode_Apply_inv hI e637
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.Array)) (d := σ.decode) hI rfl e641
+  obtain ⟨kp642, __eo_x2, v0, e643, e644⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp646, __eo_x1, v1, e647, e648⟩ := decode_Apply_inv hI e643
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.Array)) (d := σ.decode) hI rfl e647
   simp [m__eo_typeof_60, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_61_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6250,24 +6255,24 @@ theorem m__eo_typeof_61_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_61 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.select) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_61 at h
-  obtain ⟨kp654, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w657 := valid_of_view (j := kp654) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp658, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w661 := valid_of_view (j := kp658) hI w657 v1 (by simp [Node.children])
+  obtain ⟨kp660, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w663 := valid_of_view (j := kp660) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp664, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w667 := valid_of_view (j := kp664) hI w663 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w662 := valid_of_view (j := __eo_x1) hI w657 v1 (by simp [Node.children])
-  have w663 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w668 := valid_of_view (j := __eo_x1) hI w663 v1 (by simp [Node.children])
+  have w669 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w662, w663, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w668, w669, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_61_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_61 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.select) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp654, __eo_x2, v0, e655, e656⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp658, __eo_x1, v1, e659, e660⟩ := decode_Apply_inv hI e655
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.select)) (d := σ.decode) hI rfl e659
+  obtain ⟨kp660, __eo_x2, v0, e661, e662⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp664, __eo_x1, v1, e665, e666⟩ := decode_Apply_inv hI e661
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.select)) (d := σ.decode) hI rfl e665
   simp [m__eo_typeof_61, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_62_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -6275,28 +6280,28 @@ theorem m__eo_typeof_62_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_62 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.store) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_62 at h
-  obtain ⟨kp672, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w675 := valid_of_view (j := kp672) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp676, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w679 := valid_of_view (j := kp676) hI w675 v1 (by simp [Node.children])
-  obtain ⟨kp680, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w683 := valid_of_view (j := kp680) hI w679 v2 (by simp [Node.children])
+  obtain ⟨kp678, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w681 := valid_of_view (j := kp678) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp682, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w685 := valid_of_view (j := kp682) hI w681 v1 (by simp [Node.children])
+  obtain ⟨kp686, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w689 := valid_of_view (j := kp686) hI w685 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w684 := valid_of_view (j := __eo_x1) hI w679 v2 (by simp [Node.children])
-  have w685 := valid_of_view (j := __eo_x2) hI w675 v1 (by simp [Node.children])
-  have w686 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w690 := valid_of_view (j := __eo_x1) hI w685 v2 (by simp [Node.children])
+  have w691 := valid_of_view (j := __eo_x2) hI w681 v1 (by simp [Node.children])
+  have w692 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w684, w685, w686, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w690, w691, w692, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_62_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_62 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.store) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp672, __eo_x3, v0, e673, e674⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp676, __eo_x2, v1, e677, e678⟩ := decode_Apply_inv hI e673
-  obtain ⟨kp680, __eo_x1, v2, e681, e682⟩ := decode_Apply_inv hI e677
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.store)) (d := σ.decode) hI rfl e681
+  obtain ⟨kp678, __eo_x3, v0, e679, e680⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp682, __eo_x2, v1, e683, e684⟩ := decode_Apply_inv hI e679
+  obtain ⟨kp686, __eo_x1, v2, e687, e688⟩ := decode_Apply_inv hI e683
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.store)) (d := σ.decode) hI rfl e687
   simp [m__eo_typeof_62, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_63_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6304,24 +6309,24 @@ theorem m__eo_typeof_63_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_63 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_array_deq_diff) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_63 at h
-  obtain ⟨kp699, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w702 := valid_of_view (j := kp699) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp703, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w706 := valid_of_view (j := kp703) hI w702 v1 (by simp [Node.children])
+  obtain ⟨kp705, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w708 := valid_of_view (j := kp705) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp709, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w712 := valid_of_view (j := kp709) hI w708 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w707 := valid_of_view (j := __eo_x1) hI w702 v1 (by simp [Node.children])
-  have w708 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w713 := valid_of_view (j := __eo_x1) hI w708 v1 (by simp [Node.children])
+  have w714 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w707, w708, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w713, w714, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_63_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_63 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_array_deq_diff) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp699, __eo_x2, v0, e700, e701⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp703, __eo_x1, v1, e704, e705⟩ := decode_Apply_inv hI e700
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_array_deq_diff)) (d := σ.decode) hI rfl e704
+  obtain ⟨kp705, __eo_x2, v0, e706, e707⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp709, __eo_x1, v1, e710, e711⟩ := decode_Apply_inv hI e706
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_array_deq_diff)) (d := σ.decode) hI rfl e710
   simp [m__eo_typeof_63, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_64_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -6329,20 +6334,20 @@ theorem m__eo_typeof_64_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_64 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_bvsize) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_64 at h
-  obtain ⟨kp717, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w720 := valid_of_view (j := kp717) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp723, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w726 := valid_of_view (j := kp723) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w721 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w727 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w721, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w727, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_64_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_64 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_bvsize) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp717, __eo_x1, v0, e718, e719⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_bvsize)) (d := σ.decode) hI rfl e718
+  obtain ⟨kp723, __eo_x1, v0, e724, e725⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_bvsize)) (d := σ.decode) hI rfl e724
   simp [m__eo_typeof_64, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_65_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6350,24 +6355,24 @@ theorem m__eo_typeof_65_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_65 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.concat) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_65 at h
-  obtain ⟨kp726, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w729 := valid_of_view (j := kp726) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp730, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w733 := valid_of_view (j := kp730) hI w729 v1 (by simp [Node.children])
+  obtain ⟨kp732, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w735 := valid_of_view (j := kp732) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp736, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w739 := valid_of_view (j := kp736) hI w735 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w734 := valid_of_view (j := __eo_x1) hI w729 v1 (by simp [Node.children])
-  have w735 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w740 := valid_of_view (j := __eo_x1) hI w735 v1 (by simp [Node.children])
+  have w741 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w734, w735, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w740, w741, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_65_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_65 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.concat) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp726, __eo_x2, v0, e727, e728⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp730, __eo_x1, v1, e731, e732⟩ := decode_Apply_inv hI e727
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.concat)) (d := σ.decode) hI rfl e731
+  obtain ⟨kp732, __eo_x2, v0, e733, e734⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp736, __eo_x1, v1, e737, e738⟩ := decode_Apply_inv hI e733
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.concat)) (d := σ.decode) hI rfl e737
   simp [m__eo_typeof_65, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_66_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -6375,23 +6380,23 @@ theorem m__eo_typeof_66_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_66 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp2 UserOp2.extract (σ.decode r___eo_x1) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_66 at h
-  obtain ⟨kp744, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w747 := valid_of_view (j := kp744) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko748, __eo_x1, __eo_x2, v1, h⟩ := m_UOp2_some h
-  obtain ⟨g749, h⟩ := kguard_some h
-  have w752 := valid_of_view (j := __eo_x1) hI w747 v1 (by simp [Node.children])
-  have w753 := valid_of_view (j := __eo_x2) hI w747 v1 (by simp [Node.children])
-  have w754 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp750, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w753 := valid_of_view (j := kp750) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko754, __eo_x1, __eo_x2, v1, h⟩ := m_UOp2_some h
+  obtain ⟨g755, h⟩ := kguard_some h
+  have w758 := valid_of_view (j := __eo_x1) hI w753 v1 (by simp [Node.children])
+  have w759 := valid_of_view (j := __eo_x2) hI w753 v1 (by simp [Node.children])
+  have w760 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w752, w753, w754, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g749, Node.toTerm]
+  refine ⟨w758, w759, w760, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g755, Node.toTerm]
 
 theorem m__eo_typeof_66_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_66 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.UOp2 UserOp2.extract __eo_x1 __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp744, __eo_x3, v0, e745, e746⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, __eo_x2, v1, e750, e751⟩ := decode_UOp2_inv hI e745
+  obtain ⟨kp750, __eo_x3, v0, e751, e752⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, __eo_x2, v1, e756, e757⟩ := decode_UOp2_inv hI e751
   simp [m__eo_typeof_66, kguard, m_Apply_of_view v0, m_UOp2_of_view v1] at h
 
 theorem m__eo_typeof_67_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6399,22 +6404,22 @@ theorem m__eo_typeof_67_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_67 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.repeat (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_67 at h
-  obtain ⟨kp767, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w770 := valid_of_view (j := kp767) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko771, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g772, h⟩ := kguard_some h
-  have w774 := valid_of_view (j := __eo_x1) hI w770 v1 (by simp [Node.children])
-  have w775 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp773, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w776 := valid_of_view (j := kp773) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko777, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g778, h⟩ := kguard_some h
+  have w780 := valid_of_view (j := __eo_x1) hI w776 v1 (by simp [Node.children])
+  have w781 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w774, w775, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g772, Node.toTerm]
+  refine ⟨w780, w781, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g778, Node.toTerm]
 
 theorem m__eo_typeof_67_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_67 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.repeat __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp767, __eo_x2, v0, e768, e769⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e773⟩ := decode_UOp1_inv hI e768
+  obtain ⟨kp773, __eo_x2, v0, e774, e775⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e779⟩ := decode_UOp1_inv hI e774
   simp [m__eo_typeof_67, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_68_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -6422,20 +6427,20 @@ theorem m__eo_typeof_68_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_68 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvnot) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_68 at h
-  obtain ⟨kp784, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w787 := valid_of_view (j := kp784) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp790, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w793 := valid_of_view (j := kp790) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w788 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w794 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w788, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w794, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_68_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_68 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvnot) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp784, __eo_x1, v0, e785, e786⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvnot)) (d := σ.decode) hI rfl e785
+  obtain ⟨kp790, __eo_x1, v0, e791, e792⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvnot)) (d := σ.decode) hI rfl e791
   simp [m__eo_typeof_68, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_69_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6443,24 +6448,24 @@ theorem m__eo_typeof_69_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_69 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvand) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_69 at h
-  obtain ⟨kp793, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w796 := valid_of_view (j := kp793) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp797, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w800 := valid_of_view (j := kp797) hI w796 v1 (by simp [Node.children])
+  obtain ⟨kp799, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w802 := valid_of_view (j := kp799) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp803, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w806 := valid_of_view (j := kp803) hI w802 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w801 := valid_of_view (j := __eo_x1) hI w796 v1 (by simp [Node.children])
-  have w802 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w807 := valid_of_view (j := __eo_x1) hI w802 v1 (by simp [Node.children])
+  have w808 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w801, w802, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w807, w808, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_69_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_69 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvand) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp793, __eo_x2, v0, e794, e795⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp797, __eo_x1, v1, e798, e799⟩ := decode_Apply_inv hI e794
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvand)) (d := σ.decode) hI rfl e798
+  obtain ⟨kp799, __eo_x2, v0, e800, e801⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp803, __eo_x1, v1, e804, e805⟩ := decode_Apply_inv hI e800
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvand)) (d := σ.decode) hI rfl e804
   simp [m__eo_typeof_69, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_70_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6468,24 +6473,24 @@ theorem m__eo_typeof_70_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_70 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvor) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_70 at h
-  obtain ⟨kp811, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w814 := valid_of_view (j := kp811) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp815, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w818 := valid_of_view (j := kp815) hI w814 v1 (by simp [Node.children])
+  obtain ⟨kp817, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w820 := valid_of_view (j := kp817) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp821, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w824 := valid_of_view (j := kp821) hI w820 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w819 := valid_of_view (j := __eo_x1) hI w814 v1 (by simp [Node.children])
-  have w820 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w825 := valid_of_view (j := __eo_x1) hI w820 v1 (by simp [Node.children])
+  have w826 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w819, w820, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w825, w826, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_70_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_70 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvor) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp811, __eo_x2, v0, e812, e813⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp815, __eo_x1, v1, e816, e817⟩ := decode_Apply_inv hI e812
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvor)) (d := σ.decode) hI rfl e816
+  obtain ⟨kp817, __eo_x2, v0, e818, e819⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp821, __eo_x1, v1, e822, e823⟩ := decode_Apply_inv hI e818
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvor)) (d := σ.decode) hI rfl e822
   simp [m__eo_typeof_70, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_71_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6493,24 +6498,24 @@ theorem m__eo_typeof_71_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_71 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvnand) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_71 at h
-  obtain ⟨kp829, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w832 := valid_of_view (j := kp829) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp833, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w836 := valid_of_view (j := kp833) hI w832 v1 (by simp [Node.children])
+  obtain ⟨kp835, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w838 := valid_of_view (j := kp835) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp839, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w842 := valid_of_view (j := kp839) hI w838 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w837 := valid_of_view (j := __eo_x1) hI w832 v1 (by simp [Node.children])
-  have w838 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w843 := valid_of_view (j := __eo_x1) hI w838 v1 (by simp [Node.children])
+  have w844 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w837, w838, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w843, w844, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_71_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_71 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvnand) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp829, __eo_x2, v0, e830, e831⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp833, __eo_x1, v1, e834, e835⟩ := decode_Apply_inv hI e830
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvnand)) (d := σ.decode) hI rfl e834
+  obtain ⟨kp835, __eo_x2, v0, e836, e837⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp839, __eo_x1, v1, e840, e841⟩ := decode_Apply_inv hI e836
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvnand)) (d := σ.decode) hI rfl e840
   simp [m__eo_typeof_71, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_72_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6518,24 +6523,24 @@ theorem m__eo_typeof_72_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_72 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvnor) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_72 at h
-  obtain ⟨kp847, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w850 := valid_of_view (j := kp847) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp851, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w854 := valid_of_view (j := kp851) hI w850 v1 (by simp [Node.children])
+  obtain ⟨kp853, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w856 := valid_of_view (j := kp853) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp857, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w860 := valid_of_view (j := kp857) hI w856 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w855 := valid_of_view (j := __eo_x1) hI w850 v1 (by simp [Node.children])
-  have w856 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w861 := valid_of_view (j := __eo_x1) hI w856 v1 (by simp [Node.children])
+  have w862 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w855, w856, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w861, w862, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_72_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_72 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvnor) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp847, __eo_x2, v0, e848, e849⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp851, __eo_x1, v1, e852, e853⟩ := decode_Apply_inv hI e848
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvnor)) (d := σ.decode) hI rfl e852
+  obtain ⟨kp853, __eo_x2, v0, e854, e855⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp857, __eo_x1, v1, e858, e859⟩ := decode_Apply_inv hI e854
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvnor)) (d := σ.decode) hI rfl e858
   simp [m__eo_typeof_72, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_73_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6543,24 +6548,24 @@ theorem m__eo_typeof_73_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_73 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvxor) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_73 at h
-  obtain ⟨kp865, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w868 := valid_of_view (j := kp865) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp869, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w872 := valid_of_view (j := kp869) hI w868 v1 (by simp [Node.children])
+  obtain ⟨kp871, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w874 := valid_of_view (j := kp871) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp875, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w878 := valid_of_view (j := kp875) hI w874 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w873 := valid_of_view (j := __eo_x1) hI w868 v1 (by simp [Node.children])
-  have w874 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w879 := valid_of_view (j := __eo_x1) hI w874 v1 (by simp [Node.children])
+  have w880 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w873, w874, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w879, w880, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_73_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_73 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvxor) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp865, __eo_x2, v0, e866, e867⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp869, __eo_x1, v1, e870, e871⟩ := decode_Apply_inv hI e866
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvxor)) (d := σ.decode) hI rfl e870
+  obtain ⟨kp871, __eo_x2, v0, e872, e873⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp875, __eo_x1, v1, e876, e877⟩ := decode_Apply_inv hI e872
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvxor)) (d := σ.decode) hI rfl e876
   simp [m__eo_typeof_73, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_74_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6568,24 +6573,24 @@ theorem m__eo_typeof_74_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_74 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvxnor) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_74 at h
-  obtain ⟨kp883, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w886 := valid_of_view (j := kp883) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp887, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w890 := valid_of_view (j := kp887) hI w886 v1 (by simp [Node.children])
+  obtain ⟨kp889, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w892 := valid_of_view (j := kp889) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp893, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w896 := valid_of_view (j := kp893) hI w892 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w891 := valid_of_view (j := __eo_x1) hI w886 v1 (by simp [Node.children])
-  have w892 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w897 := valid_of_view (j := __eo_x1) hI w892 v1 (by simp [Node.children])
+  have w898 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w891, w892, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w897, w898, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_74_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_74 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvxnor) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp883, __eo_x2, v0, e884, e885⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp887, __eo_x1, v1, e888, e889⟩ := decode_Apply_inv hI e884
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvxnor)) (d := σ.decode) hI rfl e888
+  obtain ⟨kp889, __eo_x2, v0, e890, e891⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp893, __eo_x1, v1, e894, e895⟩ := decode_Apply_inv hI e890
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvxnor)) (d := σ.decode) hI rfl e894
   simp [m__eo_typeof_74, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_75_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6593,24 +6598,24 @@ theorem m__eo_typeof_75_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_75 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvcomp) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_75 at h
-  obtain ⟨kp901, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w904 := valid_of_view (j := kp901) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp905, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w908 := valid_of_view (j := kp905) hI w904 v1 (by simp [Node.children])
+  obtain ⟨kp907, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w910 := valid_of_view (j := kp907) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp911, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w914 := valid_of_view (j := kp911) hI w910 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w909 := valid_of_view (j := __eo_x1) hI w904 v1 (by simp [Node.children])
-  have w910 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w915 := valid_of_view (j := __eo_x1) hI w910 v1 (by simp [Node.children])
+  have w916 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w909, w910, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w915, w916, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_75_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_75 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvcomp) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp901, __eo_x2, v0, e902, e903⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp905, __eo_x1, v1, e906, e907⟩ := decode_Apply_inv hI e902
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvcomp)) (d := σ.decode) hI rfl e906
+  obtain ⟨kp907, __eo_x2, v0, e908, e909⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp911, __eo_x1, v1, e912, e913⟩ := decode_Apply_inv hI e908
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvcomp)) (d := σ.decode) hI rfl e912
   simp [m__eo_typeof_75, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_76_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -6618,20 +6623,20 @@ theorem m__eo_typeof_76_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_76 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvneg) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_76 at h
-  obtain ⟨kp919, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w922 := valid_of_view (j := kp919) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp925, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w928 := valid_of_view (j := kp925) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w923 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w929 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w923, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w929, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_76_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_76 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvneg) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp919, __eo_x1, v0, e920, e921⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvneg)) (d := σ.decode) hI rfl e920
+  obtain ⟨kp925, __eo_x1, v0, e926, e927⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvneg)) (d := σ.decode) hI rfl e926
   simp [m__eo_typeof_76, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_77_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6639,24 +6644,24 @@ theorem m__eo_typeof_77_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_77 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvadd) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_77 at h
-  obtain ⟨kp928, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w931 := valid_of_view (j := kp928) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp932, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w935 := valid_of_view (j := kp932) hI w931 v1 (by simp [Node.children])
+  obtain ⟨kp934, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w937 := valid_of_view (j := kp934) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp938, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w941 := valid_of_view (j := kp938) hI w937 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w936 := valid_of_view (j := __eo_x1) hI w931 v1 (by simp [Node.children])
-  have w937 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w942 := valid_of_view (j := __eo_x1) hI w937 v1 (by simp [Node.children])
+  have w943 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w936, w937, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w942, w943, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_77_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_77 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvadd) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp928, __eo_x2, v0, e929, e930⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp932, __eo_x1, v1, e933, e934⟩ := decode_Apply_inv hI e929
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvadd)) (d := σ.decode) hI rfl e933
+  obtain ⟨kp934, __eo_x2, v0, e935, e936⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp938, __eo_x1, v1, e939, e940⟩ := decode_Apply_inv hI e935
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvadd)) (d := σ.decode) hI rfl e939
   simp [m__eo_typeof_77, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_78_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6664,24 +6669,24 @@ theorem m__eo_typeof_78_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_78 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvmul) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_78 at h
-  obtain ⟨kp946, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w949 := valid_of_view (j := kp946) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp950, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w953 := valid_of_view (j := kp950) hI w949 v1 (by simp [Node.children])
+  obtain ⟨kp952, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w955 := valid_of_view (j := kp952) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp956, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w959 := valid_of_view (j := kp956) hI w955 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w954 := valid_of_view (j := __eo_x1) hI w949 v1 (by simp [Node.children])
-  have w955 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w960 := valid_of_view (j := __eo_x1) hI w955 v1 (by simp [Node.children])
+  have w961 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w954, w955, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w960, w961, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_78_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_78 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvmul) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp946, __eo_x2, v0, e947, e948⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp950, __eo_x1, v1, e951, e952⟩ := decode_Apply_inv hI e947
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvmul)) (d := σ.decode) hI rfl e951
+  obtain ⟨kp952, __eo_x2, v0, e953, e954⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp956, __eo_x1, v1, e957, e958⟩ := decode_Apply_inv hI e953
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvmul)) (d := σ.decode) hI rfl e957
   simp [m__eo_typeof_78, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_79_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6689,24 +6694,24 @@ theorem m__eo_typeof_79_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_79 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvudiv) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_79 at h
-  obtain ⟨kp964, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w967 := valid_of_view (j := kp964) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp968, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w971 := valid_of_view (j := kp968) hI w967 v1 (by simp [Node.children])
+  obtain ⟨kp970, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w973 := valid_of_view (j := kp970) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp974, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w977 := valid_of_view (j := kp974) hI w973 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w972 := valid_of_view (j := __eo_x1) hI w967 v1 (by simp [Node.children])
-  have w973 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w978 := valid_of_view (j := __eo_x1) hI w973 v1 (by simp [Node.children])
+  have w979 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w972, w973, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w978, w979, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_79_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_79 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvudiv) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp964, __eo_x2, v0, e965, e966⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp968, __eo_x1, v1, e969, e970⟩ := decode_Apply_inv hI e965
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvudiv)) (d := σ.decode) hI rfl e969
+  obtain ⟨kp970, __eo_x2, v0, e971, e972⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp974, __eo_x1, v1, e975, e976⟩ := decode_Apply_inv hI e971
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvudiv)) (d := σ.decode) hI rfl e975
   simp [m__eo_typeof_79, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_80_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6714,24 +6719,24 @@ theorem m__eo_typeof_80_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_80 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvurem) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_80 at h
-  obtain ⟨kp982, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w985 := valid_of_view (j := kp982) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp986, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w989 := valid_of_view (j := kp986) hI w985 v1 (by simp [Node.children])
+  obtain ⟨kp988, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w991 := valid_of_view (j := kp988) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp992, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w995 := valid_of_view (j := kp992) hI w991 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w990 := valid_of_view (j := __eo_x1) hI w985 v1 (by simp [Node.children])
-  have w991 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w996 := valid_of_view (j := __eo_x1) hI w991 v1 (by simp [Node.children])
+  have w997 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w990, w991, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w996, w997, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_80_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_80 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvurem) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp982, __eo_x2, v0, e983, e984⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp986, __eo_x1, v1, e987, e988⟩ := decode_Apply_inv hI e983
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvurem)) (d := σ.decode) hI rfl e987
+  obtain ⟨kp988, __eo_x2, v0, e989, e990⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp992, __eo_x1, v1, e993, e994⟩ := decode_Apply_inv hI e989
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvurem)) (d := σ.decode) hI rfl e993
   simp [m__eo_typeof_80, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_81_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6739,24 +6744,24 @@ theorem m__eo_typeof_81_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_81 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsub) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_81 at h
-  obtain ⟨kp1000, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1003 := valid_of_view (j := kp1000) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1004, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1007 := valid_of_view (j := kp1004) hI w1003 v1 (by simp [Node.children])
+  obtain ⟨kp1006, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1009 := valid_of_view (j := kp1006) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1010, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1013 := valid_of_view (j := kp1010) hI w1009 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1008 := valid_of_view (j := __eo_x1) hI w1003 v1 (by simp [Node.children])
-  have w1009 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1014 := valid_of_view (j := __eo_x1) hI w1009 v1 (by simp [Node.children])
+  have w1015 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1008, w1009, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1014, w1015, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_81_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_81 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsub) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1000, __eo_x2, v0, e1001, e1002⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1004, __eo_x1, v1, e1005, e1006⟩ := decode_Apply_inv hI e1001
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsub)) (d := σ.decode) hI rfl e1005
+  obtain ⟨kp1006, __eo_x2, v0, e1007, e1008⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1010, __eo_x1, v1, e1011, e1012⟩ := decode_Apply_inv hI e1007
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsub)) (d := σ.decode) hI rfl e1011
   simp [m__eo_typeof_81, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_82_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6764,24 +6769,24 @@ theorem m__eo_typeof_82_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_82 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsdiv) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_82 at h
-  obtain ⟨kp1018, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1021 := valid_of_view (j := kp1018) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1022, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1025 := valid_of_view (j := kp1022) hI w1021 v1 (by simp [Node.children])
+  obtain ⟨kp1024, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1027 := valid_of_view (j := kp1024) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1028, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1031 := valid_of_view (j := kp1028) hI w1027 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1026 := valid_of_view (j := __eo_x1) hI w1021 v1 (by simp [Node.children])
-  have w1027 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1032 := valid_of_view (j := __eo_x1) hI w1027 v1 (by simp [Node.children])
+  have w1033 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1026, w1027, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1032, w1033, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_82_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_82 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsdiv) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1018, __eo_x2, v0, e1019, e1020⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1022, __eo_x1, v1, e1023, e1024⟩ := decode_Apply_inv hI e1019
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsdiv)) (d := σ.decode) hI rfl e1023
+  obtain ⟨kp1024, __eo_x2, v0, e1025, e1026⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1028, __eo_x1, v1, e1029, e1030⟩ := decode_Apply_inv hI e1025
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsdiv)) (d := σ.decode) hI rfl e1029
   simp [m__eo_typeof_82, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_83_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6789,24 +6794,24 @@ theorem m__eo_typeof_83_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_83 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsrem) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_83 at h
-  obtain ⟨kp1036, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1039 := valid_of_view (j := kp1036) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1040, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1043 := valid_of_view (j := kp1040) hI w1039 v1 (by simp [Node.children])
+  obtain ⟨kp1042, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1045 := valid_of_view (j := kp1042) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1046, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1049 := valid_of_view (j := kp1046) hI w1045 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1044 := valid_of_view (j := __eo_x1) hI w1039 v1 (by simp [Node.children])
-  have w1045 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1050 := valid_of_view (j := __eo_x1) hI w1045 v1 (by simp [Node.children])
+  have w1051 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1044, w1045, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1050, w1051, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_83_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_83 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsrem) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1036, __eo_x2, v0, e1037, e1038⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1040, __eo_x1, v1, e1041, e1042⟩ := decode_Apply_inv hI e1037
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsrem)) (d := σ.decode) hI rfl e1041
+  obtain ⟨kp1042, __eo_x2, v0, e1043, e1044⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1046, __eo_x1, v1, e1047, e1048⟩ := decode_Apply_inv hI e1043
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsrem)) (d := σ.decode) hI rfl e1047
   simp [m__eo_typeof_83, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_84_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6814,24 +6819,24 @@ theorem m__eo_typeof_84_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_84 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsmod) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_84 at h
-  obtain ⟨kp1054, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1057 := valid_of_view (j := kp1054) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1058, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1061 := valid_of_view (j := kp1058) hI w1057 v1 (by simp [Node.children])
+  obtain ⟨kp1060, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1063 := valid_of_view (j := kp1060) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1064, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1067 := valid_of_view (j := kp1064) hI w1063 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1062 := valid_of_view (j := __eo_x1) hI w1057 v1 (by simp [Node.children])
-  have w1063 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1068 := valid_of_view (j := __eo_x1) hI w1063 v1 (by simp [Node.children])
+  have w1069 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1062, w1063, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1068, w1069, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_84_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_84 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsmod) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1054, __eo_x2, v0, e1055, e1056⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1058, __eo_x1, v1, e1059, e1060⟩ := decode_Apply_inv hI e1055
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsmod)) (d := σ.decode) hI rfl e1059
+  obtain ⟨kp1060, __eo_x2, v0, e1061, e1062⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1064, __eo_x1, v1, e1065, e1066⟩ := decode_Apply_inv hI e1061
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsmod)) (d := σ.decode) hI rfl e1065
   simp [m__eo_typeof_84, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_85_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6839,24 +6844,24 @@ theorem m__eo_typeof_85_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_85 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvult) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_85 at h
-  obtain ⟨kp1072, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1075 := valid_of_view (j := kp1072) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1076, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1079 := valid_of_view (j := kp1076) hI w1075 v1 (by simp [Node.children])
+  obtain ⟨kp1078, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1081 := valid_of_view (j := kp1078) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1082, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1085 := valid_of_view (j := kp1082) hI w1081 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1080 := valid_of_view (j := __eo_x1) hI w1075 v1 (by simp [Node.children])
-  have w1081 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1086 := valid_of_view (j := __eo_x1) hI w1081 v1 (by simp [Node.children])
+  have w1087 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1080, w1081, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1086, w1087, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_85_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_85 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvult) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1072, __eo_x2, v0, e1073, e1074⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1076, __eo_x1, v1, e1077, e1078⟩ := decode_Apply_inv hI e1073
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvult)) (d := σ.decode) hI rfl e1077
+  obtain ⟨kp1078, __eo_x2, v0, e1079, e1080⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1082, __eo_x1, v1, e1083, e1084⟩ := decode_Apply_inv hI e1079
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvult)) (d := σ.decode) hI rfl e1083
   simp [m__eo_typeof_85, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_86_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6864,24 +6869,24 @@ theorem m__eo_typeof_86_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_86 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvule) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_86 at h
-  obtain ⟨kp1090, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1093 := valid_of_view (j := kp1090) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1094, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1097 := valid_of_view (j := kp1094) hI w1093 v1 (by simp [Node.children])
+  obtain ⟨kp1096, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1099 := valid_of_view (j := kp1096) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1100, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1103 := valid_of_view (j := kp1100) hI w1099 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1098 := valid_of_view (j := __eo_x1) hI w1093 v1 (by simp [Node.children])
-  have w1099 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1104 := valid_of_view (j := __eo_x1) hI w1099 v1 (by simp [Node.children])
+  have w1105 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1098, w1099, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1104, w1105, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_86_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_86 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvule) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1090, __eo_x2, v0, e1091, e1092⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1094, __eo_x1, v1, e1095, e1096⟩ := decode_Apply_inv hI e1091
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvule)) (d := σ.decode) hI rfl e1095
+  obtain ⟨kp1096, __eo_x2, v0, e1097, e1098⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1100, __eo_x1, v1, e1101, e1102⟩ := decode_Apply_inv hI e1097
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvule)) (d := σ.decode) hI rfl e1101
   simp [m__eo_typeof_86, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_87_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6889,24 +6894,24 @@ theorem m__eo_typeof_87_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_87 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvugt) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_87 at h
-  obtain ⟨kp1108, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1111 := valid_of_view (j := kp1108) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1112, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1115 := valid_of_view (j := kp1112) hI w1111 v1 (by simp [Node.children])
+  obtain ⟨kp1114, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1117 := valid_of_view (j := kp1114) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1118, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1121 := valid_of_view (j := kp1118) hI w1117 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1116 := valid_of_view (j := __eo_x1) hI w1111 v1 (by simp [Node.children])
-  have w1117 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1122 := valid_of_view (j := __eo_x1) hI w1117 v1 (by simp [Node.children])
+  have w1123 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1116, w1117, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1122, w1123, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_87_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_87 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvugt) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1108, __eo_x2, v0, e1109, e1110⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1112, __eo_x1, v1, e1113, e1114⟩ := decode_Apply_inv hI e1109
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvugt)) (d := σ.decode) hI rfl e1113
+  obtain ⟨kp1114, __eo_x2, v0, e1115, e1116⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1118, __eo_x1, v1, e1119, e1120⟩ := decode_Apply_inv hI e1115
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvugt)) (d := σ.decode) hI rfl e1119
   simp [m__eo_typeof_87, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_88_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6914,24 +6919,24 @@ theorem m__eo_typeof_88_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_88 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvuge) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_88 at h
-  obtain ⟨kp1126, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1129 := valid_of_view (j := kp1126) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1130, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1133 := valid_of_view (j := kp1130) hI w1129 v1 (by simp [Node.children])
+  obtain ⟨kp1132, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1135 := valid_of_view (j := kp1132) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1136, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1139 := valid_of_view (j := kp1136) hI w1135 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1134 := valid_of_view (j := __eo_x1) hI w1129 v1 (by simp [Node.children])
-  have w1135 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1140 := valid_of_view (j := __eo_x1) hI w1135 v1 (by simp [Node.children])
+  have w1141 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1134, w1135, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1140, w1141, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_88_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_88 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvuge) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1126, __eo_x2, v0, e1127, e1128⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1130, __eo_x1, v1, e1131, e1132⟩ := decode_Apply_inv hI e1127
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvuge)) (d := σ.decode) hI rfl e1131
+  obtain ⟨kp1132, __eo_x2, v0, e1133, e1134⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1136, __eo_x1, v1, e1137, e1138⟩ := decode_Apply_inv hI e1133
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvuge)) (d := σ.decode) hI rfl e1137
   simp [m__eo_typeof_88, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_89_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6939,24 +6944,24 @@ theorem m__eo_typeof_89_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_89 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvslt) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_89 at h
-  obtain ⟨kp1144, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1147 := valid_of_view (j := kp1144) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1148, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1151 := valid_of_view (j := kp1148) hI w1147 v1 (by simp [Node.children])
+  obtain ⟨kp1150, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1153 := valid_of_view (j := kp1150) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1154, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1157 := valid_of_view (j := kp1154) hI w1153 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1152 := valid_of_view (j := __eo_x1) hI w1147 v1 (by simp [Node.children])
-  have w1153 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1158 := valid_of_view (j := __eo_x1) hI w1153 v1 (by simp [Node.children])
+  have w1159 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1152, w1153, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1158, w1159, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_89_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_89 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvslt) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1144, __eo_x2, v0, e1145, e1146⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1148, __eo_x1, v1, e1149, e1150⟩ := decode_Apply_inv hI e1145
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvslt)) (d := σ.decode) hI rfl e1149
+  obtain ⟨kp1150, __eo_x2, v0, e1151, e1152⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1154, __eo_x1, v1, e1155, e1156⟩ := decode_Apply_inv hI e1151
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvslt)) (d := σ.decode) hI rfl e1155
   simp [m__eo_typeof_89, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_90_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6964,24 +6969,24 @@ theorem m__eo_typeof_90_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_90 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsle) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_90 at h
-  obtain ⟨kp1162, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1165 := valid_of_view (j := kp1162) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1166, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1169 := valid_of_view (j := kp1166) hI w1165 v1 (by simp [Node.children])
+  obtain ⟨kp1168, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1171 := valid_of_view (j := kp1168) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1172, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1175 := valid_of_view (j := kp1172) hI w1171 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1170 := valid_of_view (j := __eo_x1) hI w1165 v1 (by simp [Node.children])
-  have w1171 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1176 := valid_of_view (j := __eo_x1) hI w1171 v1 (by simp [Node.children])
+  have w1177 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1170, w1171, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1176, w1177, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_90_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_90 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsle) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1162, __eo_x2, v0, e1163, e1164⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1166, __eo_x1, v1, e1167, e1168⟩ := decode_Apply_inv hI e1163
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsle)) (d := σ.decode) hI rfl e1167
+  obtain ⟨kp1168, __eo_x2, v0, e1169, e1170⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1172, __eo_x1, v1, e1173, e1174⟩ := decode_Apply_inv hI e1169
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsle)) (d := σ.decode) hI rfl e1173
   simp [m__eo_typeof_90, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_91_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -6989,24 +6994,24 @@ theorem m__eo_typeof_91_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_91 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsgt) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_91 at h
-  obtain ⟨kp1180, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1183 := valid_of_view (j := kp1180) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1184, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1187 := valid_of_view (j := kp1184) hI w1183 v1 (by simp [Node.children])
+  obtain ⟨kp1186, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1189 := valid_of_view (j := kp1186) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1190, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1193 := valid_of_view (j := kp1190) hI w1189 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1188 := valid_of_view (j := __eo_x1) hI w1183 v1 (by simp [Node.children])
-  have w1189 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1194 := valid_of_view (j := __eo_x1) hI w1189 v1 (by simp [Node.children])
+  have w1195 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1188, w1189, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1194, w1195, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_91_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_91 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsgt) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1180, __eo_x2, v0, e1181, e1182⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1184, __eo_x1, v1, e1185, e1186⟩ := decode_Apply_inv hI e1181
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsgt)) (d := σ.decode) hI rfl e1185
+  obtain ⟨kp1186, __eo_x2, v0, e1187, e1188⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1190, __eo_x1, v1, e1191, e1192⟩ := decode_Apply_inv hI e1187
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsgt)) (d := σ.decode) hI rfl e1191
   simp [m__eo_typeof_91, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_92_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7014,24 +7019,24 @@ theorem m__eo_typeof_92_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_92 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsge) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_92 at h
-  obtain ⟨kp1198, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1201 := valid_of_view (j := kp1198) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1202, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1205 := valid_of_view (j := kp1202) hI w1201 v1 (by simp [Node.children])
+  obtain ⟨kp1204, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1207 := valid_of_view (j := kp1204) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1208, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1211 := valid_of_view (j := kp1208) hI w1207 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1206 := valid_of_view (j := __eo_x1) hI w1201 v1 (by simp [Node.children])
-  have w1207 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1212 := valid_of_view (j := __eo_x1) hI w1207 v1 (by simp [Node.children])
+  have w1213 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1206, w1207, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1212, w1213, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_92_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_92 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsge) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1198, __eo_x2, v0, e1199, e1200⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1202, __eo_x1, v1, e1203, e1204⟩ := decode_Apply_inv hI e1199
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsge)) (d := σ.decode) hI rfl e1203
+  obtain ⟨kp1204, __eo_x2, v0, e1205, e1206⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1208, __eo_x1, v1, e1209, e1210⟩ := decode_Apply_inv hI e1205
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsge)) (d := σ.decode) hI rfl e1209
   simp [m__eo_typeof_92, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_93_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7039,24 +7044,24 @@ theorem m__eo_typeof_93_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_93 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvshl) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_93 at h
-  obtain ⟨kp1216, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1219 := valid_of_view (j := kp1216) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1220, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1223 := valid_of_view (j := kp1220) hI w1219 v1 (by simp [Node.children])
+  obtain ⟨kp1222, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1225 := valid_of_view (j := kp1222) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1226, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1229 := valid_of_view (j := kp1226) hI w1225 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1224 := valid_of_view (j := __eo_x1) hI w1219 v1 (by simp [Node.children])
-  have w1225 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1230 := valid_of_view (j := __eo_x1) hI w1225 v1 (by simp [Node.children])
+  have w1231 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1224, w1225, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1230, w1231, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_93_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_93 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvshl) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1216, __eo_x2, v0, e1217, e1218⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1220, __eo_x1, v1, e1221, e1222⟩ := decode_Apply_inv hI e1217
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvshl)) (d := σ.decode) hI rfl e1221
+  obtain ⟨kp1222, __eo_x2, v0, e1223, e1224⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1226, __eo_x1, v1, e1227, e1228⟩ := decode_Apply_inv hI e1223
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvshl)) (d := σ.decode) hI rfl e1227
   simp [m__eo_typeof_93, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_94_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7064,24 +7069,24 @@ theorem m__eo_typeof_94_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_94 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvlshr) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_94 at h
-  obtain ⟨kp1234, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1237 := valid_of_view (j := kp1234) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1238, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1241 := valid_of_view (j := kp1238) hI w1237 v1 (by simp [Node.children])
+  obtain ⟨kp1240, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1243 := valid_of_view (j := kp1240) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1244, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1247 := valid_of_view (j := kp1244) hI w1243 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1242 := valid_of_view (j := __eo_x1) hI w1237 v1 (by simp [Node.children])
-  have w1243 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1248 := valid_of_view (j := __eo_x1) hI w1243 v1 (by simp [Node.children])
+  have w1249 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1242, w1243, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1248, w1249, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_94_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_94 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvlshr) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1234, __eo_x2, v0, e1235, e1236⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1238, __eo_x1, v1, e1239, e1240⟩ := decode_Apply_inv hI e1235
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvlshr)) (d := σ.decode) hI rfl e1239
+  obtain ⟨kp1240, __eo_x2, v0, e1241, e1242⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1244, __eo_x1, v1, e1245, e1246⟩ := decode_Apply_inv hI e1241
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvlshr)) (d := σ.decode) hI rfl e1245
   simp [m__eo_typeof_94, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_95_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7089,24 +7094,24 @@ theorem m__eo_typeof_95_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_95 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvashr) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_95 at h
-  obtain ⟨kp1252, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1255 := valid_of_view (j := kp1252) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1256, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1259 := valid_of_view (j := kp1256) hI w1255 v1 (by simp [Node.children])
+  obtain ⟨kp1258, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1261 := valid_of_view (j := kp1258) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1262, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1265 := valid_of_view (j := kp1262) hI w1261 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1260 := valid_of_view (j := __eo_x1) hI w1255 v1 (by simp [Node.children])
-  have w1261 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1266 := valid_of_view (j := __eo_x1) hI w1261 v1 (by simp [Node.children])
+  have w1267 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1260, w1261, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1266, w1267, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_95_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_95 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvashr) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1252, __eo_x2, v0, e1253, e1254⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1256, __eo_x1, v1, e1257, e1258⟩ := decode_Apply_inv hI e1253
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvashr)) (d := σ.decode) hI rfl e1257
+  obtain ⟨kp1258, __eo_x2, v0, e1259, e1260⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1262, __eo_x1, v1, e1263, e1264⟩ := decode_Apply_inv hI e1259
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvashr)) (d := σ.decode) hI rfl e1263
   simp [m__eo_typeof_95, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_96_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7114,22 +7119,22 @@ theorem m__eo_typeof_96_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_96 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.zero_extend (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_96 at h
-  obtain ⟨kp1270, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1273 := valid_of_view (j := kp1270) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko1274, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g1275, h⟩ := kguard_some h
-  have w1277 := valid_of_view (j := __eo_x1) hI w1273 v1 (by simp [Node.children])
-  have w1278 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1276, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1279 := valid_of_view (j := kp1276) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko1280, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g1281, h⟩ := kguard_some h
+  have w1283 := valid_of_view (j := __eo_x1) hI w1279 v1 (by simp [Node.children])
+  have w1284 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1277, w1278, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1275, Node.toTerm]
+  refine ⟨w1283, w1284, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1281, Node.toTerm]
 
 theorem m__eo_typeof_96_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_96 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.zero_extend __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1270, __eo_x2, v0, e1271, e1272⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e1276⟩ := decode_UOp1_inv hI e1271
+  obtain ⟨kp1276, __eo_x2, v0, e1277, e1278⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e1282⟩ := decode_UOp1_inv hI e1277
   simp [m__eo_typeof_96, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_97_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7137,22 +7142,22 @@ theorem m__eo_typeof_97_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_97 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.sign_extend (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_97 at h
-  obtain ⟨kp1287, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1290 := valid_of_view (j := kp1287) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko1291, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g1292, h⟩ := kguard_some h
-  have w1294 := valid_of_view (j := __eo_x1) hI w1290 v1 (by simp [Node.children])
-  have w1295 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1293, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1296 := valid_of_view (j := kp1293) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko1297, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g1298, h⟩ := kguard_some h
+  have w1300 := valid_of_view (j := __eo_x1) hI w1296 v1 (by simp [Node.children])
+  have w1301 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1294, w1295, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1292, Node.toTerm]
+  refine ⟨w1300, w1301, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1298, Node.toTerm]
 
 theorem m__eo_typeof_97_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_97 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.sign_extend __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1287, __eo_x2, v0, e1288, e1289⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e1293⟩ := decode_UOp1_inv hI e1288
+  obtain ⟨kp1293, __eo_x2, v0, e1294, e1295⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e1299⟩ := decode_UOp1_inv hI e1294
   simp [m__eo_typeof_97, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_98_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7160,22 +7165,22 @@ theorem m__eo_typeof_98_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_98 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.rotate_left (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_98 at h
-  obtain ⟨kp1304, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1307 := valid_of_view (j := kp1304) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko1308, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g1309, h⟩ := kguard_some h
-  have w1311 := valid_of_view (j := __eo_x1) hI w1307 v1 (by simp [Node.children])
-  have w1312 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1310, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1313 := valid_of_view (j := kp1310) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko1314, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g1315, h⟩ := kguard_some h
+  have w1317 := valid_of_view (j := __eo_x1) hI w1313 v1 (by simp [Node.children])
+  have w1318 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1311, w1312, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1309, Node.toTerm]
+  refine ⟨w1317, w1318, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1315, Node.toTerm]
 
 theorem m__eo_typeof_98_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_98 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.rotate_left __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1304, __eo_x2, v0, e1305, e1306⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e1310⟩ := decode_UOp1_inv hI e1305
+  obtain ⟨kp1310, __eo_x2, v0, e1311, e1312⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e1316⟩ := decode_UOp1_inv hI e1311
   simp [m__eo_typeof_98, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_99_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7183,22 +7188,22 @@ theorem m__eo_typeof_99_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_
     (h : m__eo_typeof_99 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.rotate_right (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_99 at h
-  obtain ⟨kp1321, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1324 := valid_of_view (j := kp1321) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko1325, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g1326, h⟩ := kguard_some h
-  have w1328 := valid_of_view (j := __eo_x1) hI w1324 v1 (by simp [Node.children])
-  have w1329 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1327, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1330 := valid_of_view (j := kp1327) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko1331, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g1332, h⟩ := kguard_some h
+  have w1334 := valid_of_view (j := __eo_x1) hI w1330 v1 (by simp [Node.children])
+  have w1335 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1328, w1329, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1326, Node.toTerm]
+  refine ⟨w1334, w1335, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1332, Node.toTerm]
 
 theorem m__eo_typeof_99_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_99 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.rotate_right __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1321, __eo_x2, v0, e1322, e1323⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e1327⟩ := decode_UOp1_inv hI e1322
+  obtain ⟨kp1327, __eo_x2, v0, e1328, e1329⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e1333⟩ := decode_UOp1_inv hI e1328
   simp [m__eo_typeof_99, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_100_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -7206,28 +7211,28 @@ theorem m__eo_typeof_100_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_100 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.bvite) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_100 at h
-  obtain ⟨kp1338, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1341 := valid_of_view (j := kp1338) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1342, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w1345 := valid_of_view (j := kp1342) hI w1341 v1 (by simp [Node.children])
-  obtain ⟨kp1346, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w1349 := valid_of_view (j := kp1346) hI w1345 v2 (by simp [Node.children])
+  obtain ⟨kp1344, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w1347 := valid_of_view (j := kp1344) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1348, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w1351 := valid_of_view (j := kp1348) hI w1347 v1 (by simp [Node.children])
+  obtain ⟨kp1352, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w1355 := valid_of_view (j := kp1352) hI w1351 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1350 := valid_of_view (j := __eo_x1) hI w1345 v2 (by simp [Node.children])
-  have w1351 := valid_of_view (j := __eo_x2) hI w1341 v1 (by simp [Node.children])
-  have w1352 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w1356 := valid_of_view (j := __eo_x1) hI w1351 v2 (by simp [Node.children])
+  have w1357 := valid_of_view (j := __eo_x2) hI w1347 v1 (by simp [Node.children])
+  have w1358 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1350, w1351, w1352, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1356, w1357, w1358, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_100_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_100 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.bvite) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1338, __eo_x3, v0, e1339, e1340⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1342, __eo_x2, v1, e1343, e1344⟩ := decode_Apply_inv hI e1339
-  obtain ⟨kp1346, __eo_x1, v2, e1347, e1348⟩ := decode_Apply_inv hI e1343
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.bvite)) (d := σ.decode) hI rfl e1347
+  obtain ⟨kp1344, __eo_x3, v0, e1345, e1346⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1348, __eo_x2, v1, e1349, e1350⟩ := decode_Apply_inv hI e1345
+  obtain ⟨kp1352, __eo_x1, v2, e1353, e1354⟩ := decode_Apply_inv hI e1349
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.bvite)) (d := σ.decode) hI rfl e1353
   simp [m__eo_typeof_100, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_101_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7235,24 +7240,24 @@ theorem m__eo_typeof_101_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_101 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvuaddo) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_101 at h
-  obtain ⟨kp1365, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1368 := valid_of_view (j := kp1365) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1369, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1372 := valid_of_view (j := kp1369) hI w1368 v1 (by simp [Node.children])
+  obtain ⟨kp1371, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1374 := valid_of_view (j := kp1371) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1375, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1378 := valid_of_view (j := kp1375) hI w1374 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1373 := valid_of_view (j := __eo_x1) hI w1368 v1 (by simp [Node.children])
-  have w1374 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1379 := valid_of_view (j := __eo_x1) hI w1374 v1 (by simp [Node.children])
+  have w1380 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1373, w1374, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1379, w1380, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_101_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_101 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvuaddo) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1365, __eo_x2, v0, e1366, e1367⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1369, __eo_x1, v1, e1370, e1371⟩ := decode_Apply_inv hI e1366
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvuaddo)) (d := σ.decode) hI rfl e1370
+  obtain ⟨kp1371, __eo_x2, v0, e1372, e1373⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1375, __eo_x1, v1, e1376, e1377⟩ := decode_Apply_inv hI e1372
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvuaddo)) (d := σ.decode) hI rfl e1376
   simp [m__eo_typeof_101, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_102_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7260,20 +7265,20 @@ theorem m__eo_typeof_102_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_102 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvnego) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_102 at h
-  obtain ⟨kp1383, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1386 := valid_of_view (j := kp1383) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1389, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1392 := valid_of_view (j := kp1389) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1387 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1393 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1387, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1393, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_102_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_102 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvnego) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1383, __eo_x1, v0, e1384, e1385⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvnego)) (d := σ.decode) hI rfl e1384
+  obtain ⟨kp1389, __eo_x1, v0, e1390, e1391⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvnego)) (d := σ.decode) hI rfl e1390
   simp [m__eo_typeof_102, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_103_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7281,24 +7286,24 @@ theorem m__eo_typeof_103_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_103 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsaddo) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_103 at h
-  obtain ⟨kp1392, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1395 := valid_of_view (j := kp1392) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1396, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1399 := valid_of_view (j := kp1396) hI w1395 v1 (by simp [Node.children])
+  obtain ⟨kp1398, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1401 := valid_of_view (j := kp1398) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1402, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1405 := valid_of_view (j := kp1402) hI w1401 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1400 := valid_of_view (j := __eo_x1) hI w1395 v1 (by simp [Node.children])
-  have w1401 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1406 := valid_of_view (j := __eo_x1) hI w1401 v1 (by simp [Node.children])
+  have w1407 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1400, w1401, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1406, w1407, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_103_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_103 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsaddo) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1392, __eo_x2, v0, e1393, e1394⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1396, __eo_x1, v1, e1397, e1398⟩ := decode_Apply_inv hI e1393
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsaddo)) (d := σ.decode) hI rfl e1397
+  obtain ⟨kp1398, __eo_x2, v0, e1399, e1400⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1402, __eo_x1, v1, e1403, e1404⟩ := decode_Apply_inv hI e1399
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsaddo)) (d := σ.decode) hI rfl e1403
   simp [m__eo_typeof_103, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_104_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7306,24 +7311,24 @@ theorem m__eo_typeof_104_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_104 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvumulo) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_104 at h
-  obtain ⟨kp1410, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1413 := valid_of_view (j := kp1410) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1414, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1417 := valid_of_view (j := kp1414) hI w1413 v1 (by simp [Node.children])
+  obtain ⟨kp1416, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1419 := valid_of_view (j := kp1416) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1420, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1423 := valid_of_view (j := kp1420) hI w1419 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1418 := valid_of_view (j := __eo_x1) hI w1413 v1 (by simp [Node.children])
-  have w1419 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1424 := valid_of_view (j := __eo_x1) hI w1419 v1 (by simp [Node.children])
+  have w1425 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1418, w1419, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1424, w1425, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_104_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_104 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvumulo) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1410, __eo_x2, v0, e1411, e1412⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1414, __eo_x1, v1, e1415, e1416⟩ := decode_Apply_inv hI e1411
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvumulo)) (d := σ.decode) hI rfl e1415
+  obtain ⟨kp1416, __eo_x2, v0, e1417, e1418⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1420, __eo_x1, v1, e1421, e1422⟩ := decode_Apply_inv hI e1417
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvumulo)) (d := σ.decode) hI rfl e1421
   simp [m__eo_typeof_104, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_105_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7331,24 +7336,24 @@ theorem m__eo_typeof_105_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_105 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsmulo) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_105 at h
-  obtain ⟨kp1428, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1431 := valid_of_view (j := kp1428) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1432, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1435 := valid_of_view (j := kp1432) hI w1431 v1 (by simp [Node.children])
+  obtain ⟨kp1434, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1437 := valid_of_view (j := kp1434) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1438, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1441 := valid_of_view (j := kp1438) hI w1437 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1436 := valid_of_view (j := __eo_x1) hI w1431 v1 (by simp [Node.children])
-  have w1437 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1442 := valid_of_view (j := __eo_x1) hI w1437 v1 (by simp [Node.children])
+  have w1443 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1436, w1437, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1442, w1443, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_105_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_105 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsmulo) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1428, __eo_x2, v0, e1429, e1430⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1432, __eo_x1, v1, e1433, e1434⟩ := decode_Apply_inv hI e1429
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsmulo)) (d := σ.decode) hI rfl e1433
+  obtain ⟨kp1434, __eo_x2, v0, e1435, e1436⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1438, __eo_x1, v1, e1439, e1440⟩ := decode_Apply_inv hI e1435
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsmulo)) (d := σ.decode) hI rfl e1439
   simp [m__eo_typeof_105, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_106_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7356,24 +7361,24 @@ theorem m__eo_typeof_106_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_106 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvusubo) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_106 at h
-  obtain ⟨kp1446, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1449 := valid_of_view (j := kp1446) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1450, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1453 := valid_of_view (j := kp1450) hI w1449 v1 (by simp [Node.children])
+  obtain ⟨kp1452, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1455 := valid_of_view (j := kp1452) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1456, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1459 := valid_of_view (j := kp1456) hI w1455 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1454 := valid_of_view (j := __eo_x1) hI w1449 v1 (by simp [Node.children])
-  have w1455 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1460 := valid_of_view (j := __eo_x1) hI w1455 v1 (by simp [Node.children])
+  have w1461 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1454, w1455, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1460, w1461, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_106_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_106 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvusubo) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1446, __eo_x2, v0, e1447, e1448⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1450, __eo_x1, v1, e1451, e1452⟩ := decode_Apply_inv hI e1447
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvusubo)) (d := σ.decode) hI rfl e1451
+  obtain ⟨kp1452, __eo_x2, v0, e1453, e1454⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1456, __eo_x1, v1, e1457, e1458⟩ := decode_Apply_inv hI e1453
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvusubo)) (d := σ.decode) hI rfl e1457
   simp [m__eo_typeof_106, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_107_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7381,24 +7386,24 @@ theorem m__eo_typeof_107_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_107 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvssubo) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_107 at h
-  obtain ⟨kp1464, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1467 := valid_of_view (j := kp1464) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1468, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1471 := valid_of_view (j := kp1468) hI w1467 v1 (by simp [Node.children])
+  obtain ⟨kp1470, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1473 := valid_of_view (j := kp1470) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1474, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1477 := valid_of_view (j := kp1474) hI w1473 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1472 := valid_of_view (j := __eo_x1) hI w1467 v1 (by simp [Node.children])
-  have w1473 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1478 := valid_of_view (j := __eo_x1) hI w1473 v1 (by simp [Node.children])
+  have w1479 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1472, w1473, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1478, w1479, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_107_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_107 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvssubo) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1464, __eo_x2, v0, e1465, e1466⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1468, __eo_x1, v1, e1469, e1470⟩ := decode_Apply_inv hI e1465
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvssubo)) (d := σ.decode) hI rfl e1469
+  obtain ⟨kp1470, __eo_x2, v0, e1471, e1472⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1474, __eo_x1, v1, e1475, e1476⟩ := decode_Apply_inv hI e1471
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvssubo)) (d := σ.decode) hI rfl e1475
   simp [m__eo_typeof_107, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_108_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7406,24 +7411,24 @@ theorem m__eo_typeof_108_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_108 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsdivo) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_108 at h
-  obtain ⟨kp1482, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1485 := valid_of_view (j := kp1482) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1486, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1489 := valid_of_view (j := kp1486) hI w1485 v1 (by simp [Node.children])
+  obtain ⟨kp1488, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1491 := valid_of_view (j := kp1488) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1492, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1495 := valid_of_view (j := kp1492) hI w1491 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1490 := valid_of_view (j := __eo_x1) hI w1485 v1 (by simp [Node.children])
-  have w1491 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1496 := valid_of_view (j := __eo_x1) hI w1491 v1 (by simp [Node.children])
+  have w1497 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1490, w1491, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1496, w1497, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_108_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_108 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsdivo) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1482, __eo_x2, v0, e1483, e1484⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1486, __eo_x1, v1, e1487, e1488⟩ := decode_Apply_inv hI e1483
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsdivo)) (d := σ.decode) hI rfl e1487
+  obtain ⟨kp1488, __eo_x2, v0, e1489, e1490⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1492, __eo_x1, v1, e1493, e1494⟩ := decode_Apply_inv hI e1489
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsdivo)) (d := σ.decode) hI rfl e1493
   simp [m__eo_typeof_108, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_109_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7431,24 +7436,24 @@ theorem m__eo_typeof_109_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_109 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvultbv) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_109 at h
-  obtain ⟨kp1500, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1503 := valid_of_view (j := kp1500) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1504, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1507 := valid_of_view (j := kp1504) hI w1503 v1 (by simp [Node.children])
+  obtain ⟨kp1506, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1509 := valid_of_view (j := kp1506) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1510, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1513 := valid_of_view (j := kp1510) hI w1509 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1508 := valid_of_view (j := __eo_x1) hI w1503 v1 (by simp [Node.children])
-  have w1509 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1514 := valid_of_view (j := __eo_x1) hI w1509 v1 (by simp [Node.children])
+  have w1515 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1508, w1509, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1514, w1515, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_109_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_109 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvultbv) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1500, __eo_x2, v0, e1501, e1502⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1504, __eo_x1, v1, e1505, e1506⟩ := decode_Apply_inv hI e1501
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvultbv)) (d := σ.decode) hI rfl e1505
+  obtain ⟨kp1506, __eo_x2, v0, e1507, e1508⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1510, __eo_x1, v1, e1511, e1512⟩ := decode_Apply_inv hI e1507
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvultbv)) (d := σ.decode) hI rfl e1511
   simp [m__eo_typeof_109, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_110_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7456,24 +7461,24 @@ theorem m__eo_typeof_110_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_110 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsltbv) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_110 at h
-  obtain ⟨kp1518, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1521 := valid_of_view (j := kp1518) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1522, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1525 := valid_of_view (j := kp1522) hI w1521 v1 (by simp [Node.children])
+  obtain ⟨kp1524, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1527 := valid_of_view (j := kp1524) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1528, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1531 := valid_of_view (j := kp1528) hI w1527 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1526 := valid_of_view (j := __eo_x1) hI w1521 v1 (by simp [Node.children])
-  have w1527 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1532 := valid_of_view (j := __eo_x1) hI w1527 v1 (by simp [Node.children])
+  have w1533 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1526, w1527, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1532, w1533, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_110_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_110 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsltbv) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1518, __eo_x2, v0, e1519, e1520⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1522, __eo_x1, v1, e1523, e1524⟩ := decode_Apply_inv hI e1519
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsltbv)) (d := σ.decode) hI rfl e1523
+  obtain ⟨kp1524, __eo_x2, v0, e1525, e1526⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1528, __eo_x1, v1, e1529, e1530⟩ := decode_Apply_inv hI e1525
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsltbv)) (d := σ.decode) hI rfl e1529
   simp [m__eo_typeof_110, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_111_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7481,20 +7486,20 @@ theorem m__eo_typeof_111_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_111 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvredand) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_111 at h
-  obtain ⟨kp1536, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1539 := valid_of_view (j := kp1536) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1542, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1545 := valid_of_view (j := kp1542) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1540 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1546 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1540, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1546, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_111_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_111 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvredand) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1536, __eo_x1, v0, e1537, e1538⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvredand)) (d := σ.decode) hI rfl e1537
+  obtain ⟨kp1542, __eo_x1, v0, e1543, e1544⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvredand)) (d := σ.decode) hI rfl e1543
   simp [m__eo_typeof_111, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_112_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7502,20 +7507,20 @@ theorem m__eo_typeof_112_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_112 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvredor) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_112 at h
-  obtain ⟨kp1545, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1548 := valid_of_view (j := kp1545) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1551, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1554 := valid_of_view (j := kp1551) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1549 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1555 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1549, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1555, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_112_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_112 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvredor) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1545, __eo_x1, v0, e1546, e1547⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvredor)) (d := σ.decode) hI rfl e1546
+  obtain ⟨kp1551, __eo_x1, v0, e1552, e1553⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvredor)) (d := σ.decode) hI rfl e1552
   simp [m__eo_typeof_112, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_113_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7523,22 +7528,22 @@ theorem m__eo_typeof_113_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_113 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1._at_bit (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_113 at h
-  obtain ⟨kp1554, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1557 := valid_of_view (j := kp1554) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko1558, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g1559, h⟩ := kguard_some h
-  have w1561 := valid_of_view (j := __eo_x1) hI w1557 v1 (by simp [Node.children])
-  have w1562 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1560, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1563 := valid_of_view (j := kp1560) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko1564, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g1565, h⟩ := kguard_some h
+  have w1567 := valid_of_view (j := __eo_x1) hI w1563 v1 (by simp [Node.children])
+  have w1568 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1561, w1562, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1559, Node.toTerm]
+  refine ⟨w1567, w1568, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1565, Node.toTerm]
 
 theorem m__eo_typeof_113_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_113 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1._at_bit __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1554, __eo_x2, v0, e1555, e1556⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e1560⟩ := decode_UOp1_inv hI e1555
+  obtain ⟨kp1560, __eo_x2, v0, e1561, e1562⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e1566⟩ := decode_UOp1_inv hI e1561
   simp [m__eo_typeof_113, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_114_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7546,24 +7551,24 @@ theorem m__eo_typeof_114_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_114 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_from_bools) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_114 at h
-  obtain ⟨kp1571, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1574 := valid_of_view (j := kp1571) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1575, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1578 := valid_of_view (j := kp1575) hI w1574 v1 (by simp [Node.children])
+  obtain ⟨kp1577, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1580 := valid_of_view (j := kp1577) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1581, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1584 := valid_of_view (j := kp1581) hI w1580 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1579 := valid_of_view (j := __eo_x1) hI w1574 v1 (by simp [Node.children])
-  have w1580 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1585 := valid_of_view (j := __eo_x1) hI w1580 v1 (by simp [Node.children])
+  have w1586 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1579, w1580, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1585, w1586, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_114_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_114 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_from_bools) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1571, __eo_x2, v0, e1572, e1573⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1575, __eo_x1, v1, e1576, e1577⟩ := decode_Apply_inv hI e1572
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_from_bools)) (d := σ.decode) hI rfl e1576
+  obtain ⟨kp1577, __eo_x2, v0, e1578, e1579⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1581, __eo_x1, v1, e1582, e1583⟩ := decode_Apply_inv hI e1578
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_from_bools)) (d := σ.decode) hI rfl e1582
   simp [m__eo_typeof_114, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_115_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -7586,18 +7591,18 @@ theorem m__eo_typeof_116_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_116 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.UOp1 UserOp1.seq_empty (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_116 at h
-  obtain ⟨ko1589, __eo_x1, v0, h⟩ := m_UOp1_some h
-  obtain ⟨g1590, h⟩ := kguard_some h
-  have w1592 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko1595, __eo_x1, v0, h⟩ := m_UOp1_some h
+  obtain ⟨g1596, h⟩ := kguard_some h
+  have w1598 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1592, ?_⟩ <;> simp only [decode_of_view hI v0, g1590, Node.toTerm]
+  refine ⟨w1598, ?_⟩ <;> simp only [decode_of_view hI v0, g1596, Node.toTerm]
 
 theorem m__eo_typeof_116_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_116 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.UOp1 UserOp1.seq_empty __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨__eo_x1, v0, e1591⟩ := decode_UOp1_inv hI eq1
+  obtain ⟨__eo_x1, v0, e1597⟩ := decode_UOp1_inv hI eq1
   simp [m__eo_typeof_116, kguard, m_UOp1_of_view v0] at h
 
 theorem m__eo_typeof_117_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7605,20 +7610,20 @@ theorem m__eo_typeof_117_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_117 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_len) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_117 at h
-  obtain ⟨kp1597, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1600 := valid_of_view (j := kp1597) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1603, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1606 := valid_of_view (j := kp1603) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1601 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1607 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1601, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1607, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_117_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_117 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_len) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1597, __eo_x1, v0, e1598, e1599⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_len)) (d := σ.decode) hI rfl e1598
+  obtain ⟨kp1603, __eo_x1, v0, e1604, e1605⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_len)) (d := σ.decode) hI rfl e1604
   simp [m__eo_typeof_117, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_118_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7626,24 +7631,24 @@ theorem m__eo_typeof_118_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_118 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_concat) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_118 at h
-  obtain ⟨kp1606, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1609 := valid_of_view (j := kp1606) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1610, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1613 := valid_of_view (j := kp1610) hI w1609 v1 (by simp [Node.children])
+  obtain ⟨kp1612, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1615 := valid_of_view (j := kp1612) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1616, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1619 := valid_of_view (j := kp1616) hI w1615 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1614 := valid_of_view (j := __eo_x1) hI w1609 v1 (by simp [Node.children])
-  have w1615 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1620 := valid_of_view (j := __eo_x1) hI w1615 v1 (by simp [Node.children])
+  have w1621 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1614, w1615, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1620, w1621, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_118_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_118 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_concat) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1606, __eo_x2, v0, e1607, e1608⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1610, __eo_x1, v1, e1611, e1612⟩ := decode_Apply_inv hI e1607
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_concat)) (d := σ.decode) hI rfl e1611
+  obtain ⟨kp1612, __eo_x2, v0, e1613, e1614⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1616, __eo_x1, v1, e1617, e1618⟩ := decode_Apply_inv hI e1613
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_concat)) (d := σ.decode) hI rfl e1617
   simp [m__eo_typeof_118, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_119_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -7651,28 +7656,28 @@ theorem m__eo_typeof_119_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_119 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_substr) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_119 at h
-  obtain ⟨kp1624, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1627 := valid_of_view (j := kp1624) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1628, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w1631 := valid_of_view (j := kp1628) hI w1627 v1 (by simp [Node.children])
-  obtain ⟨kp1632, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w1635 := valid_of_view (j := kp1632) hI w1631 v2 (by simp [Node.children])
+  obtain ⟨kp1630, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w1633 := valid_of_view (j := kp1630) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1634, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w1637 := valid_of_view (j := kp1634) hI w1633 v1 (by simp [Node.children])
+  obtain ⟨kp1638, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w1641 := valid_of_view (j := kp1638) hI w1637 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1636 := valid_of_view (j := __eo_x1) hI w1631 v2 (by simp [Node.children])
-  have w1637 := valid_of_view (j := __eo_x2) hI w1627 v1 (by simp [Node.children])
-  have w1638 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w1642 := valid_of_view (j := __eo_x1) hI w1637 v2 (by simp [Node.children])
+  have w1643 := valid_of_view (j := __eo_x2) hI w1633 v1 (by simp [Node.children])
+  have w1644 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1636, w1637, w1638, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1642, w1643, w1644, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_119_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_119 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_substr) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1624, __eo_x3, v0, e1625, e1626⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1628, __eo_x2, v1, e1629, e1630⟩ := decode_Apply_inv hI e1625
-  obtain ⟨kp1632, __eo_x1, v2, e1633, e1634⟩ := decode_Apply_inv hI e1629
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_substr)) (d := σ.decode) hI rfl e1633
+  obtain ⟨kp1630, __eo_x3, v0, e1631, e1632⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1634, __eo_x2, v1, e1635, e1636⟩ := decode_Apply_inv hI e1631
+  obtain ⟨kp1638, __eo_x1, v2, e1639, e1640⟩ := decode_Apply_inv hI e1635
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_substr)) (d := σ.decode) hI rfl e1639
   simp [m__eo_typeof_119, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_120_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7680,24 +7685,24 @@ theorem m__eo_typeof_120_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_120 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_contains) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_120 at h
-  obtain ⟨kp1651, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1654 := valid_of_view (j := kp1651) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1655, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1658 := valid_of_view (j := kp1655) hI w1654 v1 (by simp [Node.children])
+  obtain ⟨kp1657, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1660 := valid_of_view (j := kp1657) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1661, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1664 := valid_of_view (j := kp1661) hI w1660 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1659 := valid_of_view (j := __eo_x1) hI w1654 v1 (by simp [Node.children])
-  have w1660 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1665 := valid_of_view (j := __eo_x1) hI w1660 v1 (by simp [Node.children])
+  have w1666 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1659, w1660, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1665, w1666, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_120_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_120 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_contains) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1651, __eo_x2, v0, e1652, e1653⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1655, __eo_x1, v1, e1656, e1657⟩ := decode_Apply_inv hI e1652
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_contains)) (d := σ.decode) hI rfl e1656
+  obtain ⟨kp1657, __eo_x2, v0, e1658, e1659⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1661, __eo_x1, v1, e1662, e1663⟩ := decode_Apply_inv hI e1658
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_contains)) (d := σ.decode) hI rfl e1662
   simp [m__eo_typeof_120, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_121_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -7705,28 +7710,28 @@ theorem m__eo_typeof_121_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_121 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_replace) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_121 at h
-  obtain ⟨kp1669, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1672 := valid_of_view (j := kp1669) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1673, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w1676 := valid_of_view (j := kp1673) hI w1672 v1 (by simp [Node.children])
-  obtain ⟨kp1677, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w1680 := valid_of_view (j := kp1677) hI w1676 v2 (by simp [Node.children])
+  obtain ⟨kp1675, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w1678 := valid_of_view (j := kp1675) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1679, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w1682 := valid_of_view (j := kp1679) hI w1678 v1 (by simp [Node.children])
+  obtain ⟨kp1683, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w1686 := valid_of_view (j := kp1683) hI w1682 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1681 := valid_of_view (j := __eo_x1) hI w1676 v2 (by simp [Node.children])
-  have w1682 := valid_of_view (j := __eo_x2) hI w1672 v1 (by simp [Node.children])
-  have w1683 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w1687 := valid_of_view (j := __eo_x1) hI w1682 v2 (by simp [Node.children])
+  have w1688 := valid_of_view (j := __eo_x2) hI w1678 v1 (by simp [Node.children])
+  have w1689 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1681, w1682, w1683, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1687, w1688, w1689, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_121_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_121 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_replace) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1669, __eo_x3, v0, e1670, e1671⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1673, __eo_x2, v1, e1674, e1675⟩ := decode_Apply_inv hI e1670
-  obtain ⟨kp1677, __eo_x1, v2, e1678, e1679⟩ := decode_Apply_inv hI e1674
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_replace)) (d := σ.decode) hI rfl e1678
+  obtain ⟨kp1675, __eo_x3, v0, e1676, e1677⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1679, __eo_x2, v1, e1680, e1681⟩ := decode_Apply_inv hI e1676
+  obtain ⟨kp1683, __eo_x1, v2, e1684, e1685⟩ := decode_Apply_inv hI e1680
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_replace)) (d := σ.decode) hI rfl e1684
   simp [m__eo_typeof_121, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_122_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -7734,28 +7739,28 @@ theorem m__eo_typeof_122_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_122 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_indexof) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_122 at h
-  obtain ⟨kp1696, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1699 := valid_of_view (j := kp1696) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1700, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w1703 := valid_of_view (j := kp1700) hI w1699 v1 (by simp [Node.children])
-  obtain ⟨kp1704, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w1707 := valid_of_view (j := kp1704) hI w1703 v2 (by simp [Node.children])
+  obtain ⟨kp1702, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w1705 := valid_of_view (j := kp1702) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1706, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w1709 := valid_of_view (j := kp1706) hI w1705 v1 (by simp [Node.children])
+  obtain ⟨kp1710, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w1713 := valid_of_view (j := kp1710) hI w1709 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1708 := valid_of_view (j := __eo_x1) hI w1703 v2 (by simp [Node.children])
-  have w1709 := valid_of_view (j := __eo_x2) hI w1699 v1 (by simp [Node.children])
-  have w1710 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w1714 := valid_of_view (j := __eo_x1) hI w1709 v2 (by simp [Node.children])
+  have w1715 := valid_of_view (j := __eo_x2) hI w1705 v1 (by simp [Node.children])
+  have w1716 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1708, w1709, w1710, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1714, w1715, w1716, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_122_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_122 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_indexof) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1696, __eo_x3, v0, e1697, e1698⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1700, __eo_x2, v1, e1701, e1702⟩ := decode_Apply_inv hI e1697
-  obtain ⟨kp1704, __eo_x1, v2, e1705, e1706⟩ := decode_Apply_inv hI e1701
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_indexof)) (d := σ.decode) hI rfl e1705
+  obtain ⟨kp1702, __eo_x3, v0, e1703, e1704⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1706, __eo_x2, v1, e1707, e1708⟩ := decode_Apply_inv hI e1703
+  obtain ⟨kp1710, __eo_x1, v2, e1711, e1712⟩ := decode_Apply_inv hI e1707
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_indexof)) (d := σ.decode) hI rfl e1711
   simp [m__eo_typeof_122, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_123_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7763,24 +7768,24 @@ theorem m__eo_typeof_123_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_123 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_at) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_123 at h
-  obtain ⟨kp1723, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1726 := valid_of_view (j := kp1723) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1727, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1730 := valid_of_view (j := kp1727) hI w1726 v1 (by simp [Node.children])
+  obtain ⟨kp1729, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1732 := valid_of_view (j := kp1729) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1733, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1736 := valid_of_view (j := kp1733) hI w1732 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1731 := valid_of_view (j := __eo_x1) hI w1726 v1 (by simp [Node.children])
-  have w1732 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1737 := valid_of_view (j := __eo_x1) hI w1732 v1 (by simp [Node.children])
+  have w1738 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1731, w1732, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1737, w1738, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_123_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_123 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_at) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1723, __eo_x2, v0, e1724, e1725⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1727, __eo_x1, v1, e1728, e1729⟩ := decode_Apply_inv hI e1724
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_at)) (d := σ.decode) hI rfl e1728
+  obtain ⟨kp1729, __eo_x2, v0, e1730, e1731⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1733, __eo_x1, v1, e1734, e1735⟩ := decode_Apply_inv hI e1730
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_at)) (d := σ.decode) hI rfl e1734
   simp [m__eo_typeof_123, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_124_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7788,24 +7793,24 @@ theorem m__eo_typeof_124_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_124 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_prefixof) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_124 at h
-  obtain ⟨kp1741, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1744 := valid_of_view (j := kp1741) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1745, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1748 := valid_of_view (j := kp1745) hI w1744 v1 (by simp [Node.children])
+  obtain ⟨kp1747, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1750 := valid_of_view (j := kp1747) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1751, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1754 := valid_of_view (j := kp1751) hI w1750 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1749 := valid_of_view (j := __eo_x1) hI w1744 v1 (by simp [Node.children])
-  have w1750 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1755 := valid_of_view (j := __eo_x1) hI w1750 v1 (by simp [Node.children])
+  have w1756 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1749, w1750, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1755, w1756, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_124_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_124 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_prefixof) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1741, __eo_x2, v0, e1742, e1743⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1745, __eo_x1, v1, e1746, e1747⟩ := decode_Apply_inv hI e1742
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_prefixof)) (d := σ.decode) hI rfl e1746
+  obtain ⟨kp1747, __eo_x2, v0, e1748, e1749⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1751, __eo_x1, v1, e1752, e1753⟩ := decode_Apply_inv hI e1748
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_prefixof)) (d := σ.decode) hI rfl e1752
   simp [m__eo_typeof_124, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_125_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -7813,24 +7818,24 @@ theorem m__eo_typeof_125_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_125 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_suffixof) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_125 at h
-  obtain ⟨kp1759, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1762 := valid_of_view (j := kp1759) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1763, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1766 := valid_of_view (j := kp1763) hI w1762 v1 (by simp [Node.children])
+  obtain ⟨kp1765, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1768 := valid_of_view (j := kp1765) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1769, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1772 := valid_of_view (j := kp1769) hI w1768 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1767 := valid_of_view (j := __eo_x1) hI w1762 v1 (by simp [Node.children])
-  have w1768 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1773 := valid_of_view (j := __eo_x1) hI w1768 v1 (by simp [Node.children])
+  have w1774 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1767, w1768, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1773, w1774, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_125_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_125 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_suffixof) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1759, __eo_x2, v0, e1760, e1761⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1763, __eo_x1, v1, e1764, e1765⟩ := decode_Apply_inv hI e1760
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_suffixof)) (d := σ.decode) hI rfl e1764
+  obtain ⟨kp1765, __eo_x2, v0, e1766, e1767⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1769, __eo_x1, v1, e1770, e1771⟩ := decode_Apply_inv hI e1766
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_suffixof)) (d := σ.decode) hI rfl e1770
   simp [m__eo_typeof_125, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_126_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7838,20 +7843,20 @@ theorem m__eo_typeof_126_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_126 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_rev) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_126 at h
-  obtain ⟨kp1777, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1780 := valid_of_view (j := kp1777) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1783, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1786 := valid_of_view (j := kp1783) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1781 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1787 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1781, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1787, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_126_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_126 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_rev) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1777, __eo_x1, v0, e1778, e1779⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_rev)) (d := σ.decode) hI rfl e1778
+  obtain ⟨kp1783, __eo_x1, v0, e1784, e1785⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_rev)) (d := σ.decode) hI rfl e1784
   simp [m__eo_typeof_126, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_127_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -7859,28 +7864,28 @@ theorem m__eo_typeof_127_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_127 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_update) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_127 at h
-  obtain ⟨kp1786, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1789 := valid_of_view (j := kp1786) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1790, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w1793 := valid_of_view (j := kp1790) hI w1789 v1 (by simp [Node.children])
-  obtain ⟨kp1794, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w1797 := valid_of_view (j := kp1794) hI w1793 v2 (by simp [Node.children])
+  obtain ⟨kp1792, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w1795 := valid_of_view (j := kp1792) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1796, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w1799 := valid_of_view (j := kp1796) hI w1795 v1 (by simp [Node.children])
+  obtain ⟨kp1800, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w1803 := valid_of_view (j := kp1800) hI w1799 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1798 := valid_of_view (j := __eo_x1) hI w1793 v2 (by simp [Node.children])
-  have w1799 := valid_of_view (j := __eo_x2) hI w1789 v1 (by simp [Node.children])
-  have w1800 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w1804 := valid_of_view (j := __eo_x1) hI w1799 v2 (by simp [Node.children])
+  have w1805 := valid_of_view (j := __eo_x2) hI w1795 v1 (by simp [Node.children])
+  have w1806 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1798, w1799, w1800, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1804, w1805, w1806, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_127_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_127 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_update) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1786, __eo_x3, v0, e1787, e1788⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1790, __eo_x2, v1, e1791, e1792⟩ := decode_Apply_inv hI e1787
-  obtain ⟨kp1794, __eo_x1, v2, e1795, e1796⟩ := decode_Apply_inv hI e1791
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_update)) (d := σ.decode) hI rfl e1795
+  obtain ⟨kp1792, __eo_x3, v0, e1793, e1794⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1796, __eo_x2, v1, e1797, e1798⟩ := decode_Apply_inv hI e1793
+  obtain ⟨kp1800, __eo_x1, v2, e1801, e1802⟩ := decode_Apply_inv hI e1797
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_update)) (d := σ.decode) hI rfl e1801
   simp [m__eo_typeof_127, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_128_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7888,20 +7893,20 @@ theorem m__eo_typeof_128_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_128 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_lower) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_128 at h
-  obtain ⟨kp1813, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1816 := valid_of_view (j := kp1813) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1819, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1822 := valid_of_view (j := kp1819) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1817 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1823 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1817, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1823, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_128_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_128 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_lower) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1813, __eo_x1, v0, e1814, e1815⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_lower)) (d := σ.decode) hI rfl e1814
+  obtain ⟨kp1819, __eo_x1, v0, e1820, e1821⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_lower)) (d := σ.decode) hI rfl e1820
   simp [m__eo_typeof_128, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_129_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7909,20 +7914,20 @@ theorem m__eo_typeof_129_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_129 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_upper) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_129 at h
-  obtain ⟨kp1822, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1825 := valid_of_view (j := kp1822) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1828, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1831 := valid_of_view (j := kp1828) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1826 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1832 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1826, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1832, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_129_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_129 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_upper) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1822, __eo_x1, v0, e1823, e1824⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_upper)) (d := σ.decode) hI rfl e1823
+  obtain ⟨kp1828, __eo_x1, v0, e1829, e1830⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_upper)) (d := σ.decode) hI rfl e1829
   simp [m__eo_typeof_129, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_130_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7930,20 +7935,20 @@ theorem m__eo_typeof_130_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_130 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_code) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_130 at h
-  obtain ⟨kp1831, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1834 := valid_of_view (j := kp1831) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1837, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1840 := valid_of_view (j := kp1837) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1835 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1841 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1835, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1841, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_130_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_130 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_code) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1831, __eo_x1, v0, e1832, e1833⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_code)) (d := σ.decode) hI rfl e1832
+  obtain ⟨kp1837, __eo_x1, v0, e1838, e1839⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_code)) (d := σ.decode) hI rfl e1838
   simp [m__eo_typeof_130, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_131_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7951,20 +7956,20 @@ theorem m__eo_typeof_131_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_131 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_from_code) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_131 at h
-  obtain ⟨kp1840, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1843 := valid_of_view (j := kp1840) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1846, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1849 := valid_of_view (j := kp1846) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1844 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1850 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1844, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1850, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_131_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_131 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_from_code) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1840, __eo_x1, v0, e1841, e1842⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_from_code)) (d := σ.decode) hI rfl e1841
+  obtain ⟨kp1846, __eo_x1, v0, e1847, e1848⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_from_code)) (d := σ.decode) hI rfl e1847
   simp [m__eo_typeof_131, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_132_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7972,20 +7977,20 @@ theorem m__eo_typeof_132_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_132 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_is_digit) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_132 at h
-  obtain ⟨kp1849, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1852 := valid_of_view (j := kp1849) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1855, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1858 := valid_of_view (j := kp1855) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1853 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1859 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1853, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1859, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_132_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_132 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_is_digit) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1849, __eo_x1, v0, e1850, e1851⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_is_digit)) (d := σ.decode) hI rfl e1850
+  obtain ⟨kp1855, __eo_x1, v0, e1856, e1857⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_is_digit)) (d := σ.decode) hI rfl e1856
   simp [m__eo_typeof_132, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_133_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -7993,20 +7998,20 @@ theorem m__eo_typeof_133_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_133 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_int) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_133 at h
-  obtain ⟨kp1858, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1861 := valid_of_view (j := kp1858) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1864, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1867 := valid_of_view (j := kp1864) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1862 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1868 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1862, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1868, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_133_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_133 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_int) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1858, __eo_x1, v0, e1859, e1860⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_int)) (d := σ.decode) hI rfl e1859
+  obtain ⟨kp1864, __eo_x1, v0, e1865, e1866⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_int)) (d := σ.decode) hI rfl e1865
   simp [m__eo_typeof_133, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_134_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -8014,20 +8019,20 @@ theorem m__eo_typeof_134_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_134 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_from_int) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_134 at h
-  obtain ⟨kp1867, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w1870 := valid_of_view (j := kp1867) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1873, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w1876 := valid_of_view (j := kp1873) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1871 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w1877 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1871, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1877, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_134_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_134 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_from_int) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp1867, __eo_x1, v0, e1868, e1869⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_from_int)) (d := σ.decode) hI rfl e1868
+  obtain ⟨kp1873, __eo_x1, v0, e1874, e1875⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_from_int)) (d := σ.decode) hI rfl e1874
   simp [m__eo_typeof_134, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_135_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8035,24 +8040,24 @@ theorem m__eo_typeof_135_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_135 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_lt) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_135 at h
-  obtain ⟨kp1876, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1879 := valid_of_view (j := kp1876) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1880, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1883 := valid_of_view (j := kp1880) hI w1879 v1 (by simp [Node.children])
+  obtain ⟨kp1882, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1885 := valid_of_view (j := kp1882) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1886, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1889 := valid_of_view (j := kp1886) hI w1885 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1884 := valid_of_view (j := __eo_x1) hI w1879 v1 (by simp [Node.children])
-  have w1885 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1890 := valid_of_view (j := __eo_x1) hI w1885 v1 (by simp [Node.children])
+  have w1891 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1884, w1885, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1890, w1891, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_135_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_135 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_lt) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1876, __eo_x2, v0, e1877, e1878⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1880, __eo_x1, v1, e1881, e1882⟩ := decode_Apply_inv hI e1877
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_lt)) (d := σ.decode) hI rfl e1881
+  obtain ⟨kp1882, __eo_x2, v0, e1883, e1884⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1886, __eo_x1, v1, e1887, e1888⟩ := decode_Apply_inv hI e1883
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_lt)) (d := σ.decode) hI rfl e1887
   simp [m__eo_typeof_135, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_136_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8060,24 +8065,24 @@ theorem m__eo_typeof_136_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_136 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_leq) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_136 at h
-  obtain ⟨kp1894, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w1897 := valid_of_view (j := kp1894) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1898, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w1901 := valid_of_view (j := kp1898) hI w1897 v1 (by simp [Node.children])
+  obtain ⟨kp1900, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w1903 := valid_of_view (j := kp1900) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1904, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w1907 := valid_of_view (j := kp1904) hI w1903 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1902 := valid_of_view (j := __eo_x1) hI w1897 v1 (by simp [Node.children])
-  have w1903 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w1908 := valid_of_view (j := __eo_x1) hI w1903 v1 (by simp [Node.children])
+  have w1909 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1902, w1903, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1908, w1909, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_136_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_136 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_leq) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp1894, __eo_x2, v0, e1895, e1896⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1898, __eo_x1, v1, e1899, e1900⟩ := decode_Apply_inv hI e1895
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_leq)) (d := σ.decode) hI rfl e1899
+  obtain ⟨kp1900, __eo_x2, v0, e1901, e1902⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1904, __eo_x1, v1, e1905, e1906⟩ := decode_Apply_inv hI e1901
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_leq)) (d := σ.decode) hI rfl e1905
   simp [m__eo_typeof_136, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_137_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8085,28 +8090,28 @@ theorem m__eo_typeof_137_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_137 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_replace_all) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_137 at h
-  obtain ⟨kp1912, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1915 := valid_of_view (j := kp1912) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1916, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w1919 := valid_of_view (j := kp1916) hI w1915 v1 (by simp [Node.children])
-  obtain ⟨kp1920, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w1923 := valid_of_view (j := kp1920) hI w1919 v2 (by simp [Node.children])
+  obtain ⟨kp1918, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w1921 := valid_of_view (j := kp1918) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1922, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w1925 := valid_of_view (j := kp1922) hI w1921 v1 (by simp [Node.children])
+  obtain ⟨kp1926, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w1929 := valid_of_view (j := kp1926) hI w1925 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1924 := valid_of_view (j := __eo_x1) hI w1919 v2 (by simp [Node.children])
-  have w1925 := valid_of_view (j := __eo_x2) hI w1915 v1 (by simp [Node.children])
-  have w1926 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w1930 := valid_of_view (j := __eo_x1) hI w1925 v2 (by simp [Node.children])
+  have w1931 := valid_of_view (j := __eo_x2) hI w1921 v1 (by simp [Node.children])
+  have w1932 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1924, w1925, w1926, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1930, w1931, w1932, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_137_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_137 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_replace_all) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1912, __eo_x3, v0, e1913, e1914⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1916, __eo_x2, v1, e1917, e1918⟩ := decode_Apply_inv hI e1913
-  obtain ⟨kp1920, __eo_x1, v2, e1921, e1922⟩ := decode_Apply_inv hI e1917
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_replace_all)) (d := σ.decode) hI rfl e1921
+  obtain ⟨kp1918, __eo_x3, v0, e1919, e1920⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1922, __eo_x2, v1, e1923, e1924⟩ := decode_Apply_inv hI e1919
+  obtain ⟨kp1926, __eo_x1, v2, e1927, e1928⟩ := decode_Apply_inv hI e1923
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_replace_all)) (d := σ.decode) hI rfl e1927
   simp [m__eo_typeof_137, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_138_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8114,28 +8119,28 @@ theorem m__eo_typeof_138_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_138 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_replace_re) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_138 at h
-  obtain ⟨kp1939, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1942 := valid_of_view (j := kp1939) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1943, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w1946 := valid_of_view (j := kp1943) hI w1942 v1 (by simp [Node.children])
-  obtain ⟨kp1947, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w1950 := valid_of_view (j := kp1947) hI w1946 v2 (by simp [Node.children])
+  obtain ⟨kp1945, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w1948 := valid_of_view (j := kp1945) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1949, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w1952 := valid_of_view (j := kp1949) hI w1948 v1 (by simp [Node.children])
+  obtain ⟨kp1953, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w1956 := valid_of_view (j := kp1953) hI w1952 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1951 := valid_of_view (j := __eo_x1) hI w1946 v2 (by simp [Node.children])
-  have w1952 := valid_of_view (j := __eo_x2) hI w1942 v1 (by simp [Node.children])
-  have w1953 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w1957 := valid_of_view (j := __eo_x1) hI w1952 v2 (by simp [Node.children])
+  have w1958 := valid_of_view (j := __eo_x2) hI w1948 v1 (by simp [Node.children])
+  have w1959 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1951, w1952, w1953, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1957, w1958, w1959, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_138_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_138 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_replace_re) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1939, __eo_x3, v0, e1940, e1941⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1943, __eo_x2, v1, e1944, e1945⟩ := decode_Apply_inv hI e1940
-  obtain ⟨kp1947, __eo_x1, v2, e1948, e1949⟩ := decode_Apply_inv hI e1944
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_replace_re)) (d := σ.decode) hI rfl e1948
+  obtain ⟨kp1945, __eo_x3, v0, e1946, e1947⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1949, __eo_x2, v1, e1950, e1951⟩ := decode_Apply_inv hI e1946
+  obtain ⟨kp1953, __eo_x1, v2, e1954, e1955⟩ := decode_Apply_inv hI e1950
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_replace_re)) (d := σ.decode) hI rfl e1954
   simp [m__eo_typeof_138, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_139_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8143,28 +8148,28 @@ theorem m__eo_typeof_139_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_139 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_replace_re_all) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_139 at h
-  obtain ⟨kp1966, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1969 := valid_of_view (j := kp1966) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1970, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w1973 := valid_of_view (j := kp1970) hI w1969 v1 (by simp [Node.children])
-  obtain ⟨kp1974, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w1977 := valid_of_view (j := kp1974) hI w1973 v2 (by simp [Node.children])
+  obtain ⟨kp1972, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w1975 := valid_of_view (j := kp1972) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1976, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w1979 := valid_of_view (j := kp1976) hI w1975 v1 (by simp [Node.children])
+  obtain ⟨kp1980, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w1983 := valid_of_view (j := kp1980) hI w1979 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1978 := valid_of_view (j := __eo_x1) hI w1973 v2 (by simp [Node.children])
-  have w1979 := valid_of_view (j := __eo_x2) hI w1969 v1 (by simp [Node.children])
-  have w1980 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w1984 := valid_of_view (j := __eo_x1) hI w1979 v2 (by simp [Node.children])
+  have w1985 := valid_of_view (j := __eo_x2) hI w1975 v1 (by simp [Node.children])
+  have w1986 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1978, w1979, w1980, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1984, w1985, w1986, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_139_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_139 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_replace_re_all) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1966, __eo_x3, v0, e1967, e1968⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1970, __eo_x2, v1, e1971, e1972⟩ := decode_Apply_inv hI e1967
-  obtain ⟨kp1974, __eo_x1, v2, e1975, e1976⟩ := decode_Apply_inv hI e1971
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_replace_re_all)) (d := σ.decode) hI rfl e1975
+  obtain ⟨kp1972, __eo_x3, v0, e1973, e1974⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1976, __eo_x2, v1, e1977, e1978⟩ := decode_Apply_inv hI e1973
+  obtain ⟨kp1980, __eo_x1, v2, e1981, e1982⟩ := decode_Apply_inv hI e1977
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_replace_re_all)) (d := σ.decode) hI rfl e1981
   simp [m__eo_typeof_139, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_140_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8172,28 +8177,28 @@ theorem m__eo_typeof_140_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_140 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_indexof_re) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_140 at h
-  obtain ⟨kp1993, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w1996 := valid_of_view (j := kp1993) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1997, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w2000 := valid_of_view (j := kp1997) hI w1996 v1 (by simp [Node.children])
-  obtain ⟨kp2001, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w2004 := valid_of_view (j := kp2001) hI w2000 v2 (by simp [Node.children])
+  obtain ⟨kp1999, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w2002 := valid_of_view (j := kp1999) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2003, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w2006 := valid_of_view (j := kp2003) hI w2002 v1 (by simp [Node.children])
+  obtain ⟨kp2007, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w2010 := valid_of_view (j := kp2007) hI w2006 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w2005 := valid_of_view (j := __eo_x1) hI w2000 v2 (by simp [Node.children])
-  have w2006 := valid_of_view (j := __eo_x2) hI w1996 v1 (by simp [Node.children])
-  have w2007 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w2011 := valid_of_view (j := __eo_x1) hI w2006 v2 (by simp [Node.children])
+  have w2012 := valid_of_view (j := __eo_x2) hI w2002 v1 (by simp [Node.children])
+  have w2013 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w2005, w2006, w2007, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w2011, w2012, w2013, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_140_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_140 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_indexof_re) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp1993, __eo_x3, v0, e1994, e1995⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1997, __eo_x2, v1, e1998, e1999⟩ := decode_Apply_inv hI e1994
-  obtain ⟨kp2001, __eo_x1, v2, e2002, e2003⟩ := decode_Apply_inv hI e1998
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_indexof_re)) (d := σ.decode) hI rfl e2002
+  obtain ⟨kp1999, __eo_x3, v0, e2000, e2001⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2003, __eo_x2, v1, e2004, e2005⟩ := decode_Apply_inv hI e2000
+  obtain ⟨kp2007, __eo_x1, v2, e2008, e2009⟩ := decode_Apply_inv hI e2004
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_indexof_re)) (d := σ.decode) hI rfl e2008
   simp [m__eo_typeof_140, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_141_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -8246,20 +8251,20 @@ theorem m__eo_typeof_144_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_144 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_re) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_144 at h
-  obtain ⟨kp2020, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2023 := valid_of_view (j := kp2020) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2026, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2029 := valid_of_view (j := kp2026) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2024 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2030 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2024, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2030, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_144_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_144 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_re) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2020, __eo_x1, v0, e2021, e2022⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_re)) (d := σ.decode) hI rfl e2021
+  obtain ⟨kp2026, __eo_x1, v0, e2027, e2028⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_re)) (d := σ.decode) hI rfl e2027
   simp [m__eo_typeof_144, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_145_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -8267,20 +8272,20 @@ theorem m__eo_typeof_145_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_145 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.re_mult) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_145 at h
-  obtain ⟨kp2029, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2032 := valid_of_view (j := kp2029) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2035, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2038 := valid_of_view (j := kp2035) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2033 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2039 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2033, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2039, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_145_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_145 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.re_mult) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2029, __eo_x1, v0, e2030, e2031⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.re_mult)) (d := σ.decode) hI rfl e2030
+  obtain ⟨kp2035, __eo_x1, v0, e2036, e2037⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.re_mult)) (d := σ.decode) hI rfl e2036
   simp [m__eo_typeof_145, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_146_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -8288,20 +8293,20 @@ theorem m__eo_typeof_146_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_146 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.re_plus) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_146 at h
-  obtain ⟨kp2038, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2041 := valid_of_view (j := kp2038) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2044, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2047 := valid_of_view (j := kp2044) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2042 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2048 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2042, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2048, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_146_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_146 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.re_plus) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2038, __eo_x1, v0, e2039, e2040⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.re_plus)) (d := σ.decode) hI rfl e2039
+  obtain ⟨kp2044, __eo_x1, v0, e2045, e2046⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.re_plus)) (d := σ.decode) hI rfl e2045
   simp [m__eo_typeof_146, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_147_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8309,22 +8314,22 @@ theorem m__eo_typeof_147_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_147 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.re_exp (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_147 at h
-  obtain ⟨kp2047, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2050 := valid_of_view (j := kp2047) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko2051, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g2052, h⟩ := kguard_some h
-  have w2054 := valid_of_view (j := __eo_x1) hI w2050 v1 (by simp [Node.children])
-  have w2055 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2053, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2056 := valid_of_view (j := kp2053) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2057, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g2058, h⟩ := kguard_some h
+  have w2060 := valid_of_view (j := __eo_x1) hI w2056 v1 (by simp [Node.children])
+  have w2061 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2054, w2055, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2052, Node.toTerm]
+  refine ⟨w2060, w2061, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2058, Node.toTerm]
 
 theorem m__eo_typeof_147_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_147 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.re_exp __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2047, __eo_x2, v0, e2048, e2049⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e2053⟩ := decode_UOp1_inv hI e2048
+  obtain ⟨kp2053, __eo_x2, v0, e2054, e2055⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e2059⟩ := decode_UOp1_inv hI e2054
   simp [m__eo_typeof_147, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_148_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -8332,20 +8337,20 @@ theorem m__eo_typeof_148_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_148 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.re_opt) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_148 at h
-  obtain ⟨kp2064, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2067 := valid_of_view (j := kp2064) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2070, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2073 := valid_of_view (j := kp2070) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2068 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2074 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2068, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2074, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_148_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_148 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.re_opt) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2064, __eo_x1, v0, e2065, e2066⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.re_opt)) (d := σ.decode) hI rfl e2065
+  obtain ⟨kp2070, __eo_x1, v0, e2071, e2072⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.re_opt)) (d := σ.decode) hI rfl e2071
   simp [m__eo_typeof_148, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_149_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -8353,20 +8358,20 @@ theorem m__eo_typeof_149_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_149 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.re_comp) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_149 at h
-  obtain ⟨kp2073, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2076 := valid_of_view (j := kp2073) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2079, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2082 := valid_of_view (j := kp2079) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2077 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2083 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2077, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2083, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_149_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_149 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.re_comp) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2073, __eo_x1, v0, e2074, e2075⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.re_comp)) (d := σ.decode) hI rfl e2074
+  obtain ⟨kp2079, __eo_x1, v0, e2080, e2081⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.re_comp)) (d := σ.decode) hI rfl e2080
   simp [m__eo_typeof_149, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_150_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8374,24 +8379,24 @@ theorem m__eo_typeof_150_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_150 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_range) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_150 at h
-  obtain ⟨kp2082, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2085 := valid_of_view (j := kp2082) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2086, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2089 := valid_of_view (j := kp2086) hI w2085 v1 (by simp [Node.children])
+  obtain ⟨kp2088, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2091 := valid_of_view (j := kp2088) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2092, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2095 := valid_of_view (j := kp2092) hI w2091 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2090 := valid_of_view (j := __eo_x1) hI w2085 v1 (by simp [Node.children])
-  have w2091 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2096 := valid_of_view (j := __eo_x1) hI w2091 v1 (by simp [Node.children])
+  have w2097 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2090, w2091, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2096, w2097, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_150_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_150 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_range) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2082, __eo_x2, v0, e2083, e2084⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2086, __eo_x1, v1, e2087, e2088⟩ := decode_Apply_inv hI e2083
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_range)) (d := σ.decode) hI rfl e2087
+  obtain ⟨kp2088, __eo_x2, v0, e2089, e2090⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2092, __eo_x1, v1, e2093, e2094⟩ := decode_Apply_inv hI e2089
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_range)) (d := σ.decode) hI rfl e2093
   simp [m__eo_typeof_150, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_151_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8399,24 +8404,24 @@ theorem m__eo_typeof_151_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_151 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_concat) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_151 at h
-  obtain ⟨kp2100, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2103 := valid_of_view (j := kp2100) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2104, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2107 := valid_of_view (j := kp2104) hI w2103 v1 (by simp [Node.children])
+  obtain ⟨kp2106, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2109 := valid_of_view (j := kp2106) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2110, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2113 := valid_of_view (j := kp2110) hI w2109 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2108 := valid_of_view (j := __eo_x1) hI w2103 v1 (by simp [Node.children])
-  have w2109 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2114 := valid_of_view (j := __eo_x1) hI w2109 v1 (by simp [Node.children])
+  have w2115 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2108, w2109, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2114, w2115, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_151_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_151 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_concat) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2100, __eo_x2, v0, e2101, e2102⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2104, __eo_x1, v1, e2105, e2106⟩ := decode_Apply_inv hI e2101
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_concat)) (d := σ.decode) hI rfl e2105
+  obtain ⟨kp2106, __eo_x2, v0, e2107, e2108⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2110, __eo_x1, v1, e2111, e2112⟩ := decode_Apply_inv hI e2107
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_concat)) (d := σ.decode) hI rfl e2111
   simp [m__eo_typeof_151, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_152_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8424,24 +8429,24 @@ theorem m__eo_typeof_152_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_152 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_152 at h
-  obtain ⟨kp2118, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2121 := valid_of_view (j := kp2118) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2122, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2125 := valid_of_view (j := kp2122) hI w2121 v1 (by simp [Node.children])
+  obtain ⟨kp2124, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2127 := valid_of_view (j := kp2124) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2128, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2131 := valid_of_view (j := kp2128) hI w2127 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2126 := valid_of_view (j := __eo_x1) hI w2121 v1 (by simp [Node.children])
-  have w2127 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2132 := valid_of_view (j := __eo_x1) hI w2127 v1 (by simp [Node.children])
+  have w2133 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2126, w2127, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2132, w2133, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_152_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_152 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2118, __eo_x2, v0, e2119, e2120⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2122, __eo_x1, v1, e2123, e2124⟩ := decode_Apply_inv hI e2119
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_inter)) (d := σ.decode) hI rfl e2123
+  obtain ⟨kp2124, __eo_x2, v0, e2125, e2126⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2128, __eo_x1, v1, e2129, e2130⟩ := decode_Apply_inv hI e2125
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_inter)) (d := σ.decode) hI rfl e2129
   simp [m__eo_typeof_152, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_153_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8449,24 +8454,24 @@ theorem m__eo_typeof_153_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_153 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_union) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_153 at h
-  obtain ⟨kp2136, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2139 := valid_of_view (j := kp2136) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2140, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2143 := valid_of_view (j := kp2140) hI w2139 v1 (by simp [Node.children])
+  obtain ⟨kp2142, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2145 := valid_of_view (j := kp2142) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2146, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2149 := valid_of_view (j := kp2146) hI w2145 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2144 := valid_of_view (j := __eo_x1) hI w2139 v1 (by simp [Node.children])
-  have w2145 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2150 := valid_of_view (j := __eo_x1) hI w2145 v1 (by simp [Node.children])
+  have w2151 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2144, w2145, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2150, w2151, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_153_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_153 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_union) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2136, __eo_x2, v0, e2137, e2138⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2140, __eo_x1, v1, e2141, e2142⟩ := decode_Apply_inv hI e2137
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_union)) (d := σ.decode) hI rfl e2141
+  obtain ⟨kp2142, __eo_x2, v0, e2143, e2144⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2146, __eo_x1, v1, e2147, e2148⟩ := decode_Apply_inv hI e2143
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_union)) (d := σ.decode) hI rfl e2147
   simp [m__eo_typeof_153, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_154_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8474,24 +8479,24 @@ theorem m__eo_typeof_154_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_154 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_diff) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_154 at h
-  obtain ⟨kp2154, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2157 := valid_of_view (j := kp2154) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2158, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2161 := valid_of_view (j := kp2158) hI w2157 v1 (by simp [Node.children])
+  obtain ⟨kp2160, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2163 := valid_of_view (j := kp2160) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2164, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2167 := valid_of_view (j := kp2164) hI w2163 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2162 := valid_of_view (j := __eo_x1) hI w2157 v1 (by simp [Node.children])
-  have w2163 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2168 := valid_of_view (j := __eo_x1) hI w2163 v1 (by simp [Node.children])
+  have w2169 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2162, w2163, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2168, w2169, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_154_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_154 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.re_diff) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2154, __eo_x2, v0, e2155, e2156⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2158, __eo_x1, v1, e2159, e2160⟩ := decode_Apply_inv hI e2155
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_diff)) (d := σ.decode) hI rfl e2159
+  obtain ⟨kp2160, __eo_x2, v0, e2161, e2162⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2164, __eo_x1, v1, e2165, e2166⟩ := decode_Apply_inv hI e2161
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.re_diff)) (d := σ.decode) hI rfl e2165
   simp [m__eo_typeof_154, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_155_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8499,23 +8504,23 @@ theorem m__eo_typeof_155_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_155 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp2 UserOp2.re_loop (σ.decode r___eo_x1) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_155 at h
-  obtain ⟨kp2172, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w2175 := valid_of_view (j := kp2172) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko2176, __eo_x1, __eo_x2, v1, h⟩ := m_UOp2_some h
-  obtain ⟨g2177, h⟩ := kguard_some h
-  have w2180 := valid_of_view (j := __eo_x1) hI w2175 v1 (by simp [Node.children])
-  have w2181 := valid_of_view (j := __eo_x2) hI w2175 v1 (by simp [Node.children])
-  have w2182 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2178, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w2181 := valid_of_view (j := kp2178) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2182, __eo_x1, __eo_x2, v1, h⟩ := m_UOp2_some h
+  obtain ⟨g2183, h⟩ := kguard_some h
+  have w2186 := valid_of_view (j := __eo_x1) hI w2181 v1 (by simp [Node.children])
+  have w2187 := valid_of_view (j := __eo_x2) hI w2181 v1 (by simp [Node.children])
+  have w2188 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w2180, w2181, w2182, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2177, Node.toTerm]
+  refine ⟨w2186, w2187, w2188, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2183, Node.toTerm]
 
 theorem m__eo_typeof_155_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_155 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.UOp2 UserOp2.re_loop __eo_x1 __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp2172, __eo_x3, v0, e2173, e2174⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, __eo_x2, v1, e2178, e2179⟩ := decode_UOp2_inv hI e2173
+  obtain ⟨kp2178, __eo_x3, v0, e2179, e2180⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, __eo_x2, v1, e2184, e2185⟩ := decode_UOp2_inv hI e2179
   simp [m__eo_typeof_155, kguard, m_Apply_of_view v0, m_UOp2_of_view v1] at h
 
 theorem m__eo_typeof_156_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8523,24 +8528,24 @@ theorem m__eo_typeof_156_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_156 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_in_re) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_156 at h
-  obtain ⟨kp2195, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2198 := valid_of_view (j := kp2195) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2199, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2202 := valid_of_view (j := kp2199) hI w2198 v1 (by simp [Node.children])
+  obtain ⟨kp2201, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2204 := valid_of_view (j := kp2201) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2205, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2208 := valid_of_view (j := kp2205) hI w2204 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2203 := valid_of_view (j := __eo_x1) hI w2198 v1 (by simp [Node.children])
-  have w2204 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2209 := valid_of_view (j := __eo_x1) hI w2204 v1 (by simp [Node.children])
+  have w2210 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2203, w2204, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2209, w2210, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_156_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_156 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_in_re) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2195, __eo_x2, v0, e2196, e2197⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2199, __eo_x1, v1, e2200, e2201⟩ := decode_Apply_inv hI e2196
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_in_re)) (d := σ.decode) hI rfl e2200
+  obtain ⟨kp2201, __eo_x2, v0, e2202, e2203⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2205, __eo_x1, v1, e2206, e2207⟩ := decode_Apply_inv hI e2202
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_in_re)) (d := σ.decode) hI rfl e2206
   simp [m__eo_typeof_156, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_157_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -8548,20 +8553,20 @@ theorem m__eo_typeof_157_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_157 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.seq_unit) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_157 at h
-  obtain ⟨kp2213, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2216 := valid_of_view (j := kp2213) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2219, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2222 := valid_of_view (j := kp2219) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2217 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2223 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2217, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2223, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_157_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_157 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.seq_unit) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2213, __eo_x1, v0, e2214, e2215⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.seq_unit)) (d := σ.decode) hI rfl e2214
+  obtain ⟨kp2219, __eo_x1, v0, e2220, e2221⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.seq_unit)) (d := σ.decode) hI rfl e2220
   simp [m__eo_typeof_157, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_158_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8569,24 +8574,24 @@ theorem m__eo_typeof_158_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_158 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.seq_nth) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_158 at h
-  obtain ⟨kp2222, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2225 := valid_of_view (j := kp2222) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2226, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2229 := valid_of_view (j := kp2226) hI w2225 v1 (by simp [Node.children])
+  obtain ⟨kp2228, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2231 := valid_of_view (j := kp2228) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2232, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2235 := valid_of_view (j := kp2232) hI w2231 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2230 := valid_of_view (j := __eo_x1) hI w2225 v1 (by simp [Node.children])
-  have w2231 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2236 := valid_of_view (j := __eo_x1) hI w2231 v1 (by simp [Node.children])
+  have w2237 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2230, w2231, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2236, w2237, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_158_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_158 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.seq_nth) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2222, __eo_x2, v0, e2223, e2224⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2226, __eo_x1, v1, e2227, e2228⟩ := decode_Apply_inv hI e2223
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.seq_nth)) (d := σ.decode) hI rfl e2227
+  obtain ⟨kp2228, __eo_x2, v0, e2229, e2230⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2232, __eo_x1, v1, e2233, e2234⟩ := decode_Apply_inv hI e2229
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.seq_nth)) (d := σ.decode) hI rfl e2233
   simp [m__eo_typeof_158, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_159_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8594,20 +8599,20 @@ theorem m__eo_typeof_159_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_159 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.UOp3 UserOp3._at_re_unfold_pos_component (σ.decode r___eo_x1) (σ.decode r___eo_x2) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_159 at h
-  obtain ⟨ko2240, __eo_x1, __eo_x2, __eo_x3, v0, h⟩ := m_UOp3_some h
-  obtain ⟨g2241, h⟩ := kguard_some h
-  have w2245 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
-  have w2246 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
-  have w2247 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2246, __eo_x1, __eo_x2, __eo_x3, v0, h⟩ := m_UOp3_some h
+  obtain ⟨g2247, h⟩ := kguard_some h
+  have w2251 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2252 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2253 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w2245, w2246, w2247, ?_⟩ <;> simp only [decode_of_view hI v0, g2241, Node.toTerm]
+  refine ⟨w2251, w2252, w2253, ?_⟩ <;> simp only [decode_of_view hI v0, g2247, Node.toTerm]
 
 theorem m__eo_typeof_159_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_159 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.UOp3 UserOp3._at_re_unfold_pos_component __eo_x1 __eo_x2 __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨__eo_x1, __eo_x2, __eo_x3, v0, e2242, e2243, e2244⟩ := decode_UOp3_inv hI eq1
+  obtain ⟨__eo_x1, __eo_x2, __eo_x3, v0, e2248, e2249, e2250⟩ := decode_UOp3_inv hI eq1
   simp [m__eo_typeof_159, kguard, m_UOp3_of_view v0] at h
 
 theorem m__eo_typeof_160_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8615,24 +8620,24 @@ theorem m__eo_typeof_160_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_160 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_deq_diff) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_160 at h
-  obtain ⟨kp2260, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2263 := valid_of_view (j := kp2260) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2264, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2267 := valid_of_view (j := kp2264) hI w2263 v1 (by simp [Node.children])
+  obtain ⟨kp2266, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2269 := valid_of_view (j := kp2266) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2270, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2273 := valid_of_view (j := kp2270) hI w2269 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2268 := valid_of_view (j := __eo_x1) hI w2263 v1 (by simp [Node.children])
-  have w2269 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2274 := valid_of_view (j := __eo_x1) hI w2269 v1 (by simp [Node.children])
+  have w2275 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2268, w2269, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2274, w2275, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_160_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_160 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_deq_diff) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2260, __eo_x2, v0, e2261, e2262⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2264, __eo_x1, v1, e2265, e2266⟩ := decode_Apply_inv hI e2261
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_deq_diff)) (d := σ.decode) hI rfl e2265
+  obtain ⟨kp2266, __eo_x2, v0, e2267, e2268⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2270, __eo_x1, v1, e2271, e2272⟩ := decode_Apply_inv hI e2267
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_deq_diff)) (d := σ.decode) hI rfl e2271
   simp [m__eo_typeof_160, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_161_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8640,24 +8645,24 @@ theorem m__eo_typeof_161_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_161 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_stoi_result) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_161 at h
-  obtain ⟨kp2278, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2281 := valid_of_view (j := kp2278) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2282, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2285 := valid_of_view (j := kp2282) hI w2281 v1 (by simp [Node.children])
+  obtain ⟨kp2284, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2287 := valid_of_view (j := kp2284) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2288, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2291 := valid_of_view (j := kp2288) hI w2287 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2286 := valid_of_view (j := __eo_x1) hI w2281 v1 (by simp [Node.children])
-  have w2287 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2292 := valid_of_view (j := __eo_x1) hI w2287 v1 (by simp [Node.children])
+  have w2293 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2286, w2287, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2292, w2293, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_161_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_161 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_stoi_result) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2278, __eo_x2, v0, e2279, e2280⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2282, __eo_x1, v1, e2283, e2284⟩ := decode_Apply_inv hI e2279
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_stoi_result)) (d := σ.decode) hI rfl e2283
+  obtain ⟨kp2284, __eo_x2, v0, e2285, e2286⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2288, __eo_x1, v1, e2289, e2290⟩ := decode_Apply_inv hI e2285
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_stoi_result)) (d := σ.decode) hI rfl e2289
   simp [m__eo_typeof_161, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_162_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -8665,20 +8670,20 @@ theorem m__eo_typeof_162_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_162 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_strings_stoi_non_digit) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_162 at h
-  obtain ⟨kp2296, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2299 := valid_of_view (j := kp2296) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2302, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2305 := valid_of_view (j := kp2302) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2300 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2306 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2300, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2306, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_162_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_162 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_strings_stoi_non_digit) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2296, __eo_x1, v0, e2297, e2298⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_strings_stoi_non_digit)) (d := σ.decode) hI rfl e2297
+  obtain ⟨kp2302, __eo_x1, v0, e2303, e2304⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_strings_stoi_non_digit)) (d := σ.decode) hI rfl e2303
   simp [m__eo_typeof_162, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_163_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8686,24 +8691,24 @@ theorem m__eo_typeof_163_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_163 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_itos_result) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_163 at h
-  obtain ⟨kp2305, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2308 := valid_of_view (j := kp2305) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2309, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2312 := valid_of_view (j := kp2309) hI w2308 v1 (by simp [Node.children])
+  obtain ⟨kp2311, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2314 := valid_of_view (j := kp2311) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2315, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2318 := valid_of_view (j := kp2315) hI w2314 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2313 := valid_of_view (j := __eo_x1) hI w2308 v1 (by simp [Node.children])
-  have w2314 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2319 := valid_of_view (j := __eo_x1) hI w2314 v1 (by simp [Node.children])
+  have w2320 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2313, w2314, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2319, w2320, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_163_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_163 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_itos_result) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2305, __eo_x2, v0, e2306, e2307⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2309, __eo_x1, v1, e2310, e2311⟩ := decode_Apply_inv hI e2306
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_itos_result)) (d := σ.decode) hI rfl e2310
+  obtain ⟨kp2311, __eo_x2, v0, e2312, e2313⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2315, __eo_x1, v1, e2316, e2317⟩ := decode_Apply_inv hI e2312
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_itos_result)) (d := σ.decode) hI rfl e2316
   simp [m__eo_typeof_163, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_164_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8711,24 +8716,24 @@ theorem m__eo_typeof_164_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_164 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_num_occur) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_164 at h
-  obtain ⟨kp2323, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2326 := valid_of_view (j := kp2323) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2327, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2330 := valid_of_view (j := kp2327) hI w2326 v1 (by simp [Node.children])
+  obtain ⟨kp2329, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2332 := valid_of_view (j := kp2329) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2333, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2336 := valid_of_view (j := kp2333) hI w2332 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2331 := valid_of_view (j := __eo_x1) hI w2326 v1 (by simp [Node.children])
-  have w2332 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2337 := valid_of_view (j := __eo_x1) hI w2332 v1 (by simp [Node.children])
+  have w2338 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2331, w2332, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2337, w2338, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_164_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_164 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_num_occur) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2323, __eo_x2, v0, e2324, e2325⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2327, __eo_x1, v1, e2328, e2329⟩ := decode_Apply_inv hI e2324
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_num_occur)) (d := σ.decode) hI rfl e2328
+  obtain ⟨kp2329, __eo_x2, v0, e2330, e2331⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2333, __eo_x1, v1, e2334, e2335⟩ := decode_Apply_inv hI e2330
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_num_occur)) (d := σ.decode) hI rfl e2334
   simp [m__eo_typeof_164, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_165_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8736,24 +8741,24 @@ theorem m__eo_typeof_165_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_165 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_num_occur_re) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_165 at h
-  obtain ⟨kp2341, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2344 := valid_of_view (j := kp2341) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2345, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2348 := valid_of_view (j := kp2345) hI w2344 v1 (by simp [Node.children])
+  obtain ⟨kp2347, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2350 := valid_of_view (j := kp2347) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2351, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2354 := valid_of_view (j := kp2351) hI w2350 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2349 := valid_of_view (j := __eo_x1) hI w2344 v1 (by simp [Node.children])
-  have w2350 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2355 := valid_of_view (j := __eo_x1) hI w2350 v1 (by simp [Node.children])
+  have w2356 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2349, w2350, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2355, w2356, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_165_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_165 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_num_occur_re) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2341, __eo_x2, v0, e2342, e2343⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2345, __eo_x1, v1, e2346, e2347⟩ := decode_Apply_inv hI e2342
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_num_occur_re)) (d := σ.decode) hI rfl e2346
+  obtain ⟨kp2347, __eo_x2, v0, e2348, e2349⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2351, __eo_x1, v1, e2352, e2353⟩ := decode_Apply_inv hI e2348
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_strings_num_occur_re)) (d := σ.decode) hI rfl e2352
   simp [m__eo_typeof_165, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_166_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8761,28 +8766,28 @@ theorem m__eo_typeof_166_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_166 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_occur_index) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_166 at h
-  obtain ⟨kp2359, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w2362 := valid_of_view (j := kp2359) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2363, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w2366 := valid_of_view (j := kp2363) hI w2362 v1 (by simp [Node.children])
-  obtain ⟨kp2367, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w2370 := valid_of_view (j := kp2367) hI w2366 v2 (by simp [Node.children])
+  obtain ⟨kp2365, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w2368 := valid_of_view (j := kp2365) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2369, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w2372 := valid_of_view (j := kp2369) hI w2368 v1 (by simp [Node.children])
+  obtain ⟨kp2373, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w2376 := valid_of_view (j := kp2373) hI w2372 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w2371 := valid_of_view (j := __eo_x1) hI w2366 v2 (by simp [Node.children])
-  have w2372 := valid_of_view (j := __eo_x2) hI w2362 v1 (by simp [Node.children])
-  have w2373 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w2377 := valid_of_view (j := __eo_x1) hI w2372 v2 (by simp [Node.children])
+  have w2378 := valid_of_view (j := __eo_x2) hI w2368 v1 (by simp [Node.children])
+  have w2379 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w2371, w2372, w2373, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w2377, w2378, w2379, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_166_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_166 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_occur_index) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp2359, __eo_x3, v0, e2360, e2361⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2363, __eo_x2, v1, e2364, e2365⟩ := decode_Apply_inv hI e2360
-  obtain ⟨kp2367, __eo_x1, v2, e2368, e2369⟩ := decode_Apply_inv hI e2364
-  have v3 := decode_leaf_inv (n := (.UOp UserOp._at_strings_occur_index)) (d := σ.decode) hI rfl e2368
+  obtain ⟨kp2365, __eo_x3, v0, e2366, e2367⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2369, __eo_x2, v1, e2370, e2371⟩ := decode_Apply_inv hI e2366
+  obtain ⟨kp2373, __eo_x1, v2, e2374, e2375⟩ := decode_Apply_inv hI e2370
+  have v3 := decode_leaf_inv (n := (.UOp UserOp._at_strings_occur_index)) (d := σ.decode) hI rfl e2374
   simp [m__eo_typeof_166, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_167_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8790,28 +8795,28 @@ theorem m__eo_typeof_167_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_167 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_occur_index_re) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_167 at h
-  obtain ⟨kp2386, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w2389 := valid_of_view (j := kp2386) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2390, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w2393 := valid_of_view (j := kp2390) hI w2389 v1 (by simp [Node.children])
-  obtain ⟨kp2394, __eo_x1, v2, h⟩ := m_Apply_some h
-  have w2397 := valid_of_view (j := kp2394) hI w2393 v2 (by simp [Node.children])
+  obtain ⟨kp2392, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w2395 := valid_of_view (j := kp2392) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2396, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w2399 := valid_of_view (j := kp2396) hI w2395 v1 (by simp [Node.children])
+  obtain ⟨kp2400, __eo_x1, v2, h⟩ := m_Apply_some h
+  have w2403 := valid_of_view (j := kp2400) hI w2399 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w2398 := valid_of_view (j := __eo_x1) hI w2393 v2 (by simp [Node.children])
-  have w2399 := valid_of_view (j := __eo_x2) hI w2389 v1 (by simp [Node.children])
-  have w2400 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  have w2404 := valid_of_view (j := __eo_x1) hI w2399 v2 (by simp [Node.children])
+  have w2405 := valid_of_view (j := __eo_x2) hI w2395 v1 (by simp [Node.children])
+  have w2406 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w2398, w2399, w2400, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w2404, w2405, w2406, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__eo_typeof_167_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_167 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_occur_index_re) __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp2386, __eo_x3, v0, e2387, e2388⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2390, __eo_x2, v1, e2391, e2392⟩ := decode_Apply_inv hI e2387
-  obtain ⟨kp2394, __eo_x1, v2, e2395, e2396⟩ := decode_Apply_inv hI e2391
-  have v3 := decode_leaf_inv (n := (.UOp UserOp._at_strings_occur_index_re)) (d := σ.decode) hI rfl e2395
+  obtain ⟨kp2392, __eo_x3, v0, e2393, e2394⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2396, __eo_x2, v1, e2397, e2398⟩ := decode_Apply_inv hI e2393
+  obtain ⟨kp2400, __eo_x1, v2, e2401, e2402⟩ := decode_Apply_inv hI e2397
+  have v3 := decode_leaf_inv (n := (.UOp UserOp._at_strings_occur_index_re)) (d := σ.decode) hI rfl e2401
   simp [m__eo_typeof_167, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__eo_typeof_168_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id} {r___eo_x4 : Id}
@@ -8819,32 +8824,32 @@ theorem m__eo_typeof_168_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_168 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3, r___eo_x4)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ r___eo_x4 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_replace_all_result) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) (σ.decode r___eo_x4)) := by
   unfold m__eo_typeof_168 at h
-  obtain ⟨kp2413, __eo_x4, v0, h⟩ := m_Apply_some h
-  have w2416 := valid_of_view (j := kp2413) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2417, __eo_x3, v1, h⟩ := m_Apply_some h
-  have w2420 := valid_of_view (j := kp2417) hI w2416 v1 (by simp [Node.children])
-  obtain ⟨kp2421, __eo_x2, v2, h⟩ := m_Apply_some h
-  have w2424 := valid_of_view (j := kp2421) hI w2420 v2 (by simp [Node.children])
-  obtain ⟨kp2425, __eo_x1, v3, h⟩ := m_Apply_some h
-  have w2428 := valid_of_view (j := kp2425) hI w2424 v3 (by simp [Node.children])
+  obtain ⟨kp2419, __eo_x4, v0, h⟩ := m_Apply_some h
+  have w2422 := valid_of_view (j := kp2419) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2423, __eo_x3, v1, h⟩ := m_Apply_some h
+  have w2426 := valid_of_view (j := kp2423) hI w2422 v1 (by simp [Node.children])
+  obtain ⟨kp2427, __eo_x2, v2, h⟩ := m_Apply_some h
+  have w2430 := valid_of_view (j := kp2427) hI w2426 v2 (by simp [Node.children])
+  obtain ⟨kp2431, __eo_x1, v3, h⟩ := m_Apply_some h
+  have w2434 := valid_of_view (j := kp2431) hI w2430 v3 (by simp [Node.children])
   obtain ⟨v4, h⟩ := leaf_some h
-  have w2429 := valid_of_view (j := __eo_x1) hI w2424 v3 (by simp [Node.children])
-  have w2430 := valid_of_view (j := __eo_x2) hI w2420 v2 (by simp [Node.children])
-  have w2431 := valid_of_view (j := __eo_x3) hI w2416 v1 (by simp [Node.children])
-  have w2432 := valid_of_view (j := __eo_x4) hI h1 v0 (by simp [Node.children])
+  have w2435 := valid_of_view (j := __eo_x1) hI w2430 v3 (by simp [Node.children])
+  have w2436 := valid_of_view (j := __eo_x2) hI w2426 v2 (by simp [Node.children])
+  have w2437 := valid_of_view (j := __eo_x3) hI w2422 v1 (by simp [Node.children])
+  have w2438 := valid_of_view (j := __eo_x4) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-  refine ⟨w2429, w2430, w2431, w2432, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, Node.toTerm]
+  refine ⟨w2435, w2436, w2437, w2438, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, Node.toTerm]
 
 theorem m__eo_typeof_168_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_168 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term) (__eo_x4 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_replace_all_result) __eo_x1) __eo_x2) __eo_x3) __eo_x4) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 __eo_x4 eq1
-  obtain ⟨kp2413, __eo_x4, v0, e2414, e2415⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2417, __eo_x3, v1, e2418, e2419⟩ := decode_Apply_inv hI e2414
-  obtain ⟨kp2421, __eo_x2, v2, e2422, e2423⟩ := decode_Apply_inv hI e2418
-  obtain ⟨kp2425, __eo_x1, v3, e2426, e2427⟩ := decode_Apply_inv hI e2422
-  have v4 := decode_leaf_inv (n := (.UOp UserOp._at_strings_replace_all_result)) (d := σ.decode) hI rfl e2426
+  obtain ⟨kp2419, __eo_x4, v0, e2420, e2421⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2423, __eo_x3, v1, e2424, e2425⟩ := decode_Apply_inv hI e2420
+  obtain ⟨kp2427, __eo_x2, v2, e2428, e2429⟩ := decode_Apply_inv hI e2424
+  obtain ⟨kp2431, __eo_x1, v3, e2432, e2433⟩ := decode_Apply_inv hI e2428
+  have v4 := decode_leaf_inv (n := (.UOp UserOp._at_strings_replace_all_result)) (d := σ.decode) hI rfl e2432
   simp [m__eo_typeof_168, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, m_Apply_of_view v3, leaf_of_view v4] at h
 
 theorem m__eo_typeof_169_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id} {r___eo_x4 : Id}
@@ -8852,32 +8857,32 @@ theorem m__eo_typeof_169_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_169 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3, r___eo_x4)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ r___eo_x4 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_replace_re_all_result) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) (σ.decode r___eo_x4)) := by
   unfold m__eo_typeof_169 at h
-  obtain ⟨kp2449, __eo_x4, v0, h⟩ := m_Apply_some h
-  have w2452 := valid_of_view (j := kp2449) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2453, __eo_x3, v1, h⟩ := m_Apply_some h
-  have w2456 := valid_of_view (j := kp2453) hI w2452 v1 (by simp [Node.children])
-  obtain ⟨kp2457, __eo_x2, v2, h⟩ := m_Apply_some h
-  have w2460 := valid_of_view (j := kp2457) hI w2456 v2 (by simp [Node.children])
-  obtain ⟨kp2461, __eo_x1, v3, h⟩ := m_Apply_some h
-  have w2464 := valid_of_view (j := kp2461) hI w2460 v3 (by simp [Node.children])
+  obtain ⟨kp2455, __eo_x4, v0, h⟩ := m_Apply_some h
+  have w2458 := valid_of_view (j := kp2455) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2459, __eo_x3, v1, h⟩ := m_Apply_some h
+  have w2462 := valid_of_view (j := kp2459) hI w2458 v1 (by simp [Node.children])
+  obtain ⟨kp2463, __eo_x2, v2, h⟩ := m_Apply_some h
+  have w2466 := valid_of_view (j := kp2463) hI w2462 v2 (by simp [Node.children])
+  obtain ⟨kp2467, __eo_x1, v3, h⟩ := m_Apply_some h
+  have w2470 := valid_of_view (j := kp2467) hI w2466 v3 (by simp [Node.children])
   obtain ⟨v4, h⟩ := leaf_some h
-  have w2465 := valid_of_view (j := __eo_x1) hI w2460 v3 (by simp [Node.children])
-  have w2466 := valid_of_view (j := __eo_x2) hI w2456 v2 (by simp [Node.children])
-  have w2467 := valid_of_view (j := __eo_x3) hI w2452 v1 (by simp [Node.children])
-  have w2468 := valid_of_view (j := __eo_x4) hI h1 v0 (by simp [Node.children])
+  have w2471 := valid_of_view (j := __eo_x1) hI w2466 v3 (by simp [Node.children])
+  have w2472 := valid_of_view (j := __eo_x2) hI w2462 v2 (by simp [Node.children])
+  have w2473 := valid_of_view (j := __eo_x3) hI w2458 v1 (by simp [Node.children])
+  have w2474 := valid_of_view (j := __eo_x4) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-  refine ⟨w2465, w2466, w2467, w2468, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, Node.toTerm]
+  refine ⟨w2471, w2472, w2473, w2474, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, Node.toTerm]
 
 theorem m__eo_typeof_169_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_169 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term) (__eo_x4 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp._at_strings_replace_re_all_result) __eo_x1) __eo_x2) __eo_x3) __eo_x4) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 __eo_x4 eq1
-  obtain ⟨kp2449, __eo_x4, v0, e2450, e2451⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2453, __eo_x3, v1, e2454, e2455⟩ := decode_Apply_inv hI e2450
-  obtain ⟨kp2457, __eo_x2, v2, e2458, e2459⟩ := decode_Apply_inv hI e2454
-  obtain ⟨kp2461, __eo_x1, v3, e2462, e2463⟩ := decode_Apply_inv hI e2458
-  have v4 := decode_leaf_inv (n := (.UOp UserOp._at_strings_replace_re_all_result)) (d := σ.decode) hI rfl e2462
+  obtain ⟨kp2455, __eo_x4, v0, e2456, e2457⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2459, __eo_x3, v1, e2460, e2461⟩ := decode_Apply_inv hI e2456
+  obtain ⟨kp2463, __eo_x2, v2, e2464, e2465⟩ := decode_Apply_inv hI e2460
+  obtain ⟨kp2467, __eo_x1, v3, e2468, e2469⟩ := decode_Apply_inv hI e2464
+  have v4 := decode_leaf_inv (n := (.UOp UserOp._at_strings_replace_re_all_result)) (d := σ.decode) hI rfl e2468
   simp [m__eo_typeof_169, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, m_Apply_of_view v3, leaf_of_view v4] at h
 
 theorem m__eo_typeof_170_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8885,20 +8890,20 @@ theorem m__eo_typeof_170_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_170 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.UOp3 UserOp3._at_witness_string_length (σ.decode r___eo_x1) (σ.decode r___eo_x2) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_170 at h
-  obtain ⟨ko2485, __eo_x1, __eo_x2, __eo_x3, v0, h⟩ := m_UOp3_some h
-  obtain ⟨g2486, h⟩ := kguard_some h
-  have w2490 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
-  have w2491 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
-  have w2492 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2491, __eo_x1, __eo_x2, __eo_x3, v0, h⟩ := m_UOp3_some h
+  obtain ⟨g2492, h⟩ := kguard_some h
+  have w2496 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2497 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2498 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w2490, w2491, w2492, ?_⟩ <;> simp only [decode_of_view hI v0, g2486, Node.toTerm]
+  refine ⟨w2496, w2497, w2498, ?_⟩ <;> simp only [decode_of_view hI v0, g2492, Node.toTerm]
 
 theorem m__eo_typeof_170_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_170 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.UOp3 UserOp3._at_witness_string_length __eo_x1 __eo_x2 __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨__eo_x1, __eo_x2, __eo_x3, v0, e2487, e2488, e2489⟩ := decode_UOp3_inv hI eq1
+  obtain ⟨__eo_x1, __eo_x2, __eo_x3, v0, e2493, e2494, e2495⟩ := decode_UOp3_inv hI eq1
   simp [m__eo_typeof_170, kguard, m_UOp3_of_view v0] at h
 
 theorem m__eo_typeof_171_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -8906,22 +8911,22 @@ theorem m__eo_typeof_171_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_171 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.is (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_171 at h
-  obtain ⟨kp2505, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2508 := valid_of_view (j := kp2505) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko2509, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g2510, h⟩ := kguard_some h
-  have w2512 := valid_of_view (j := __eo_x1) hI w2508 v1 (by simp [Node.children])
-  have w2513 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2511, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2514 := valid_of_view (j := kp2511) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2515, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g2516, h⟩ := kguard_some h
+  have w2518 := valid_of_view (j := __eo_x1) hI w2514 v1 (by simp [Node.children])
+  have w2519 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2512, w2513, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2510, Node.toTerm]
+  refine ⟨w2518, w2519, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2516, Node.toTerm]
 
 theorem m__eo_typeof_171_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_171 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.is __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2505, __eo_x2, v0, e2506, e2507⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e2511⟩ := decode_UOp1_inv hI e2506
+  obtain ⟨kp2511, __eo_x2, v0, e2512, e2513⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e2517⟩ := decode_UOp1_inv hI e2512
   simp [m__eo_typeof_171, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_172_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -8929,26 +8934,26 @@ theorem m__eo_typeof_172_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_172 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp1 UserOp1.update (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_172 at h
-  obtain ⟨kp2522, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w2525 := valid_of_view (j := kp2522) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2526, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w2529 := valid_of_view (j := kp2526) hI w2525 v1 (by simp [Node.children])
-  obtain ⟨ko2530, __eo_x1, v2, h⟩ := m_UOp1_some h
-  obtain ⟨g2531, h⟩ := kguard_some h
-  have w2533 := valid_of_view (j := __eo_x1) hI w2529 v2 (by simp [Node.children])
-  have w2534 := valid_of_view (j := __eo_x2) hI w2525 v1 (by simp [Node.children])
-  have w2535 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2528, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w2531 := valid_of_view (j := kp2528) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2532, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w2535 := valid_of_view (j := kp2532) hI w2531 v1 (by simp [Node.children])
+  obtain ⟨ko2536, __eo_x1, v2, h⟩ := m_UOp1_some h
+  obtain ⟨g2537, h⟩ := kguard_some h
+  have w2539 := valid_of_view (j := __eo_x1) hI w2535 v2 (by simp [Node.children])
+  have w2540 := valid_of_view (j := __eo_x2) hI w2531 v1 (by simp [Node.children])
+  have w2541 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w2533, w2534, w2535, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, g2531, Node.toTerm]
+  refine ⟨w2539, w2540, w2541, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, g2537, Node.toTerm]
 
 theorem m__eo_typeof_172_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_172 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp1 UserOp1.update __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp2522, __eo_x3, v0, e2523, e2524⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2526, __eo_x2, v1, e2527, e2528⟩ := decode_Apply_inv hI e2523
-  obtain ⟨__eo_x1, v2, e2532⟩ := decode_UOp1_inv hI e2527
+  obtain ⟨kp2528, __eo_x3, v0, e2529, e2530⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2532, __eo_x2, v1, e2533, e2534⟩ := decode_Apply_inv hI e2529
+  obtain ⟨__eo_x1, v2, e2538⟩ := decode_UOp1_inv hI e2533
   simp [m__eo_typeof_172, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_UOp1_of_view v2] at h
 
 theorem m__eo_typeof_173_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -8971,24 +8976,24 @@ theorem m__eo_typeof_174_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_174 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.Tuple) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_174 at h
-  obtain ⟨kp2548, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2551 := valid_of_view (j := kp2548) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2552, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2555 := valid_of_view (j := kp2552) hI w2551 v1 (by simp [Node.children])
+  obtain ⟨kp2554, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2557 := valid_of_view (j := kp2554) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2558, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2561 := valid_of_view (j := kp2558) hI w2557 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2556 := valid_of_view (j := __eo_x1) hI w2551 v1 (by simp [Node.children])
-  have w2557 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2562 := valid_of_view (j := __eo_x1) hI w2557 v1 (by simp [Node.children])
+  have w2563 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2556, w2557, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2562, w2563, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_174_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_174 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.Tuple) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2548, __eo_x2, v0, e2549, e2550⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2552, __eo_x1, v1, e2553, e2554⟩ := decode_Apply_inv hI e2549
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.Tuple)) (d := σ.decode) hI rfl e2553
+  obtain ⟨kp2554, __eo_x2, v0, e2555, e2556⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2558, __eo_x1, v1, e2559, e2560⟩ := decode_Apply_inv hI e2555
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.Tuple)) (d := σ.decode) hI rfl e2559
   simp [m__eo_typeof_174, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_175_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -9011,24 +9016,24 @@ theorem m__eo_typeof_176_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_176 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.tuple) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_176 at h
-  obtain ⟨kp2566, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2569 := valid_of_view (j := kp2566) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2570, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2573 := valid_of_view (j := kp2570) hI w2569 v1 (by simp [Node.children])
+  obtain ⟨kp2572, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2575 := valid_of_view (j := kp2572) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2576, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2579 := valid_of_view (j := kp2576) hI w2575 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2574 := valid_of_view (j := __eo_x1) hI w2569 v1 (by simp [Node.children])
-  have w2575 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2580 := valid_of_view (j := __eo_x1) hI w2575 v1 (by simp [Node.children])
+  have w2581 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2574, w2575, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2580, w2581, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_176_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_176 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.tuple) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2566, __eo_x2, v0, e2567, e2568⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2570, __eo_x1, v1, e2571, e2572⟩ := decode_Apply_inv hI e2567
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.tuple)) (d := σ.decode) hI rfl e2571
+  obtain ⟨kp2572, __eo_x2, v0, e2573, e2574⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2576, __eo_x1, v1, e2577, e2578⟩ := decode_Apply_inv hI e2573
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.tuple)) (d := σ.decode) hI rfl e2577
   simp [m__eo_typeof_176, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_177_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9036,22 +9041,22 @@ theorem m__eo_typeof_177_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_177 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.tuple_select (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_177 at h
-  obtain ⟨kp2584, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2587 := valid_of_view (j := kp2584) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko2588, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g2589, h⟩ := kguard_some h
-  have w2591 := valid_of_view (j := __eo_x1) hI w2587 v1 (by simp [Node.children])
-  have w2592 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2590, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2593 := valid_of_view (j := kp2590) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2594, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g2595, h⟩ := kguard_some h
+  have w2597 := valid_of_view (j := __eo_x1) hI w2593 v1 (by simp [Node.children])
+  have w2598 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2591, w2592, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2589, Node.toTerm]
+  refine ⟨w2597, w2598, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2595, Node.toTerm]
 
 theorem m__eo_typeof_177_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_177 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.tuple_select __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2584, __eo_x2, v0, e2585, e2586⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e2590⟩ := decode_UOp1_inv hI e2585
+  obtain ⟨kp2590, __eo_x2, v0, e2591, e2592⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e2596⟩ := decode_UOp1_inv hI e2591
   simp [m__eo_typeof_177, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_178_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id} {r___eo_x3 : Id}
@@ -9059,26 +9064,26 @@ theorem m__eo_typeof_178_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_178 σ arg1 = some (r___eo_x1, r___eo_x2, r___eo_x3)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ r___eo_x3 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp1 UserOp1.tuple_update (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) (σ.decode r___eo_x3)) := by
   unfold m__eo_typeof_178 at h
-  obtain ⟨kp2601, __eo_x3, v0, h⟩ := m_Apply_some h
-  have w2604 := valid_of_view (j := kp2601) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2605, __eo_x2, v1, h⟩ := m_Apply_some h
-  have w2608 := valid_of_view (j := kp2605) hI w2604 v1 (by simp [Node.children])
-  obtain ⟨ko2609, __eo_x1, v2, h⟩ := m_UOp1_some h
-  obtain ⟨g2610, h⟩ := kguard_some h
-  have w2612 := valid_of_view (j := __eo_x1) hI w2608 v2 (by simp [Node.children])
-  have w2613 := valid_of_view (j := __eo_x2) hI w2604 v1 (by simp [Node.children])
-  have w2614 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2607, __eo_x3, v0, h⟩ := m_Apply_some h
+  have w2610 := valid_of_view (j := kp2607) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2611, __eo_x2, v1, h⟩ := m_Apply_some h
+  have w2614 := valid_of_view (j := kp2611) hI w2610 v1 (by simp [Node.children])
+  obtain ⟨ko2615, __eo_x1, v2, h⟩ := m_UOp1_some h
+  obtain ⟨g2616, h⟩ := kguard_some h
+  have w2618 := valid_of_view (j := __eo_x1) hI w2614 v2 (by simp [Node.children])
+  have w2619 := valid_of_view (j := __eo_x2) hI w2610 v1 (by simp [Node.children])
+  have w2620 := valid_of_view (j := __eo_x3) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w2612, w2613, w2614, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, g2610, Node.toTerm]
+  refine ⟨w2618, w2619, w2620, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, g2616, Node.toTerm]
 
 theorem m__eo_typeof_178_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_178 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term) (__eo_x3 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp1 UserOp1.tuple_update __eo_x1) __eo_x2) __eo_x3) → False := by
   intro __eo_x1 __eo_x2 __eo_x3 eq1
-  obtain ⟨kp2601, __eo_x3, v0, e2602, e2603⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2605, __eo_x2, v1, e2606, e2607⟩ := decode_Apply_inv hI e2602
-  obtain ⟨__eo_x1, v2, e2611⟩ := decode_UOp1_inv hI e2606
+  obtain ⟨kp2607, __eo_x3, v0, e2608, e2609⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2611, __eo_x2, v1, e2612, e2613⟩ := decode_Apply_inv hI e2608
+  obtain ⟨__eo_x1, v2, e2617⟩ := decode_UOp1_inv hI e2612
   simp [m__eo_typeof_178, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_UOp1_of_view v2] at h
 
 theorem m__eo_typeof_179_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9086,20 +9091,20 @@ theorem m__eo_typeof_179_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_179 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.Set) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_179 at h
-  obtain ⟨kp2627, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2630 := valid_of_view (j := kp2627) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2633, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2636 := valid_of_view (j := kp2633) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2631 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2637 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2631, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2637, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_179_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_179 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.Set) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2627, __eo_x1, v0, e2628, e2629⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.Set)) (d := σ.decode) hI rfl e2628
+  obtain ⟨kp2633, __eo_x1, v0, e2634, e2635⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.Set)) (d := σ.decode) hI rfl e2634
   simp [m__eo_typeof_179, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_180_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9107,18 +9112,18 @@ theorem m__eo_typeof_180_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_180 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.UOp1 UserOp1.set_empty (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_180 at h
-  obtain ⟨ko2636, __eo_x1, v0, h⟩ := m_UOp1_some h
-  obtain ⟨g2637, h⟩ := kguard_some h
-  have w2639 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2642, __eo_x1, v0, h⟩ := m_UOp1_some h
+  obtain ⟨g2643, h⟩ := kguard_some h
+  have w2645 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2639, ?_⟩ <;> simp only [decode_of_view hI v0, g2637, Node.toTerm]
+  refine ⟨w2645, ?_⟩ <;> simp only [decode_of_view hI v0, g2643, Node.toTerm]
 
 theorem m__eo_typeof_180_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_180 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.UOp1 UserOp1.set_empty __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨__eo_x1, v0, e2638⟩ := decode_UOp1_inv hI eq1
+  obtain ⟨__eo_x1, v0, e2644⟩ := decode_UOp1_inv hI eq1
   simp [m__eo_typeof_180, kguard, m_UOp1_of_view v0] at h
 
 theorem m__eo_typeof_181_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9126,20 +9131,20 @@ theorem m__eo_typeof_181_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_181 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.set_singleton) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_181 at h
-  obtain ⟨kp2644, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2647 := valid_of_view (j := kp2644) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2650, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2653 := valid_of_view (j := kp2650) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2648 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2654 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2648, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2654, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_181_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_181 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.set_singleton) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2644, __eo_x1, v0, e2645, e2646⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.set_singleton)) (d := σ.decode) hI rfl e2645
+  obtain ⟨kp2650, __eo_x1, v0, e2651, e2652⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.set_singleton)) (d := σ.decode) hI rfl e2651
   simp [m__eo_typeof_181, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_182_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9147,24 +9152,24 @@ theorem m__eo_typeof_182_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_182 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_union) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_182 at h
-  obtain ⟨kp2653, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2656 := valid_of_view (j := kp2653) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2657, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2660 := valid_of_view (j := kp2657) hI w2656 v1 (by simp [Node.children])
+  obtain ⟨kp2659, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2662 := valid_of_view (j := kp2659) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2663, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2666 := valid_of_view (j := kp2663) hI w2662 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2661 := valid_of_view (j := __eo_x1) hI w2656 v1 (by simp [Node.children])
-  have w2662 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2667 := valid_of_view (j := __eo_x1) hI w2662 v1 (by simp [Node.children])
+  have w2668 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2661, w2662, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2667, w2668, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_182_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_182 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_union) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2653, __eo_x2, v0, e2654, e2655⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2657, __eo_x1, v1, e2658, e2659⟩ := decode_Apply_inv hI e2654
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_union)) (d := σ.decode) hI rfl e2658
+  obtain ⟨kp2659, __eo_x2, v0, e2660, e2661⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2663, __eo_x1, v1, e2664, e2665⟩ := decode_Apply_inv hI e2660
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_union)) (d := σ.decode) hI rfl e2664
   simp [m__eo_typeof_182, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_183_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9172,24 +9177,24 @@ theorem m__eo_typeof_183_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_183 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_inter) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_183 at h
-  obtain ⟨kp2671, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2674 := valid_of_view (j := kp2671) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2675, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2678 := valid_of_view (j := kp2675) hI w2674 v1 (by simp [Node.children])
+  obtain ⟨kp2677, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2680 := valid_of_view (j := kp2677) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2681, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2684 := valid_of_view (j := kp2681) hI w2680 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2679 := valid_of_view (j := __eo_x1) hI w2674 v1 (by simp [Node.children])
-  have w2680 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2685 := valid_of_view (j := __eo_x1) hI w2680 v1 (by simp [Node.children])
+  have w2686 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2679, w2680, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2685, w2686, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_183_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_183 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_inter) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2671, __eo_x2, v0, e2672, e2673⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2675, __eo_x1, v1, e2676, e2677⟩ := decode_Apply_inv hI e2672
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_inter)) (d := σ.decode) hI rfl e2676
+  obtain ⟨kp2677, __eo_x2, v0, e2678, e2679⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2681, __eo_x1, v1, e2682, e2683⟩ := decode_Apply_inv hI e2678
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_inter)) (d := σ.decode) hI rfl e2682
   simp [m__eo_typeof_183, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_184_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9197,24 +9202,24 @@ theorem m__eo_typeof_184_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_184 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_minus) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_184 at h
-  obtain ⟨kp2689, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2692 := valid_of_view (j := kp2689) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2693, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2696 := valid_of_view (j := kp2693) hI w2692 v1 (by simp [Node.children])
+  obtain ⟨kp2695, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2698 := valid_of_view (j := kp2695) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2699, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2702 := valid_of_view (j := kp2699) hI w2698 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2697 := valid_of_view (j := __eo_x1) hI w2692 v1 (by simp [Node.children])
-  have w2698 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2703 := valid_of_view (j := __eo_x1) hI w2698 v1 (by simp [Node.children])
+  have w2704 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2697, w2698, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2703, w2704, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_184_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_184 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_minus) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2689, __eo_x2, v0, e2690, e2691⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2693, __eo_x1, v1, e2694, e2695⟩ := decode_Apply_inv hI e2690
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_minus)) (d := σ.decode) hI rfl e2694
+  obtain ⟨kp2695, __eo_x2, v0, e2696, e2697⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2699, __eo_x1, v1, e2700, e2701⟩ := decode_Apply_inv hI e2696
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_minus)) (d := σ.decode) hI rfl e2700
   simp [m__eo_typeof_184, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_185_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9222,24 +9227,24 @@ theorem m__eo_typeof_185_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_185 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_member) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_185 at h
-  obtain ⟨kp2707, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2710 := valid_of_view (j := kp2707) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2711, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2714 := valid_of_view (j := kp2711) hI w2710 v1 (by simp [Node.children])
+  obtain ⟨kp2713, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2716 := valid_of_view (j := kp2713) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2717, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2720 := valid_of_view (j := kp2717) hI w2716 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2715 := valid_of_view (j := __eo_x1) hI w2710 v1 (by simp [Node.children])
-  have w2716 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2721 := valid_of_view (j := __eo_x1) hI w2716 v1 (by simp [Node.children])
+  have w2722 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2715, w2716, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2721, w2722, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_185_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_185 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_member) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2707, __eo_x2, v0, e2708, e2709⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2711, __eo_x1, v1, e2712, e2713⟩ := decode_Apply_inv hI e2708
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_member)) (d := σ.decode) hI rfl e2712
+  obtain ⟨kp2713, __eo_x2, v0, e2714, e2715⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2717, __eo_x1, v1, e2718, e2719⟩ := decode_Apply_inv hI e2714
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_member)) (d := σ.decode) hI rfl e2718
   simp [m__eo_typeof_185, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_186_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9247,24 +9252,24 @@ theorem m__eo_typeof_186_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_186 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_subset) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_186 at h
-  obtain ⟨kp2725, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2728 := valid_of_view (j := kp2725) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2729, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2732 := valid_of_view (j := kp2729) hI w2728 v1 (by simp [Node.children])
+  obtain ⟨kp2731, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2734 := valid_of_view (j := kp2731) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2735, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2738 := valid_of_view (j := kp2735) hI w2734 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2733 := valid_of_view (j := __eo_x1) hI w2728 v1 (by simp [Node.children])
-  have w2734 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2739 := valid_of_view (j := __eo_x1) hI w2734 v1 (by simp [Node.children])
+  have w2740 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2733, w2734, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2739, w2740, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_186_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_186 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_subset) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2725, __eo_x2, v0, e2726, e2727⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2729, __eo_x1, v1, e2730, e2731⟩ := decode_Apply_inv hI e2726
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_subset)) (d := σ.decode) hI rfl e2730
+  obtain ⟨kp2731, __eo_x2, v0, e2732, e2733⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2735, __eo_x1, v1, e2736, e2737⟩ := decode_Apply_inv hI e2732
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_subset)) (d := σ.decode) hI rfl e2736
   simp [m__eo_typeof_186, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_187_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9272,20 +9277,20 @@ theorem m__eo_typeof_187_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_187 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.set_choose) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_187 at h
-  obtain ⟨kp2743, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2746 := valid_of_view (j := kp2743) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2749, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2752 := valid_of_view (j := kp2749) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2747 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2753 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2747, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2753, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_187_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_187 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.set_choose) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2743, __eo_x1, v0, e2744, e2745⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.set_choose)) (d := σ.decode) hI rfl e2744
+  obtain ⟨kp2749, __eo_x1, v0, e2750, e2751⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.set_choose)) (d := σ.decode) hI rfl e2750
   simp [m__eo_typeof_187, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_188_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9293,20 +9298,20 @@ theorem m__eo_typeof_188_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_188 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.set_is_empty) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_188 at h
-  obtain ⟨kp2752, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2755 := valid_of_view (j := kp2752) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2758, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2761 := valid_of_view (j := kp2758) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2756 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2762 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2756, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2762, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_188_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_188 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.set_is_empty) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2752, __eo_x1, v0, e2753, e2754⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.set_is_empty)) (d := σ.decode) hI rfl e2753
+  obtain ⟨kp2758, __eo_x1, v0, e2759, e2760⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.set_is_empty)) (d := σ.decode) hI rfl e2759
   simp [m__eo_typeof_188, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_189_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9314,20 +9319,20 @@ theorem m__eo_typeof_189_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_189 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.set_is_singleton) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_189 at h
-  obtain ⟨kp2761, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2764 := valid_of_view (j := kp2761) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2767, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2770 := valid_of_view (j := kp2767) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2765 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2771 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2765, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2771, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_189_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_189 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.set_is_singleton) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2761, __eo_x1, v0, e2762, e2763⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.set_is_singleton)) (d := σ.decode) hI rfl e2762
+  obtain ⟨kp2767, __eo_x1, v0, e2768, e2769⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.set_is_singleton)) (d := σ.decode) hI rfl e2768
   simp [m__eo_typeof_189, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_190_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9335,24 +9340,24 @@ theorem m__eo_typeof_190_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_190 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_insert) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_190 at h
-  obtain ⟨kp2770, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2773 := valid_of_view (j := kp2770) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2774, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2777 := valid_of_view (j := kp2774) hI w2773 v1 (by simp [Node.children])
+  obtain ⟨kp2776, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2779 := valid_of_view (j := kp2776) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2780, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2783 := valid_of_view (j := kp2780) hI w2779 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2778 := valid_of_view (j := __eo_x1) hI w2773 v1 (by simp [Node.children])
-  have w2779 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2784 := valid_of_view (j := __eo_x1) hI w2779 v1 (by simp [Node.children])
+  have w2785 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2778, w2779, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2784, w2785, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_190_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_190 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.set_insert) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2770, __eo_x2, v0, e2771, e2772⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2774, __eo_x1, v1, e2775, e2776⟩ := decode_Apply_inv hI e2771
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_insert)) (d := σ.decode) hI rfl e2775
+  obtain ⟨kp2776, __eo_x2, v0, e2777, e2778⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2780, __eo_x1, v1, e2781, e2782⟩ := decode_Apply_inv hI e2777
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.set_insert)) (d := σ.decode) hI rfl e2781
   simp [m__eo_typeof_190, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_191_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9360,24 +9365,24 @@ theorem m__eo_typeof_191_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_191 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_sets_deq_diff) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_191 at h
-  obtain ⟨kp2788, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2791 := valid_of_view (j := kp2788) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2792, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2795 := valid_of_view (j := kp2792) hI w2791 v1 (by simp [Node.children])
+  obtain ⟨kp2794, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2797 := valid_of_view (j := kp2794) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2798, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2801 := valid_of_view (j := kp2798) hI w2797 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2796 := valid_of_view (j := __eo_x1) hI w2791 v1 (by simp [Node.children])
-  have w2797 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2802 := valid_of_view (j := __eo_x1) hI w2797 v1 (by simp [Node.children])
+  have w2803 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2796, w2797, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2802, w2803, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_191_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_191 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at_sets_deq_diff) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2788, __eo_x2, v0, e2789, e2790⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2792, __eo_x1, v1, e2793, e2794⟩ := decode_Apply_inv hI e2789
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_sets_deq_diff)) (d := σ.decode) hI rfl e2793
+  obtain ⟨kp2794, __eo_x2, v0, e2795, e2796⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2798, __eo_x1, v1, e2799, e2800⟩ := decode_Apply_inv hI e2795
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at_sets_deq_diff)) (d := σ.decode) hI rfl e2799
   simp [m__eo_typeof_191, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_192_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9385,24 +9390,24 @@ theorem m__eo_typeof_192_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_192 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.qdiv) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_192 at h
-  obtain ⟨kp2806, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2809 := valid_of_view (j := kp2806) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2810, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2813 := valid_of_view (j := kp2810) hI w2809 v1 (by simp [Node.children])
+  obtain ⟨kp2812, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2815 := valid_of_view (j := kp2812) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2816, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2819 := valid_of_view (j := kp2816) hI w2815 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2814 := valid_of_view (j := __eo_x1) hI w2809 v1 (by simp [Node.children])
-  have w2815 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2820 := valid_of_view (j := __eo_x1) hI w2815 v1 (by simp [Node.children])
+  have w2821 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2814, w2815, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2820, w2821, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_192_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_192 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.qdiv) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2806, __eo_x2, v0, e2807, e2808⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2810, __eo_x1, v1, e2811, e2812⟩ := decode_Apply_inv hI e2807
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.qdiv)) (d := σ.decode) hI rfl e2811
+  obtain ⟨kp2812, __eo_x2, v0, e2813, e2814⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2816, __eo_x1, v1, e2817, e2818⟩ := decode_Apply_inv hI e2813
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.qdiv)) (d := σ.decode) hI rfl e2817
   simp [m__eo_typeof_192, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_193_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9410,24 +9415,24 @@ theorem m__eo_typeof_193_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_193 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.qdiv_total) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_193 at h
-  obtain ⟨kp2824, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2827 := valid_of_view (j := kp2824) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2828, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2831 := valid_of_view (j := kp2828) hI w2827 v1 (by simp [Node.children])
+  obtain ⟨kp2830, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2833 := valid_of_view (j := kp2830) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2834, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2837 := valid_of_view (j := kp2834) hI w2833 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2832 := valid_of_view (j := __eo_x1) hI w2827 v1 (by simp [Node.children])
-  have w2833 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2838 := valid_of_view (j := __eo_x1) hI w2833 v1 (by simp [Node.children])
+  have w2839 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2832, w2833, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2838, w2839, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_193_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_193 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.qdiv_total) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2824, __eo_x2, v0, e2825, e2826⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2828, __eo_x1, v1, e2829, e2830⟩ := decode_Apply_inv hI e2825
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.qdiv_total)) (d := σ.decode) hI rfl e2829
+  obtain ⟨kp2830, __eo_x2, v0, e2831, e2832⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2834, __eo_x1, v1, e2835, e2836⟩ := decode_Apply_inv hI e2831
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.qdiv_total)) (d := σ.decode) hI rfl e2835
   simp [m__eo_typeof_193, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_194_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9435,20 +9440,20 @@ theorem m__eo_typeof_194_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_194 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_div_by_zero) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_194 at h
-  obtain ⟨kp2842, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2845 := valid_of_view (j := kp2842) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2848, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2851 := valid_of_view (j := kp2848) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2846 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2852 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2846, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2852, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_194_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_194 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_div_by_zero) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2842, __eo_x1, v0, e2843, e2844⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_div_by_zero)) (d := σ.decode) hI rfl e2843
+  obtain ⟨kp2848, __eo_x1, v0, e2849, e2850⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_div_by_zero)) (d := σ.decode) hI rfl e2849
   simp [m__eo_typeof_194, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_195_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -9471,24 +9476,24 @@ theorem m__eo_typeof_196_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_196 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_mon) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_196 at h
-  obtain ⟨kp2851, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2854 := valid_of_view (j := kp2851) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2855, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2858 := valid_of_view (j := kp2855) hI w2854 v1 (by simp [Node.children])
+  obtain ⟨kp2857, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2860 := valid_of_view (j := kp2857) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2861, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2864 := valid_of_view (j := kp2861) hI w2860 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2859 := valid_of_view (j := __eo_x1) hI w2854 v1 (by simp [Node.children])
-  have w2860 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2865 := valid_of_view (j := __eo_x1) hI w2860 v1 (by simp [Node.children])
+  have w2866 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2859, w2860, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2865, w2866, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_196_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_196 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_mon) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2851, __eo_x2, v0, e2852, e2853⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2855, __eo_x1, v1, e2856, e2857⟩ := decode_Apply_inv hI e2852
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_mon)) (d := σ.decode) hI rfl e2856
+  obtain ⟨kp2857, __eo_x2, v0, e2858, e2859⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2861, __eo_x1, v1, e2862, e2863⟩ := decode_Apply_inv hI e2858
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_mon)) (d := σ.decode) hI rfl e2862
   simp [m__eo_typeof_196, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_197_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -9526,24 +9531,24 @@ theorem m__eo_typeof_199_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_199 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_poly) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_199 at h
-  obtain ⟨kp2869, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2872 := valid_of_view (j := kp2869) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2873, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2876 := valid_of_view (j := kp2873) hI w2872 v1 (by simp [Node.children])
+  obtain ⟨kp2875, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2878 := valid_of_view (j := kp2875) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2879, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2882 := valid_of_view (j := kp2879) hI w2878 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2877 := valid_of_view (j := __eo_x1) hI w2872 v1 (by simp [Node.children])
-  have w2878 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2883 := valid_of_view (j := __eo_x1) hI w2878 v1 (by simp [Node.children])
+  have w2884 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2877, w2878, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2883, w2884, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_199_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_199 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_poly) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2869, __eo_x2, v0, e2870, e2871⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2873, __eo_x1, v1, e2874, e2875⟩ := decode_Apply_inv hI e2870
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_poly)) (d := σ.decode) hI rfl e2874
+  obtain ⟨kp2875, __eo_x2, v0, e2876, e2877⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2879, __eo_x1, v1, e2880, e2881⟩ := decode_Apply_inv hI e2876
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_poly)) (d := σ.decode) hI rfl e2880
   simp [m__eo_typeof_199, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_200_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9551,24 +9556,24 @@ theorem m__eo_typeof_200_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_200 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.forall) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_200 at h
-  obtain ⟨kp2887, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2890 := valid_of_view (j := kp2887) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2891, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2894 := valid_of_view (j := kp2891) hI w2890 v1 (by simp [Node.children])
+  obtain ⟨kp2893, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2896 := valid_of_view (j := kp2893) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2897, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2900 := valid_of_view (j := kp2897) hI w2896 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2895 := valid_of_view (j := __eo_x1) hI w2890 v1 (by simp [Node.children])
-  have w2896 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2901 := valid_of_view (j := __eo_x1) hI w2896 v1 (by simp [Node.children])
+  have w2902 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2895, w2896, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2901, w2902, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_200_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_200 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.forall) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2887, __eo_x2, v0, e2888, e2889⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2891, __eo_x1, v1, e2892, e2893⟩ := decode_Apply_inv hI e2888
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.forall)) (d := σ.decode) hI rfl e2892
+  obtain ⟨kp2893, __eo_x2, v0, e2894, e2895⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2897, __eo_x1, v1, e2898, e2899⟩ := decode_Apply_inv hI e2894
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.forall)) (d := σ.decode) hI rfl e2898
   simp [m__eo_typeof_200, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_201_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9576,24 +9581,24 @@ theorem m__eo_typeof_201_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_201 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.exists) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_201 at h
-  obtain ⟨kp2905, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2908 := valid_of_view (j := kp2905) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2909, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2912 := valid_of_view (j := kp2909) hI w2908 v1 (by simp [Node.children])
+  obtain ⟨kp2911, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2914 := valid_of_view (j := kp2911) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2915, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2918 := valid_of_view (j := kp2915) hI w2914 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2913 := valid_of_view (j := __eo_x1) hI w2908 v1 (by simp [Node.children])
-  have w2914 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2919 := valid_of_view (j := __eo_x1) hI w2914 v1 (by simp [Node.children])
+  have w2920 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2913, w2914, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2919, w2920, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_201_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_201 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.exists) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2905, __eo_x2, v0, e2906, e2907⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2909, __eo_x1, v1, e2910, e2911⟩ := decode_Apply_inv hI e2906
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.exists)) (d := σ.decode) hI rfl e2910
+  obtain ⟨kp2911, __eo_x2, v0, e2912, e2913⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2915, __eo_x1, v1, e2916, e2917⟩ := decode_Apply_inv hI e2912
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.exists)) (d := σ.decode) hI rfl e2916
   simp [m__eo_typeof_201, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_202_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9601,19 +9606,19 @@ theorem m__eo_typeof_202_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_202 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.UOp2 UserOp2._at_quantifiers_skolemize (σ.decode r___eo_x1) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_202 at h
-  obtain ⟨ko2923, __eo_x1, __eo_x2, v0, h⟩ := m_UOp2_some h
-  obtain ⟨g2924, h⟩ := kguard_some h
-  have w2927 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
-  have w2928 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2929, __eo_x1, __eo_x2, v0, h⟩ := m_UOp2_some h
+  obtain ⟨g2930, h⟩ := kguard_some h
+  have w2933 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2934 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2927, w2928, ?_⟩ <;> simp only [decode_of_view hI v0, g2924, Node.toTerm]
+  refine ⟨w2933, w2934, ?_⟩ <;> simp only [decode_of_view hI v0, g2930, Node.toTerm]
 
 theorem m__eo_typeof_202_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_202 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.UOp2 UserOp2._at_quantifiers_skolemize __eo_x1 __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨__eo_x1, __eo_x2, v0, e2925, e2926⟩ := decode_UOp2_inv hI eq1
+  obtain ⟨__eo_x1, __eo_x2, v0, e2931, e2932⟩ := decode_UOp2_inv hI eq1
   simp [m__eo_typeof_202, kguard, m_UOp2_of_view v0] at h
 
 theorem m__eo_typeof_203_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9621,22 +9626,22 @@ theorem m__eo_typeof_203_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_203 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.int_to_bv (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_203 at h
-  obtain ⟨kp2937, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2940 := valid_of_view (j := kp2937) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko2941, __eo_x1, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g2942, h⟩ := kguard_some h
-  have w2944 := valid_of_view (j := __eo_x1) hI w2940 v1 (by simp [Node.children])
-  have w2945 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2943, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2946 := valid_of_view (j := kp2943) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2947, __eo_x1, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g2948, h⟩ := kguard_some h
+  have w2950 := valid_of_view (j := __eo_x1) hI w2946 v1 (by simp [Node.children])
+  have w2951 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2944, w2945, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2942, Node.toTerm]
+  refine ⟨w2950, w2951, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2948, Node.toTerm]
 
 theorem m__eo_typeof_203_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_203 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.int_to_bv __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2937, __eo_x2, v0, e2938, e2939⟩ := decode_Apply_inv hI eq1
-  obtain ⟨__eo_x1, v1, e2943⟩ := decode_UOp1_inv hI e2938
+  obtain ⟨kp2943, __eo_x2, v0, e2944, e2945⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_x1, v1, e2949⟩ := decode_UOp1_inv hI e2944
   simp [m__eo_typeof_203, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__eo_typeof_204_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9644,20 +9649,20 @@ theorem m__eo_typeof_204_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_204 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.ubv_to_int) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_204 at h
-  obtain ⟨kp2954, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2957 := valid_of_view (j := kp2954) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2960, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2963 := valid_of_view (j := kp2960) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2958 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2964 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2958, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2964, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_204_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_204 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.ubv_to_int) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2954, __eo_x1, v0, e2955, e2956⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.ubv_to_int)) (d := σ.decode) hI rfl e2955
+  obtain ⟨kp2960, __eo_x1, v0, e2961, e2962⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.ubv_to_int)) (d := σ.decode) hI rfl e2961
   simp [m__eo_typeof_204, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_205_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id}
@@ -9665,20 +9670,20 @@ theorem m__eo_typeof_205_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_205 σ arg1 = some r___eo_x1) :
     r___eo_x1 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.sbv_to_int) (σ.decode r___eo_x1)) := by
   unfold m__eo_typeof_205 at h
-  obtain ⟨kp2963, __eo_x1, v0, h⟩ := m_Apply_some h
-  have w2966 := valid_of_view (j := kp2963) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2969, __eo_x1, v0, h⟩ := m_Apply_some h
+  have w2972 := valid_of_view (j := kp2969) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w2967 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w2973 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w2967, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w2973, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__eo_typeof_205_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_205 σ arg1 = none) :
     ∀ (__eo_x1 : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.sbv_to_int) __eo_x1) → False := by
   intro __eo_x1 eq1
-  obtain ⟨kp2963, __eo_x1, v0, e2964, e2965⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.sbv_to_int)) (d := σ.decode) hI rfl e2964
+  obtain ⟨kp2969, __eo_x1, v0, e2970, e2971⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.sbv_to_int)) (d := σ.decode) hI rfl e2970
   simp [m__eo_typeof_205, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__eo_typeof_206_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9686,24 +9691,24 @@ theorem m__eo_typeof_206_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_206 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_aci_sorted) (σ.decode r___eo_x1)) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_206 at h
-  obtain ⟨kp2972, __eo_x2, v0, h⟩ := m_Apply_some h
-  have w2975 := valid_of_view (j := kp2972) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2976, __eo_x1, v1, h⟩ := m_Apply_some h
-  have w2979 := valid_of_view (j := kp2976) hI w2975 v1 (by simp [Node.children])
+  obtain ⟨kp2978, __eo_x2, v0, h⟩ := m_Apply_some h
+  have w2981 := valid_of_view (j := kp2978) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2982, __eo_x1, v1, h⟩ := m_Apply_some h
+  have w2985 := valid_of_view (j := kp2982) hI w2981 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2980 := valid_of_view (j := __eo_x1) hI w2975 v1 (by simp [Node.children])
-  have w2981 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  have w2986 := valid_of_view (j := __eo_x1) hI w2981 v1 (by simp [Node.children])
+  have w2987 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2980, w2981, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2986, w2987, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__eo_typeof_206_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_206 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp._at__at_aci_sorted) __eo_x1) __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨kp2972, __eo_x2, v0, e2973, e2974⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2976, __eo_x1, v1, e2977, e2978⟩ := decode_Apply_inv hI e2973
-  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_aci_sorted)) (d := σ.decode) hI rfl e2977
+  obtain ⟨kp2978, __eo_x2, v0, e2979, e2980⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2982, __eo_x1, v1, e2983, e2984⟩ := decode_Apply_inv hI e2979
+  have v2 := decode_leaf_inv (n := (.UOp UserOp._at__at_aci_sorted)) (d := σ.decode) hI rfl e2983
   simp [m__eo_typeof_206, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__eo_typeof_207_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_x1 : Id} {r___eo_x2 : Id}
@@ -9711,19 +9716,19 @@ theorem m__eo_typeof_207_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     (h : m__eo_typeof_207 σ arg1 = some (r___eo_x1, r___eo_x2)) :
     r___eo_x1 < σ.size ∧ r___eo_x2 < σ.size ∧ σ.decode arg1 = (Term.UOp2 UserOp2._at_const (σ.decode r___eo_x1) (σ.decode r___eo_x2)) := by
   unfold m__eo_typeof_207 at h
-  obtain ⟨ko2990, __eo_x1, __eo_x2, v0, h⟩ := m_UOp2_some h
-  obtain ⟨g2991, h⟩ := kguard_some h
-  have w2994 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
-  have w2995 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2996, __eo_x1, __eo_x2, v0, h⟩ := m_UOp2_some h
+  obtain ⟨g2997, h⟩ := kguard_some h
+  have w3000 := valid_of_view (j := __eo_x1) hI h1 v0 (by simp [Node.children])
+  have w3001 := valid_of_view (j := __eo_x2) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2994, w2995, ?_⟩ <;> simp only [decode_of_view hI v0, g2991, Node.toTerm]
+  refine ⟨w3000, w3001, ?_⟩ <;> simp only [decode_of_view hI v0, g2997, Node.toTerm]
 
 theorem m__eo_typeof_207_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_207 σ arg1 = none) :
     ∀ (__eo_x1 : Term) (__eo_x2 : Term), σ.decode arg1 = (Term.UOp2 UserOp2._at_const __eo_x1 __eo_x2) → False := by
   intro __eo_x1 __eo_x2 eq1
-  obtain ⟨__eo_x1, __eo_x2, v0, e2992, e2993⟩ := decode_UOp2_inv hI eq1
+  obtain ⟨__eo_x1, __eo_x2, v0, e2998, e2999⟩ := decode_UOp2_inv hI eq1
   simp [m__eo_typeof_207, kguard, m_UOp2_of_view v0] at h
 
 theorem m__eo_typeof_208_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo_f : Id} {r___eo_x : Id}
@@ -9732,17 +9737,17 @@ theorem m__eo_typeof_208_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r___eo
     r___eo_f < σ.size ∧ r___eo_x < σ.size ∧ σ.decode arg1 = (Term.Apply (σ.decode r___eo_f) (σ.decode r___eo_x)) := by
   unfold m__eo_typeof_208 at h
   obtain ⟨__eo_f, __eo_x, v0, h⟩ := m_Apply_some h
-  have w3006 := valid_of_view (j := __eo_f) hI h1 v0 (by simp [Node.children])
-  have w3007 := valid_of_view (j := __eo_x) hI h1 v0 (by simp [Node.children])
+  have w3012 := valid_of_view (j := __eo_f) hI h1 v0 (by simp [Node.children])
+  have w3013 := valid_of_view (j := __eo_x) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w3006, w3007, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
+  refine ⟨w3012, w3013, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
 
 theorem m__eo_typeof_208_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__eo_typeof_208 σ arg1 = none) :
     ∀ (__eo_f : Term) (__eo_x : Term), σ.decode arg1 = (Term.Apply __eo_f __eo_x) → False := by
   intro __eo_f __eo_x eq1
-  obtain ⟨__eo_f, __eo_x, v0, e3004, e3005⟩ := decode_Apply_inv hI eq1
+  obtain ⟨__eo_f, __eo_x, v0, e3010, e3011⟩ := decode_Apply_inv hI eq1
   simp [m__eo_typeof_208, kguard, m_Apply_of_view v0] at h
 
 theorem m__eo_is_bool_type_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
@@ -82459,20 +82464,22 @@ theorem allS__eo_is_var : ∀ n, S__eo_is_var n
 /-! ### 1 program: __eo_datatype_constructors_rec -/
 
 abbrev S__eo_datatype_constructors_rec (n : Nat) : Prop :=
-  ∀ {σ : Store} {arg1 : native_String} {arg2 : DatatypeDecl} {arg3 : Datatype} {arg4 : native_Nat}, Inv sem σ →
-    Sim sem σ (k__eo_datatype_constructors_rec n arg1 arg2 arg3 arg4) (__eo_datatype_constructors_rec arg1 arg2 arg3 arg4)
+  ∀ {σ : Store} {arg1 : native_String} {arg2 : KDecl} {arg3 : KDt} {arg4 : native_Nat}, Inv sem σ → KDecl.valid σ arg2 → KDt.valid σ arg3 →
+    Sim sem σ (k__eo_datatype_constructors_rec n arg1 arg2 arg3 arg4) (__eo_datatype_constructors_rec arg1 (KDecl.dec σ arg2) (KDt.dec σ arg3) arg4)
 
-theorem C__eo_datatype_constructors_rec {n : Nat} (hf : S__eo_datatype_constructors_rec n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : native_String} {arg2 : DatatypeDecl} {arg3 : Datatype} {arg4 : native_Nat} :
-    Sim sem σ (k__eo_datatype_constructors_rec n arg1 arg2 arg3 arg4) (__eo_datatype_constructors_rec arg1 arg2 arg3 arg4) :=
-  (hf hI).congr rfl
+theorem C__eo_datatype_constructors_rec {n : Nat} (hf : S__eo_datatype_constructors_rec n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : native_String} {arg2 : KDecl} {A2 : DatatypeDecl} {arg3 : KDt} {A3 : Datatype} {arg4 : native_Nat}
+    (q2 : (Fact.decl arg2 A2).Holds σ)
+    (q3 : (Fact.dt arg3 A3).Holds σ) :
+    Sim sem σ (k__eo_datatype_constructors_rec n arg1 arg2 arg3 arg4) (__eo_datatype_constructors_rec arg1 A2 A3 arg4) :=
+  (hf hI q2.1 q3.1).congr (by rw [show KDecl.dec σ arg2 = A2 from q2.2, show KDt.dec σ arg3 = A3 from q3.2])
 
 theorem step__eo_datatype_constructors_rec {kn : Nat} : S__eo_datatype_constructors_rec (kn + 1) := by
-  intro σ arg1 arg2 arg3 arg4 hI
+  intro σ arg1 arg2 arg3 arg4 hI h1 h2
   simp only [k__eo_datatype_constructors_rec]
-  exact Native.dtConstructors_sim arg1 arg2 arg3 arg4 hI
+  exact Native.dtConstructors_sim arg1 h1 h2 arg4 hI
 
 theorem allS__eo_datatype_constructors_rec : ∀ n, S__eo_datatype_constructors_rec n
-  | 0 => fun _ => by simp only [k__eo_datatype_constructors_rec]; exact Ok.throw
+  | 0 => fun _ _ _ => by simp only [k__eo_datatype_constructors_rec]; exact Ok.throw
   | _ + 1 => step__eo_datatype_constructors_rec
 
 /-! ### 1 program: __eo_dt_constructors_main -/
@@ -82522,10 +82529,11 @@ theorem step__eo_dt_constructors {kn : Nat} : S__eo_dt_constructors (kn + 1) := 
   have kneg1 := m__eo_dt_constructors_1_none hI h1 hm1
   refine kcase_sim (fun v hm2 => ?_) (fun hm2 => ?_)
   · obtain ⟨s, dd⟩ := v
-    have d1 := m__eo_dt_constructors_2_some hI h1 hm2
+    obtain ⟨hb_dd, d1⟩ := m__eo_dt_constructors_2_some hI h1 hm2
+    have hΓb := Ctx.cons (f := Fact.decl dd (KDecl.toDecl σ.decode dd)) ⟨hb_dd, rfl⟩ (hΓ)
     try dsimp only
     rw [d1, __eo_dt_constructors.eq_2]; kside
-    exact C__eo_datatype_constructors_rec (allS__eo_datatype_constructors_rec kn) hI hΓ
+    exact C__eo_datatype_constructors_rec (allS__eo_datatype_constructors_rec kn) hI hΓb (hΓb _ (.head _)) (KDecl.lookupDt_holds s (hΓb _ (.head _)))
   have kneg2 := m__eo_dt_constructors_2_none hI hm2
   have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [e1])
   have o2 : ∀ (q_s : native_String) (q_dd : DatatypeDecl), (σ.decode arg1) = (Term.DatatypeType q_s q_dd) → False := fun q_s q_dd e1 => kneg2 q_s q_dd (by simp only [e1])
@@ -82539,20 +82547,22 @@ theorem allS__eo_dt_constructors : ∀ n, S__eo_dt_constructors n
 /-! ### 1 program: __eo_datatype_cons_selectors_rec -/
 
 abbrev S__eo_datatype_cons_selectors_rec (n : Nat) : Prop :=
-  ∀ {σ : Store} {arg1 : native_String} {arg2 : DatatypeDecl} {arg3 : native_Nat} {arg4 : Datatype} {arg5 : native_Nat} {arg6 : native_Nat}, Inv sem σ →
-    Sim sem σ (k__eo_datatype_cons_selectors_rec n arg1 arg2 arg3 arg4 arg5 arg6) (__eo_datatype_cons_selectors_rec arg1 arg2 arg3 arg4 arg5 arg6)
+  ∀ {σ : Store} {arg1 : native_String} {arg2 : KDecl} {arg3 : native_Nat} {arg4 : KDt} {arg5 : native_Nat} {arg6 : native_Nat}, Inv sem σ → KDecl.valid σ arg2 → KDt.valid σ arg4 →
+    Sim sem σ (k__eo_datatype_cons_selectors_rec n arg1 arg2 arg3 arg4 arg5 arg6) (__eo_datatype_cons_selectors_rec arg1 (KDecl.dec σ arg2) arg3 (KDt.dec σ arg4) arg5 arg6)
 
-theorem C__eo_datatype_cons_selectors_rec {n : Nat} (hf : S__eo_datatype_cons_selectors_rec n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : native_String} {arg2 : DatatypeDecl} {arg3 : native_Nat} {arg4 : Datatype} {arg5 : native_Nat} {arg6 : native_Nat} :
-    Sim sem σ (k__eo_datatype_cons_selectors_rec n arg1 arg2 arg3 arg4 arg5 arg6) (__eo_datatype_cons_selectors_rec arg1 arg2 arg3 arg4 arg5 arg6) :=
-  (hf hI).congr rfl
+theorem C__eo_datatype_cons_selectors_rec {n : Nat} (hf : S__eo_datatype_cons_selectors_rec n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : native_String} {arg2 : KDecl} {A2 : DatatypeDecl} {arg3 : native_Nat} {arg4 : KDt} {A4 : Datatype} {arg5 : native_Nat} {arg6 : native_Nat}
+    (q2 : (Fact.decl arg2 A2).Holds σ)
+    (q4 : (Fact.dt arg4 A4).Holds σ) :
+    Sim sem σ (k__eo_datatype_cons_selectors_rec n arg1 arg2 arg3 arg4 arg5 arg6) (__eo_datatype_cons_selectors_rec arg1 A2 arg3 A4 arg5 arg6) :=
+  (hf hI q2.1 q4.1).congr (by rw [show KDecl.dec σ arg2 = A2 from q2.2, show KDt.dec σ arg4 = A4 from q4.2])
 
 theorem step__eo_datatype_cons_selectors_rec {kn : Nat} : S__eo_datatype_cons_selectors_rec (kn + 1) := by
-  intro σ arg1 arg2 arg3 arg4 arg5 arg6 hI
+  intro σ arg1 arg2 arg3 arg4 arg5 arg6 hI h1 h2
   simp only [k__eo_datatype_cons_selectors_rec]
-  exact Native.dtSelectors_sim arg1 arg2 arg3 arg4 arg5 arg6 hI
+  exact Native.dtSelectors_sim arg1 h1 arg3 h2 arg5 arg6 hI
 
 theorem allS__eo_datatype_cons_selectors_rec : ∀ n, S__eo_datatype_cons_selectors_rec n
-  | 0 => fun _ => by simp only [k__eo_datatype_cons_selectors_rec]; exact Ok.throw
+  | 0 => fun _ _ _ => by simp only [k__eo_datatype_cons_selectors_rec]; exact Ok.throw
   | _ + 1 => step__eo_datatype_cons_selectors_rec
 
 /-! ### 1 program: __eo_dt_selectors_main -/
@@ -82602,10 +82612,11 @@ theorem step__eo_dt_selectors {kn : Nat} : S__eo_dt_selectors (kn + 1) := by
   have kneg1 := m__eo_dt_selectors_1_none hI h1 hm1
   refine kcase_sim (fun v hm2 => ?_) (fun hm2 => ?_)
   · obtain ⟨s, dd, n⟩ := v
-    have d1 := m__eo_dt_selectors_2_some hI h1 hm2
+    obtain ⟨hb_dd, d1⟩ := m__eo_dt_selectors_2_some hI h1 hm2
+    have hΓb := Ctx.cons (f := Fact.decl dd (KDecl.toDecl σ.decode dd)) ⟨hb_dd, rfl⟩ (hΓ)
     try dsimp only
     rw [d1, __eo_dt_selectors.eq_2]; kside
-    exact C__eo_datatype_cons_selectors_rec (allS__eo_datatype_cons_selectors_rec kn) hI hΓ
+    exact C__eo_datatype_cons_selectors_rec (allS__eo_datatype_cons_selectors_rec kn) hI hΓb (hΓb _ (.head _)) (KDecl.resolve_holds s (hΓb _ (.head _)))
   have kneg2 := m__eo_dt_selectors_2_none hI hm2
   have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [e1])
   have o2 : ∀ (q_s : native_String) (q_dd : DatatypeDecl) (q_n : native_Nat), (σ.decode arg1) = (Term.DtCons q_s q_dd q_n) → False := fun q_s q_dd q_n e1 => kneg2 q_s q_dd q_n (by simp only [e1])
@@ -84950,40 +84961,42 @@ theorem allS__eo_typeof_divisible : ∀ n, S__eo_typeof_divisible n
 /-! ### 1 program: __eo_typeof_dt_cons_rec -/
 
 abbrev S__eo_typeof_dt_cons_rec (n : Nat) : Prop :=
-  ∀ {σ : Store} {arg1 : Id} {arg2 : Datatype} {arg3 : native_Nat}, Inv sem σ → arg1 < σ.size →
-    Sim sem σ (k__eo_typeof_dt_cons_rec n arg1 arg2 arg3) (__eo_typeof_dt_cons_rec (σ.decode arg1) arg2 arg3)
+  ∀ {σ : Store} {arg1 : Id} {arg2 : KDt} {arg3 : native_Nat}, Inv sem σ → arg1 < σ.size → KDt.valid σ arg2 →
+    Sim sem σ (k__eo_typeof_dt_cons_rec n arg1 arg2 arg3) (__eo_typeof_dt_cons_rec (σ.decode arg1) (KDt.dec σ arg2) arg3)
 
-theorem C__eo_typeof_dt_cons_rec {n : Nat} (hf : S__eo_typeof_dt_cons_rec n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term} {arg2 : Datatype} {arg3 : native_Nat}
-    (p1 : Fact.term arg1 A1 ∈ Γ) :
-    Sim sem σ (k__eo_typeof_dt_cons_rec n arg1 arg2 arg3) (__eo_typeof_dt_cons_rec A1 arg2 arg3) :=
-  (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
+theorem C__eo_typeof_dt_cons_rec {n : Nat} (hf : S__eo_typeof_dt_cons_rec n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term} {arg2 : KDt} {A2 : Datatype} {arg3 : native_Nat}
+    (p1 : Fact.term arg1 A1 ∈ Γ)
+    (q2 : (Fact.dt arg2 A2).Holds σ) :
+    Sim sem σ (k__eo_typeof_dt_cons_rec n arg1 arg2 arg3) (__eo_typeof_dt_cons_rec A1 A2 arg3) :=
+  (hf hI (hΓ.valid p1) q2.1).congr (by rw [hΓ.dec p1, show KDt.dec σ arg2 = A2 from q2.2])
 
 theorem step__eo_typeof_dt_cons_rec {kn : Nat} : S__eo_typeof_dt_cons_rec (kn + 1) := by
-  intro σ arg1 arg2 arg3 hI h1
+  intro σ arg1 arg2 arg3 hI h1 h2
   simp only [k__eo_typeof_dt_cons_rec]
-  exact Native.dtConsType_sim hI h1 arg2 arg3
+  exact Native.dtConsType_sim hI h1 h2 arg3
 
 theorem allS__eo_typeof_dt_cons_rec : ∀ n, S__eo_typeof_dt_cons_rec n
-  | 0 => fun _ _ => by simp only [k__eo_typeof_dt_cons_rec]; exact Ok.throw
+  | 0 => fun _ _ _ => by simp only [k__eo_typeof_dt_cons_rec]; exact Ok.throw
   | _ + 1 => step__eo_typeof_dt_cons_rec
 
 /-! ### 1 program: __eo_typeof_dt_sel_return -/
 
 abbrev S__eo_typeof_dt_sel_return (n : Nat) : Prop :=
-  ∀ {σ : Store} {arg1 : Datatype} {arg2 : native_Nat} {arg3 : native_Nat}, Inv sem σ →
-    Sim sem σ (k__eo_typeof_dt_sel_return n arg1 arg2 arg3) (__eo_typeof_dt_sel_return arg1 arg2 arg3)
+  ∀ {σ : Store} {arg1 : KDt} {arg2 : native_Nat} {arg3 : native_Nat}, Inv sem σ → KDt.valid σ arg1 →
+    Sim sem σ (k__eo_typeof_dt_sel_return n arg1 arg2 arg3) (__eo_typeof_dt_sel_return (KDt.dec σ arg1) arg2 arg3)
 
-theorem C__eo_typeof_dt_sel_return {n : Nat} (hf : S__eo_typeof_dt_sel_return n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Datatype} {arg2 : native_Nat} {arg3 : native_Nat} :
-    Sim sem σ (k__eo_typeof_dt_sel_return n arg1 arg2 arg3) (__eo_typeof_dt_sel_return arg1 arg2 arg3) :=
-  (hf hI).congr rfl
+theorem C__eo_typeof_dt_sel_return {n : Nat} (hf : S__eo_typeof_dt_sel_return n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : KDt} {A1 : Datatype} {arg2 : native_Nat} {arg3 : native_Nat}
+    (q1 : (Fact.dt arg1 A1).Holds σ) :
+    Sim sem σ (k__eo_typeof_dt_sel_return n arg1 arg2 arg3) (__eo_typeof_dt_sel_return A1 arg2 arg3) :=
+  (hf hI q1.1).congr (by rw [show KDt.dec σ arg1 = A1 from q1.2])
 
 theorem step__eo_typeof_dt_sel_return {kn : Nat} : S__eo_typeof_dt_sel_return (kn + 1) := by
-  intro σ arg1 arg2 arg3 hI
+  intro σ arg1 arg2 arg3 hI h1
   simp only [k__eo_typeof_dt_sel_return]
-  exact Native.dtSelReturn_sim hI arg1 arg2 arg3
+  exact Native.dtSelReturn_sim hI h1 arg2 arg3
 
 theorem allS__eo_typeof_dt_sel_return : ∀ n, S__eo_typeof_dt_sel_return n
-  | 0 => fun _ => by simp only [k__eo_typeof_dt_sel_return]; exact Ok.throw
+  | 0 => fun _ _ => by simp only [k__eo_typeof_dt_sel_return]; exact Ok.throw
   | _ + 1 => step__eo_typeof_dt_sel_return
 
 /-! ### 1 program: __eo_typeof_extract -/
@@ -87383,29 +87396,32 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
   have kneg6 := m__eo_typeof_6_none hI hm6
   refine kcase_sim (fun v hm7 => ?_) (fun hm7 => ?_)
   · obtain ⟨s, dd⟩ := v
-    have d1 := m__eo_typeof_7_some hI h1 hm7
+    obtain ⟨hb_dd, d1⟩ := m__eo_typeof_7_some hI h1 hm7
+    have hΓb := Ctx.cons (f := Fact.decl dd (KDecl.toDecl σ.decode dd)) ⟨hb_dd, rfl⟩ (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_7]; kside
     exact intern_leaf hI rfl
   have kneg7 := m__eo_typeof_7_none hI hm7
   refine kcase_sim (fun v hm8 => ?_) (fun hm8 => ?_)
   · obtain ⟨s, dd, i⟩ := v
-    have d1 := m__eo_typeof_8_some hI h1 hm8
+    obtain ⟨hb_dd, d1⟩ := m__eo_typeof_8_some hI h1 hm8
+    have hΓb := Ctx.cons (f := Fact.decl dd (KDecl.toDecl σ.decode dd)) ⟨hb_dd, rfl⟩ (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_8]; kside
-    refine Sim.step hΓ (intern_leaf hI rfl) fun kt21 σ22 hI23 hΓ24 => ?_
-    exact C__eo_typeof_dt_cons_rec (allS__eo_typeof_dt_cons_rec kn) hI23 hΓ24 (.head _)
+    refine Sim.step hΓb (intern_DatatypeType hI hΓb (.head _)) fun kt25 σ26 hI27 hΓ28 => ?_
+    exact C__eo_typeof_dt_cons_rec (allS__eo_typeof_dt_cons_rec kn) hI27 hΓ28 (.head _) (KDecl.resolve_holds s (hΓ28 _ (.tail _ (.head _))))
   have kneg8 := m__eo_typeof_8_none hI hm8
   refine kcase_sim (fun v hm9 => ?_) (fun hm9 => ?_)
   · obtain ⟨s, dd, i, j⟩ := v
-    have d1 := m__eo_typeof_9_some hI h1 hm9
+    obtain ⟨hb_dd, d1⟩ := m__eo_typeof_9_some hI h1 hm9
+    have hΓb := Ctx.cons (f := Fact.decl dd (KDecl.toDecl σ.decode dd)) ⟨hb_dd, rfl⟩ (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_9]; kside
-    refine Sim.step hΓ (intern_leaf hI rfl) fun kt25 σ26 hI27 hΓ28 => ?_
-    refine Sim.step hΓ28 (C__eo_typeof_dt_sel_return (allS__eo_typeof_dt_sel_return kn) hI27 hΓ28) fun kt29 σ30 hI31 hΓ32 => ?_
-    refine Sim.step hΓ32 (intern_leaf hI31 rfl) fun kt33 σ34 hI35 hΓ36 => ?_
-    refine Sim.step hΓ36 (C__eo_mk_apply (allS__eo_mk_apply kn) hI35 hΓ36 (.head _) (.tail _ (.tail _ (.head _)))) fun kt37 σ38 hI39 hΓ40 => ?_
-    exact C__eo_mk_apply (allS__eo_mk_apply kn) hI39 hΓ40 (.head _) (.tail _ (.tail _ (.head _)))
+    refine Sim.step hΓb (intern_DatatypeType hI hΓb (.head _)) fun kt31 σ32 hI33 hΓ34 => ?_
+    refine Sim.step hΓ34 (C__eo_typeof_dt_sel_return (allS__eo_typeof_dt_sel_return kn) hI33 hΓ34 (KDecl.resolve_holds s (hΓ34 _ (.tail _ (.head _))))) fun kt35 σ36 hI37 hΓ38 => ?_
+    refine Sim.step hΓ38 (intern_leaf hI37 rfl) fun kt39 σ40 hI41 hΓ42 => ?_
+    refine Sim.step hΓ42 (C__eo_mk_apply (allS__eo_mk_apply kn) hI41 hΓ42 (.head _) (.tail _ (.tail _ (.head _)))) fun kt43 σ44 hI45 hΓ46 => ?_
+    exact C__eo_mk_apply (allS__eo_mk_apply kn) hI45 hΓ46 (.head _) (.tail _ (.tail _ (.head _)))
   have kneg9 := m__eo_typeof_9_none hI hm9
   refine kcase_sim (fun i hm10 => ?_) (fun hm10 => ?_)
   · have d1 := m__eo_typeof_10_some hI h1 hm10
@@ -87433,9 +87449,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_U (Ctx.arg hb___eo_T (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_13]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt53 σ54 hI55 hΓ56 => ?_
-    refine Sim.step hΓ56 (C__eo_typeof ih.s__eo_typeof hI55 hΓ56 (.tail _ (.head _))) fun kt57 σ58 hI59 hΓ60 => ?_
-    exact C__eo_typeof_fun_type (allS__eo_typeof_fun_type kn) hI59 hΓ60 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt59 σ60 hI61 hΓ62 => ?_
+    refine Sim.step hΓ62 (C__eo_typeof ih.s__eo_typeof hI61 hΓ62 (.tail _ (.head _))) fun kt63 σ64 hI65 hΓ66 => ?_
+    exact C__eo_typeof_fun_type (allS__eo_typeof_fun_type kn) hI65 hΓ66 (.tail _ (.head _)) (.head _)
   have kneg13 := m__eo_typeof_13_none hI hm13
   refine kcase_sim (fun _ hm14 => ?_) (fun hm14 => ?_)
   · have d1 := m__eo_typeof_14_some hI h1 hm14
@@ -87460,10 +87476,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_17]; kside
-    refine Sim.step hΓb (intern_leaf hI rfl) fun kt66 σ67 hI68 hΓ69 => ?_
-    refine Sim.step hΓ69 (intern_leaf hI68 rfl) fun kt70 σ71 hI72 hΓ73 => ?_
-    refine Sim.step hΓ73 (intern_Apply hI72 hΓ73 (.head _) (.tail _ (.head _))) fun kt74 σ75 hI76 hΓ77 => ?_
-    exact intern_Apply hI76 hΓ77 (.head _) (.tail _ (.tail _ (.head _)))
+    refine Sim.step hΓb (intern_leaf hI rfl) fun kt72 σ73 hI74 hΓ75 => ?_
+    refine Sim.step hΓ75 (intern_leaf hI74 rfl) fun kt76 σ77 hI78 hΓ79 => ?_
+    refine Sim.step hΓ79 (intern_Apply hI78 hΓ79 (.head _) (.tail _ (.head _))) fun kt80 σ81 hI82 hΓ83 => ?_
+    exact intern_Apply hI82 hΓ83 (.head _) (.tail _ (.tail _ (.head _)))
   have kneg17 := m__eo_typeof_17_none hI hm17
   refine kcase_sim (fun _ hm18 => ?_) (fun hm18 => ?_)
   · have d1 := m__eo_typeof_18_some hI h1 hm18
@@ -87482,8 +87498,8 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_20]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt83 σ84 hI85 hΓ86 => ?_
-    exact C__eo_typeof_BitVec (allS__eo_typeof_BitVec kn) hI85 hΓ86 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt89 σ90 hI91 hΓ92 => ?_
+    exact C__eo_typeof_BitVec (allS__eo_typeof_BitVec kn) hI91 hΓ92 (.head _)
   have kneg20 := m__eo_typeof_20_none hI hm20
   refine kcase_sim (fun _ hm21 => ?_) (fun hm21 => ?_)
   · have d1 := m__eo_typeof_21_some hI h1 hm21
@@ -87496,8 +87512,8 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_22]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt92 σ93 hI94 hΓ95 => ?_
-    exact C__eo_typeof_Seq (allS__eo_typeof_Seq kn) hI94 hΓ95 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt98 σ99 hI100 hΓ101 => ?_
+    exact C__eo_typeof_Seq (allS__eo_typeof_Seq kn) hI100 hΓ101 (.head _)
   have kneg22 := m__eo_typeof_22_none hI hm22
   refine kcase_sim (fun v hm23 => ?_) (fun hm23 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87505,9 +87521,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_23]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt106 σ107 hI108 hΓ109 => ?_
-    refine Sim.step hΓ109 (C__eo_typeof ih.s__eo_typeof hI108 hΓ109 (.tail _ (.head _))) fun kt110 σ111 hI112 hΓ113 => ?_
-    exact C__eo_typeof__at__at_Pair (allS__eo_typeof__at__at_Pair kn) hI112 hΓ113 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt112 σ113 hI114 hΓ115 => ?_
+    refine Sim.step hΓ115 (C__eo_typeof ih.s__eo_typeof hI114 hΓ115 (.tail _ (.head _))) fun kt116 σ117 hI118 hΓ119 => ?_
+    exact C__eo_typeof__at__at_Pair (allS__eo_typeof__at__at_Pair kn) hI118 hΓ119 (.tail _ (.head _)) (.head _)
   have kneg23 := m__eo_typeof_23_none hI hm23
   refine kcase_sim (fun v hm24 => ?_) (fun hm24 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87515,25 +87531,25 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_24]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt124 σ125 hI126 hΓ127 => ?_
-    refine Sim.step hΓ127 (C__eo_typeof ih.s__eo_typeof hI126 hΓ127 (.tail _ (.head _))) fun kt128 σ129 hI130 hΓ131 => ?_
-    exact C__eo_typeof__at__at_pair (allS__eo_typeof__at__at_pair kn) hI130 hΓ131 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt130 σ131 hI132 hΓ133 => ?_
+    refine Sim.step hΓ133 (C__eo_typeof ih.s__eo_typeof hI132 hΓ133 (.tail _ (.head _))) fun kt134 σ135 hI136 hΓ137 => ?_
+    exact C__eo_typeof__at__at_pair (allS__eo_typeof__at__at_pair kn) hI136 hΓ137 (.tail _ (.head _)) (.head _)
   have kneg24 := m__eo_typeof_24_none hI hm24
   refine kcase_sim (fun __eo_x1 hm25 => ?_) (fun hm25 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_25_some hI h1 hm25
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_25]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt137 σ138 hI139 hΓ140 => ?_
-    exact C__eo_typeof_Seq (allS__eo_typeof_Seq kn) hI139 hΓ140 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt143 σ144 hI145 hΓ146 => ?_
+    exact C__eo_typeof_Seq (allS__eo_typeof_Seq kn) hI145 hΓ146 (.head _)
   have kneg25 := m__eo_typeof_25_none hI hm25
   refine kcase_sim (fun __eo_x1 hm26 => ?_) (fun hm26 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_26_some hI h1 hm26
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_26]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt146 σ147 hI148 hΓ149 => ?_
-    exact C__eo_typeof__at__at_TypedList_nil (allS__eo_typeof__at__at_TypedList_nil kn) hI148 hΓ149 (.head _) (.tail _ (.head _))
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt152 σ153 hI154 hΓ155 => ?_
+    exact C__eo_typeof__at__at_TypedList_nil (allS__eo_typeof__at__at_TypedList_nil kn) hI154 hΓ155 (.head _) (.tail _ (.head _))
   have kneg26 := m__eo_typeof_26_none hI hm26
   refine kcase_sim (fun v hm27 => ?_) (fun hm27 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87541,9 +87557,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_27]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt160 σ161 hI162 hΓ163 => ?_
-    refine Sim.step hΓ163 (C__eo_typeof ih.s__eo_typeof hI162 hΓ163 (.tail _ (.head _))) fun kt164 σ165 hI166 hΓ167 => ?_
-    exact C__eo_typeof__at__at_TypedList_cons (allS__eo_typeof__at__at_TypedList_cons kn) hI166 hΓ167 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt166 σ167 hI168 hΓ169 => ?_
+    refine Sim.step hΓ169 (C__eo_typeof ih.s__eo_typeof hI168 hΓ169 (.tail _ (.head _))) fun kt170 σ171 hI172 hΓ173 => ?_
+    exact C__eo_typeof__at__at_TypedList_cons (allS__eo_typeof__at__at_TypedList_cons kn) hI172 hΓ173 (.tail _ (.head _)) (.head _)
   have kneg27 := m__eo_typeof_27_none hI hm27
   refine kcase_sim (fun v hm28 => ?_) (fun hm28 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -87551,18 +87567,18 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_28]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt183 σ184 hI185 hΓ186 => ?_
-    refine Sim.step hΓ186 (C__eo_typeof ih.s__eo_typeof hI185 hΓ186 (.tail _ (.tail _ (.head _)))) fun kt187 σ188 hI189 hΓ190 => ?_
-    refine Sim.step hΓ190 (C__eo_typeof ih.s__eo_typeof hI189 hΓ190 (.tail _ (.tail _ (.head _)))) fun kt191 σ192 hI193 hΓ194 => ?_
-    exact C__eo_typeof_ite (allS__eo_typeof_ite kn) hI193 hΓ194 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt189 σ190 hI191 hΓ192 => ?_
+    refine Sim.step hΓ192 (C__eo_typeof ih.s__eo_typeof hI191 hΓ192 (.tail _ (.tail _ (.head _)))) fun kt193 σ194 hI195 hΓ196 => ?_
+    refine Sim.step hΓ196 (C__eo_typeof ih.s__eo_typeof hI195 hΓ196 (.tail _ (.tail _ (.head _)))) fun kt197 σ198 hI199 hΓ200 => ?_
+    exact C__eo_typeof_ite (allS__eo_typeof_ite kn) hI199 hΓ200 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg28 := m__eo_typeof_28_none hI hm28
   refine kcase_sim (fun __eo_x1 hm29 => ?_) (fun hm29 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_29_some hI h1 hm29
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_29]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt200 σ201 hI202 hΓ203 => ?_
-    exact C__eo_typeof_not (allS__eo_typeof_not kn) hI202 hΓ203 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt206 σ207 hI208 hΓ209 => ?_
+    exact C__eo_typeof_not (allS__eo_typeof_not kn) hI208 hΓ209 (.head _)
   have kneg29 := m__eo_typeof_29_none hI hm29
   refine kcase_sim (fun v hm30 => ?_) (fun hm30 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87570,9 +87586,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_30]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt214 σ215 hI216 hΓ217 => ?_
-    refine Sim.step hΓ217 (C__eo_typeof ih.s__eo_typeof hI216 hΓ217 (.tail _ (.head _))) fun kt218 σ219 hI220 hΓ221 => ?_
-    exact C__eo_typeof_or (allS__eo_typeof_or kn) hI220 hΓ221 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt220 σ221 hI222 hΓ223 => ?_
+    refine Sim.step hΓ223 (C__eo_typeof ih.s__eo_typeof hI222 hΓ223 (.tail _ (.head _))) fun kt224 σ225 hI226 hΓ227 => ?_
+    exact C__eo_typeof_or (allS__eo_typeof_or kn) hI226 hΓ227 (.tail _ (.head _)) (.head _)
   have kneg30 := m__eo_typeof_30_none hI hm30
   refine kcase_sim (fun v hm31 => ?_) (fun hm31 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87580,9 +87596,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_31]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt232 σ233 hI234 hΓ235 => ?_
-    refine Sim.step hΓ235 (C__eo_typeof ih.s__eo_typeof hI234 hΓ235 (.tail _ (.head _))) fun kt236 σ237 hI238 hΓ239 => ?_
-    exact C__eo_typeof_or (allS__eo_typeof_or kn) hI238 hΓ239 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt238 σ239 hI240 hΓ241 => ?_
+    refine Sim.step hΓ241 (C__eo_typeof ih.s__eo_typeof hI240 hΓ241 (.tail _ (.head _))) fun kt242 σ243 hI244 hΓ245 => ?_
+    exact C__eo_typeof_or (allS__eo_typeof_or kn) hI244 hΓ245 (.tail _ (.head _)) (.head _)
   have kneg31 := m__eo_typeof_31_none hI hm31
   refine kcase_sim (fun v hm32 => ?_) (fun hm32 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87590,9 +87606,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_32]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt250 σ251 hI252 hΓ253 => ?_
-    refine Sim.step hΓ253 (C__eo_typeof ih.s__eo_typeof hI252 hΓ253 (.tail _ (.head _))) fun kt254 σ255 hI256 hΓ257 => ?_
-    exact C__eo_typeof_or (allS__eo_typeof_or kn) hI256 hΓ257 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt256 σ257 hI258 hΓ259 => ?_
+    refine Sim.step hΓ259 (C__eo_typeof ih.s__eo_typeof hI258 hΓ259 (.tail _ (.head _))) fun kt260 σ261 hI262 hΓ263 => ?_
+    exact C__eo_typeof_or (allS__eo_typeof_or kn) hI262 hΓ263 (.tail _ (.head _)) (.head _)
   have kneg32 := m__eo_typeof_32_none hI hm32
   refine kcase_sim (fun v hm33 => ?_) (fun hm33 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87600,9 +87616,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_33]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt268 σ269 hI270 hΓ271 => ?_
-    refine Sim.step hΓ271 (C__eo_typeof ih.s__eo_typeof hI270 hΓ271 (.tail _ (.head _))) fun kt272 σ273 hI274 hΓ275 => ?_
-    exact C__eo_typeof_or (allS__eo_typeof_or kn) hI274 hΓ275 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt274 σ275 hI276 hΓ277 => ?_
+    refine Sim.step hΓ277 (C__eo_typeof ih.s__eo_typeof hI276 hΓ277 (.tail _ (.head _))) fun kt278 σ279 hI280 hΓ281 => ?_
+    exact C__eo_typeof_or (allS__eo_typeof_or kn) hI280 hΓ281 (.tail _ (.head _)) (.head _)
   have kneg33 := m__eo_typeof_33_none hI hm33
   refine kcase_sim (fun v hm34 => ?_) (fun hm34 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87610,9 +87626,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_34]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt286 σ287 hI288 hΓ289 => ?_
-    refine Sim.step hΓ289 (C__eo_typeof ih.s__eo_typeof hI288 hΓ289 (.tail _ (.head _))) fun kt290 σ291 hI292 hΓ293 => ?_
-    exact C__eo_typeof_eq (allS__eo_typeof_eq kn) hI292 hΓ293 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt292 σ293 hI294 hΓ295 => ?_
+    refine Sim.step hΓ295 (C__eo_typeof ih.s__eo_typeof hI294 hΓ295 (.tail _ (.head _))) fun kt296 σ297 hI298 hΓ299 => ?_
+    exact C__eo_typeof_eq (allS__eo_typeof_eq kn) hI298 hΓ299 (.tail _ (.head _)) (.head _)
   have kneg34 := m__eo_typeof_34_none hI hm34
   refine kcase_sim (fun v hm35 => ?_) (fun hm35 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87620,25 +87636,25 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_35]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt304 σ305 hI306 hΓ307 => ?_
-    refine Sim.step hΓ307 (C__eo_typeof ih.s__eo_typeof hI306 hΓ307 (.tail _ (.head _))) fun kt308 σ309 hI310 hΓ311 => ?_
-    exact C__eo_typeof_lambda (allS__eo_typeof_lambda kn) hI310 hΓ311 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt310 σ311 hI312 hΓ313 => ?_
+    refine Sim.step hΓ313 (C__eo_typeof ih.s__eo_typeof hI312 hΓ313 (.tail _ (.head _))) fun kt314 σ315 hI316 hΓ317 => ?_
+    exact C__eo_typeof_lambda (allS__eo_typeof_lambda kn) hI316 hΓ317 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg35 := m__eo_typeof_35_none hI hm35
   refine kcase_sim (fun __eo_x1 hm36 => ?_) (fun hm36 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_36_some hI h1 hm36
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_36]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt317 σ318 hI319 hΓ320 => ?_
-    exact C__eo_typeof_distinct (allS__eo_typeof_distinct kn) hI319 hΓ320 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt323 σ324 hI325 hΓ326 => ?_
+    exact C__eo_typeof_distinct (allS__eo_typeof_distinct kn) hI325 hΓ326 (.head _)
   have kneg36 := m__eo_typeof_36_none hI hm36
   refine kcase_sim (fun __eo_x1 hm37 => ?_) (fun hm37 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_37_some hI h1 hm37
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_37]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt326 σ327 hI328 hΓ329 => ?_
-    exact C__eo_typeof__at_purify (allS__eo_typeof__at_purify kn) hI328 hΓ329 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt332 σ333 hI334 hΓ335 => ?_
+    exact C__eo_typeof__at_purify (allS__eo_typeof__at_purify kn) hI334 hΓ335 (.head _)
   have kneg37 := m__eo_typeof_37_none hI hm37
   refine kcase_sim (fun v hm38 => ?_) (fun hm38 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87646,9 +87662,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_38]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt340 σ341 hI342 hΓ343 => ?_
-    refine Sim.step hΓ343 (C__eo_typeof ih.s__eo_typeof hI342 hΓ343 (.tail _ (.head _))) fun kt344 σ345 hI346 hΓ347 => ?_
-    exact C__eo_typeof_plus (allS__eo_typeof_plus kn) hI346 hΓ347 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt346 σ347 hI348 hΓ349 => ?_
+    refine Sim.step hΓ349 (C__eo_typeof ih.s__eo_typeof hI348 hΓ349 (.tail _ (.head _))) fun kt350 σ351 hI352 hΓ353 => ?_
+    exact C__eo_typeof_plus (allS__eo_typeof_plus kn) hI352 hΓ353 (.tail _ (.head _)) (.head _)
   have kneg38 := m__eo_typeof_38_none hI hm38
   refine kcase_sim (fun v hm39 => ?_) (fun hm39 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87656,9 +87672,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_39]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt358 σ359 hI360 hΓ361 => ?_
-    refine Sim.step hΓ361 (C__eo_typeof ih.s__eo_typeof hI360 hΓ361 (.tail _ (.head _))) fun kt362 σ363 hI364 hΓ365 => ?_
-    exact C__eo_typeof_plus (allS__eo_typeof_plus kn) hI364 hΓ365 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt364 σ365 hI366 hΓ367 => ?_
+    refine Sim.step hΓ367 (C__eo_typeof ih.s__eo_typeof hI366 hΓ367 (.tail _ (.head _))) fun kt368 σ369 hI370 hΓ371 => ?_
+    exact C__eo_typeof_plus (allS__eo_typeof_plus kn) hI370 hΓ371 (.tail _ (.head _)) (.head _)
   have kneg39 := m__eo_typeof_39_none hI hm39
   refine kcase_sim (fun v hm40 => ?_) (fun hm40 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87666,9 +87682,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_40]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt376 σ377 hI378 hΓ379 => ?_
-    refine Sim.step hΓ379 (C__eo_typeof ih.s__eo_typeof hI378 hΓ379 (.tail _ (.head _))) fun kt380 σ381 hI382 hΓ383 => ?_
-    exact C__eo_typeof_plus (allS__eo_typeof_plus kn) hI382 hΓ383 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt382 σ383 hI384 hΓ385 => ?_
+    refine Sim.step hΓ385 (C__eo_typeof ih.s__eo_typeof hI384 hΓ385 (.tail _ (.head _))) fun kt386 σ387 hI388 hΓ389 => ?_
+    exact C__eo_typeof_plus (allS__eo_typeof_plus kn) hI388 hΓ389 (.tail _ (.head _)) (.head _)
   have kneg40 := m__eo_typeof_40_none hI hm40
   refine kcase_sim (fun v hm41 => ?_) (fun hm41 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87676,9 +87692,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_41]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt394 σ395 hI396 hΓ397 => ?_
-    refine Sim.step hΓ397 (C__eo_typeof ih.s__eo_typeof hI396 hΓ397 (.tail _ (.head _))) fun kt398 σ399 hI400 hΓ401 => ?_
-    exact C__eo_typeof_lt (allS__eo_typeof_lt kn) hI400 hΓ401 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt400 σ401 hI402 hΓ403 => ?_
+    refine Sim.step hΓ403 (C__eo_typeof ih.s__eo_typeof hI402 hΓ403 (.tail _ (.head _))) fun kt404 σ405 hI406 hΓ407 => ?_
+    exact C__eo_typeof_lt (allS__eo_typeof_lt kn) hI406 hΓ407 (.tail _ (.head _)) (.head _)
   have kneg41 := m__eo_typeof_41_none hI hm41
   refine kcase_sim (fun v hm42 => ?_) (fun hm42 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87686,9 +87702,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_42]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt412 σ413 hI414 hΓ415 => ?_
-    refine Sim.step hΓ415 (C__eo_typeof ih.s__eo_typeof hI414 hΓ415 (.tail _ (.head _))) fun kt416 σ417 hI418 hΓ419 => ?_
-    exact C__eo_typeof_lt (allS__eo_typeof_lt kn) hI418 hΓ419 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt418 σ419 hI420 hΓ421 => ?_
+    refine Sim.step hΓ421 (C__eo_typeof ih.s__eo_typeof hI420 hΓ421 (.tail _ (.head _))) fun kt422 σ423 hI424 hΓ425 => ?_
+    exact C__eo_typeof_lt (allS__eo_typeof_lt kn) hI424 hΓ425 (.tail _ (.head _)) (.head _)
   have kneg42 := m__eo_typeof_42_none hI hm42
   refine kcase_sim (fun v hm43 => ?_) (fun hm43 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87696,9 +87712,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_43]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt430 σ431 hI432 hΓ433 => ?_
-    refine Sim.step hΓ433 (C__eo_typeof ih.s__eo_typeof hI432 hΓ433 (.tail _ (.head _))) fun kt434 σ435 hI436 hΓ437 => ?_
-    exact C__eo_typeof_lt (allS__eo_typeof_lt kn) hI436 hΓ437 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt436 σ437 hI438 hΓ439 => ?_
+    refine Sim.step hΓ439 (C__eo_typeof ih.s__eo_typeof hI438 hΓ439 (.tail _ (.head _))) fun kt440 σ441 hI442 hΓ443 => ?_
+    exact C__eo_typeof_lt (allS__eo_typeof_lt kn) hI442 hΓ443 (.tail _ (.head _)) (.head _)
   have kneg43 := m__eo_typeof_43_none hI hm43
   refine kcase_sim (fun v hm44 => ?_) (fun hm44 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87706,49 +87722,49 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_44]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt448 σ449 hI450 hΓ451 => ?_
-    refine Sim.step hΓ451 (C__eo_typeof ih.s__eo_typeof hI450 hΓ451 (.tail _ (.head _))) fun kt452 σ453 hI454 hΓ455 => ?_
-    exact C__eo_typeof_lt (allS__eo_typeof_lt kn) hI454 hΓ455 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt454 σ455 hI456 hΓ457 => ?_
+    refine Sim.step hΓ457 (C__eo_typeof ih.s__eo_typeof hI456 hΓ457 (.tail _ (.head _))) fun kt458 σ459 hI460 hΓ461 => ?_
+    exact C__eo_typeof_lt (allS__eo_typeof_lt kn) hI460 hΓ461 (.tail _ (.head _)) (.head _)
   have kneg44 := m__eo_typeof_44_none hI hm44
   refine kcase_sim (fun __eo_x1 hm45 => ?_) (fun hm45 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_45_some hI h1 hm45
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_45]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt461 σ462 hI463 hΓ464 => ?_
-    exact C__eo_typeof_to_real (allS__eo_typeof_to_real kn) hI463 hΓ464 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt467 σ468 hI469 hΓ470 => ?_
+    exact C__eo_typeof_to_real (allS__eo_typeof_to_real kn) hI469 hΓ470 (.head _)
   have kneg45 := m__eo_typeof_45_none hI hm45
   refine kcase_sim (fun __eo_x1 hm46 => ?_) (fun hm46 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_46_some hI h1 hm46
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_46]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt470 σ471 hI472 hΓ473 => ?_
-    exact C__eo_typeof_to_int (allS__eo_typeof_to_int kn) hI472 hΓ473 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt476 σ477 hI478 hΓ479 => ?_
+    exact C__eo_typeof_to_int (allS__eo_typeof_to_int kn) hI478 hΓ479 (.head _)
   have kneg46 := m__eo_typeof_46_none hI hm46
   refine kcase_sim (fun __eo_x1 hm47 => ?_) (fun hm47 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_47_some hI h1 hm47
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_47]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt479 σ480 hI481 hΓ482 => ?_
-    exact C__eo_typeof_is_int (allS__eo_typeof_is_int kn) hI481 hΓ482 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt485 σ486 hI487 hΓ488 => ?_
+    exact C__eo_typeof_is_int (allS__eo_typeof_is_int kn) hI487 hΓ488 (.head _)
   have kneg47 := m__eo_typeof_47_none hI hm47
   refine kcase_sim (fun __eo_x1 hm48 => ?_) (fun hm48 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_48_some hI h1 hm48
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_48]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt488 σ489 hI490 hΓ491 => ?_
-    exact C__eo_typeof_abs (allS__eo_typeof_abs kn) hI490 hΓ491 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt494 σ495 hI496 hΓ497 => ?_
+    exact C__eo_typeof_abs (allS__eo_typeof_abs kn) hI496 hΓ497 (.head _)
   have kneg48 := m__eo_typeof_48_none hI hm48
   refine kcase_sim (fun __eo_x1 hm49 => ?_) (fun hm49 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_49_some hI h1 hm49
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_49]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt497 σ498 hI499 hΓ500 => ?_
-    exact C__eo_typeof_abs (allS__eo_typeof_abs kn) hI499 hΓ500 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt503 σ504 hI505 hΓ506 => ?_
+    exact C__eo_typeof_abs (allS__eo_typeof_abs kn) hI505 hΓ506 (.head _)
   have kneg49 := m__eo_typeof_49_none hI hm49
   refine kcase_sim (fun v hm50 => ?_) (fun hm50 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87756,9 +87772,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_50]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt511 σ512 hI513 hΓ514 => ?_
-    refine Sim.step hΓ514 (C__eo_typeof ih.s__eo_typeof hI513 hΓ514 (.tail _ (.head _))) fun kt515 σ516 hI517 hΓ518 => ?_
-    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI517 hΓ518 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt517 σ518 hI519 hΓ520 => ?_
+    refine Sim.step hΓ520 (C__eo_typeof ih.s__eo_typeof hI519 hΓ520 (.tail _ (.head _))) fun kt521 σ522 hI523 hΓ524 => ?_
+    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI523 hΓ524 (.tail _ (.head _)) (.head _)
   have kneg50 := m__eo_typeof_50_none hI hm50
   refine kcase_sim (fun v hm51 => ?_) (fun hm51 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87766,9 +87782,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_51]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt529 σ530 hI531 hΓ532 => ?_
-    refine Sim.step hΓ532 (C__eo_typeof ih.s__eo_typeof hI531 hΓ532 (.tail _ (.head _))) fun kt533 σ534 hI535 hΓ536 => ?_
-    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI535 hΓ536 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt535 σ536 hI537 hΓ538 => ?_
+    refine Sim.step hΓ538 (C__eo_typeof ih.s__eo_typeof hI537 hΓ538 (.tail _ (.head _))) fun kt539 σ540 hI541 hΓ542 => ?_
+    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI541 hΓ542 (.tail _ (.head _)) (.head _)
   have kneg51 := m__eo_typeof_51_none hI hm51
   refine kcase_sim (fun v hm52 => ?_) (fun hm52 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87776,33 +87792,33 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_52]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt547 σ548 hI549 hΓ550 => ?_
-    refine Sim.step hΓ550 (C__eo_typeof ih.s__eo_typeof hI549 hΓ550 (.tail _ (.head _))) fun kt551 σ552 hI553 hΓ554 => ?_
-    exact C__eo_typeof_divisible (allS__eo_typeof_divisible kn) hI553 hΓ554 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt553 σ554 hI555 hΓ556 => ?_
+    refine Sim.step hΓ556 (C__eo_typeof ih.s__eo_typeof hI555 hΓ556 (.tail _ (.head _))) fun kt557 σ558 hI559 hΓ560 => ?_
+    exact C__eo_typeof_divisible (allS__eo_typeof_divisible kn) hI559 hΓ560 (.tail _ (.head _)) (.head _)
   have kneg52 := m__eo_typeof_52_none hI hm52
   refine kcase_sim (fun __eo_x1 hm53 => ?_) (fun hm53 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_53_some hI h1 hm53
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_53]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt560 σ561 hI562 hΓ563 => ?_
-    exact C__eo_typeof_int_pow2 (allS__eo_typeof_int_pow2 kn) hI562 hΓ563 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt566 σ567 hI568 hΓ569 => ?_
+    exact C__eo_typeof_int_pow2 (allS__eo_typeof_int_pow2 kn) hI568 hΓ569 (.head _)
   have kneg53 := m__eo_typeof_53_none hI hm53
   refine kcase_sim (fun __eo_x1 hm54 => ?_) (fun hm54 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_54_some hI h1 hm54
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_54]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt569 σ570 hI571 hΓ572 => ?_
-    exact C__eo_typeof_int_pow2 (allS__eo_typeof_int_pow2 kn) hI571 hΓ572 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt575 σ576 hI577 hΓ578 => ?_
+    exact C__eo_typeof_int_pow2 (allS__eo_typeof_int_pow2 kn) hI577 hΓ578 (.head _)
   have kneg54 := m__eo_typeof_54_none hI hm54
   refine kcase_sim (fun __eo_x1 hm55 => ?_) (fun hm55 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_55_some hI h1 hm55
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_55]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt578 σ579 hI580 hΓ581 => ?_
-    exact C__eo_typeof_int_ispow2 (allS__eo_typeof_int_ispow2 kn) hI580 hΓ581 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt584 σ585 hI586 hΓ587 => ?_
+    exact C__eo_typeof_int_ispow2 (allS__eo_typeof_int_ispow2 kn) hI586 hΓ587 (.head _)
   have kneg55 := m__eo_typeof_55_none hI hm55
   refine kcase_sim (fun v hm56 => ?_) (fun hm56 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87810,9 +87826,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_56]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt592 σ593 hI594 hΓ595 => ?_
-    refine Sim.step hΓ595 (C__eo_typeof ih.s__eo_typeof hI594 hΓ595 (.tail _ (.head _))) fun kt596 σ597 hI598 hΓ599 => ?_
-    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI598 hΓ599 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt598 σ599 hI600 hΓ601 => ?_
+    refine Sim.step hΓ601 (C__eo_typeof ih.s__eo_typeof hI600 hΓ601 (.tail _ (.head _))) fun kt602 σ603 hI604 hΓ605 => ?_
+    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI604 hΓ605 (.tail _ (.head _)) (.head _)
   have kneg56 := m__eo_typeof_56_none hI hm56
   refine kcase_sim (fun v hm57 => ?_) (fun hm57 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87820,25 +87836,25 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_57]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt610 σ611 hI612 hΓ613 => ?_
-    refine Sim.step hΓ613 (C__eo_typeof ih.s__eo_typeof hI612 hΓ613 (.tail _ (.head _))) fun kt614 σ615 hI616 hΓ617 => ?_
-    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI616 hΓ617 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt616 σ617 hI618 hΓ619 => ?_
+    refine Sim.step hΓ619 (C__eo_typeof ih.s__eo_typeof hI618 hΓ619 (.tail _ (.head _))) fun kt620 σ621 hI622 hΓ623 => ?_
+    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI622 hΓ623 (.tail _ (.head _)) (.head _)
   have kneg57 := m__eo_typeof_57_none hI hm57
   refine kcase_sim (fun __eo_x1 hm58 => ?_) (fun hm58 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_58_some hI h1 hm58
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_58]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt623 σ624 hI625 hΓ626 => ?_
-    exact C__eo_typeof_int_pow2 (allS__eo_typeof_int_pow2 kn) hI625 hΓ626 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt629 σ630 hI631 hΓ632 => ?_
+    exact C__eo_typeof_int_pow2 (allS__eo_typeof_int_pow2 kn) hI631 hΓ632 (.head _)
   have kneg58 := m__eo_typeof_58_none hI hm58
   refine kcase_sim (fun __eo_x1 hm59 => ?_) (fun hm59 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_59_some hI h1 hm59
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_59]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt632 σ633 hI634 hΓ635 => ?_
-    exact C__eo_typeof_int_pow2 (allS__eo_typeof_int_pow2 kn) hI634 hΓ635 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt638 σ639 hI640 hΓ641 => ?_
+    exact C__eo_typeof_int_pow2 (allS__eo_typeof_int_pow2 kn) hI640 hΓ641 (.head _)
   have kneg59 := m__eo_typeof_59_none hI hm59
   refine kcase_sim (fun v hm60 => ?_) (fun hm60 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87846,9 +87862,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_60]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt646 σ647 hI648 hΓ649 => ?_
-    refine Sim.step hΓ649 (C__eo_typeof ih.s__eo_typeof hI648 hΓ649 (.tail _ (.head _))) fun kt650 σ651 hI652 hΓ653 => ?_
-    exact C__eo_typeof__at__at_Pair (allS__eo_typeof__at__at_Pair kn) hI652 hΓ653 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt652 σ653 hI654 hΓ655 => ?_
+    refine Sim.step hΓ655 (C__eo_typeof ih.s__eo_typeof hI654 hΓ655 (.tail _ (.head _))) fun kt656 σ657 hI658 hΓ659 => ?_
+    exact C__eo_typeof__at__at_Pair (allS__eo_typeof__at__at_Pair kn) hI658 hΓ659 (.tail _ (.head _)) (.head _)
   have kneg60 := m__eo_typeof_60_none hI hm60
   refine kcase_sim (fun v hm61 => ?_) (fun hm61 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87856,9 +87872,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_61]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt664 σ665 hI666 hΓ667 => ?_
-    refine Sim.step hΓ667 (C__eo_typeof ih.s__eo_typeof hI666 hΓ667 (.tail _ (.head _))) fun kt668 σ669 hI670 hΓ671 => ?_
-    exact C__eo_typeof_select (allS__eo_typeof_select kn) hI670 hΓ671 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt670 σ671 hI672 hΓ673 => ?_
+    refine Sim.step hΓ673 (C__eo_typeof ih.s__eo_typeof hI672 hΓ673 (.tail _ (.head _))) fun kt674 σ675 hI676 hΓ677 => ?_
+    exact C__eo_typeof_select (allS__eo_typeof_select kn) hI676 hΓ677 (.tail _ (.head _)) (.head _)
   have kneg61 := m__eo_typeof_61_none hI hm61
   refine kcase_sim (fun v hm62 => ?_) (fun hm62 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -87866,10 +87882,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_62]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt687 σ688 hI689 hΓ690 => ?_
-    refine Sim.step hΓ690 (C__eo_typeof ih.s__eo_typeof hI689 hΓ690 (.tail _ (.tail _ (.head _)))) fun kt691 σ692 hI693 hΓ694 => ?_
-    refine Sim.step hΓ694 (C__eo_typeof ih.s__eo_typeof hI693 hΓ694 (.tail _ (.tail _ (.head _)))) fun kt695 σ696 hI697 hΓ698 => ?_
-    exact C__eo_typeof_store (allS__eo_typeof_store kn) hI697 hΓ698 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt693 σ694 hI695 hΓ696 => ?_
+    refine Sim.step hΓ696 (C__eo_typeof ih.s__eo_typeof hI695 hΓ696 (.tail _ (.tail _ (.head _)))) fun kt697 σ698 hI699 hΓ700 => ?_
+    refine Sim.step hΓ700 (C__eo_typeof ih.s__eo_typeof hI699 hΓ700 (.tail _ (.tail _ (.head _)))) fun kt701 σ702 hI703 hΓ704 => ?_
+    exact C__eo_typeof_store (allS__eo_typeof_store kn) hI703 hΓ704 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg62 := m__eo_typeof_62_none hI hm62
   refine kcase_sim (fun v hm63 => ?_) (fun hm63 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87877,17 +87893,17 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_63]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt709 σ710 hI711 hΓ712 => ?_
-    refine Sim.step hΓ712 (C__eo_typeof ih.s__eo_typeof hI711 hΓ712 (.tail _ (.head _))) fun kt713 σ714 hI715 hΓ716 => ?_
-    exact C__eo_typeof__at_array_deq_diff (allS__eo_typeof__at_array_deq_diff kn) hI715 hΓ716 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt715 σ716 hI717 hΓ718 => ?_
+    refine Sim.step hΓ718 (C__eo_typeof ih.s__eo_typeof hI717 hΓ718 (.tail _ (.head _))) fun kt719 σ720 hI721 hΓ722 => ?_
+    exact C__eo_typeof__at_array_deq_diff (allS__eo_typeof__at_array_deq_diff kn) hI721 hΓ722 (.tail _ (.head _)) (.head _)
   have kneg63 := m__eo_typeof_63_none hI hm63
   refine kcase_sim (fun __eo_x1 hm64 => ?_) (fun hm64 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_64_some hI h1 hm64
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_64]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt722 σ723 hI724 hΓ725 => ?_
-    exact C__eo_typeof__at_bvsize (allS__eo_typeof__at_bvsize kn) hI724 hΓ725 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt728 σ729 hI730 hΓ731 => ?_
+    exact C__eo_typeof__at_bvsize (allS__eo_typeof__at_bvsize kn) hI730 hΓ731 (.head _)
   have kneg64 := m__eo_typeof_64_none hI hm64
   refine kcase_sim (fun v hm65 => ?_) (fun hm65 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87895,9 +87911,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_65]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt736 σ737 hI738 hΓ739 => ?_
-    refine Sim.step hΓ739 (C__eo_typeof ih.s__eo_typeof hI738 hΓ739 (.tail _ (.head _))) fun kt740 σ741 hI742 hΓ743 => ?_
-    exact C__eo_typeof_concat (allS__eo_typeof_concat kn) hI742 hΓ743 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt742 σ743 hI744 hΓ745 => ?_
+    refine Sim.step hΓ745 (C__eo_typeof ih.s__eo_typeof hI744 hΓ745 (.tail _ (.head _))) fun kt746 σ747 hI748 hΓ749 => ?_
+    exact C__eo_typeof_concat (allS__eo_typeof_concat kn) hI748 hΓ749 (.tail _ (.head _)) (.head _)
   have kneg65 := m__eo_typeof_65_none hI hm65
   refine kcase_sim (fun v hm66 => ?_) (fun hm66 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -87905,10 +87921,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_66]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt755 σ756 hI757 hΓ758 => ?_
-    refine Sim.step hΓ758 (C__eo_typeof ih.s__eo_typeof hI757 hΓ758 (.tail _ (.tail _ (.head _)))) fun kt759 σ760 hI761 hΓ762 => ?_
-    refine Sim.step hΓ762 (C__eo_typeof ih.s__eo_typeof hI761 hΓ762 (.tail _ (.tail _ (.head _)))) fun kt763 σ764 hI765 hΓ766 => ?_
-    exact C__eo_typeof_extract (allS__eo_typeof_extract kn) hI765 hΓ766 (.tail _ (.tail _ (.head _))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt761 σ762 hI763 hΓ764 => ?_
+    refine Sim.step hΓ764 (C__eo_typeof ih.s__eo_typeof hI763 hΓ764 (.tail _ (.tail _ (.head _)))) fun kt765 σ766 hI767 hΓ768 => ?_
+    refine Sim.step hΓ768 (C__eo_typeof ih.s__eo_typeof hI767 hΓ768 (.tail _ (.tail _ (.head _)))) fun kt769 σ770 hI771 hΓ772 => ?_
+    exact C__eo_typeof_extract (allS__eo_typeof_extract kn) hI771 hΓ772 (.tail _ (.tail _ (.head _))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.head _)
   have kneg66 := m__eo_typeof_66_none hI hm66
   refine kcase_sim (fun v hm67 => ?_) (fun hm67 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87916,17 +87932,17 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_67]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt776 σ777 hI778 hΓ779 => ?_
-    refine Sim.step hΓ779 (C__eo_typeof ih.s__eo_typeof hI778 hΓ779 (.tail _ (.head _))) fun kt780 σ781 hI782 hΓ783 => ?_
-    exact C__eo_typeof_repeat (allS__eo_typeof_repeat kn) hI782 hΓ783 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt782 σ783 hI784 hΓ785 => ?_
+    refine Sim.step hΓ785 (C__eo_typeof ih.s__eo_typeof hI784 hΓ785 (.tail _ (.head _))) fun kt786 σ787 hI788 hΓ789 => ?_
+    exact C__eo_typeof_repeat (allS__eo_typeof_repeat kn) hI788 hΓ789 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg67 := m__eo_typeof_67_none hI hm67
   refine kcase_sim (fun __eo_x1 hm68 => ?_) (fun hm68 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_68_some hI h1 hm68
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_68]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt789 σ790 hI791 hΓ792 => ?_
-    exact C__eo_typeof_bvnot (allS__eo_typeof_bvnot kn) hI791 hΓ792 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt795 σ796 hI797 hΓ798 => ?_
+    exact C__eo_typeof_bvnot (allS__eo_typeof_bvnot kn) hI797 hΓ798 (.head _)
   have kneg68 := m__eo_typeof_68_none hI hm68
   refine kcase_sim (fun v hm69 => ?_) (fun hm69 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87934,9 +87950,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_69]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt803 σ804 hI805 hΓ806 => ?_
-    refine Sim.step hΓ806 (C__eo_typeof ih.s__eo_typeof hI805 hΓ806 (.tail _ (.head _))) fun kt807 σ808 hI809 hΓ810 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI809 hΓ810 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt809 σ810 hI811 hΓ812 => ?_
+    refine Sim.step hΓ812 (C__eo_typeof ih.s__eo_typeof hI811 hΓ812 (.tail _ (.head _))) fun kt813 σ814 hI815 hΓ816 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI815 hΓ816 (.tail _ (.head _)) (.head _)
   have kneg69 := m__eo_typeof_69_none hI hm69
   refine kcase_sim (fun v hm70 => ?_) (fun hm70 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87944,9 +87960,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_70]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt821 σ822 hI823 hΓ824 => ?_
-    refine Sim.step hΓ824 (C__eo_typeof ih.s__eo_typeof hI823 hΓ824 (.tail _ (.head _))) fun kt825 σ826 hI827 hΓ828 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI827 hΓ828 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt827 σ828 hI829 hΓ830 => ?_
+    refine Sim.step hΓ830 (C__eo_typeof ih.s__eo_typeof hI829 hΓ830 (.tail _ (.head _))) fun kt831 σ832 hI833 hΓ834 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI833 hΓ834 (.tail _ (.head _)) (.head _)
   have kneg70 := m__eo_typeof_70_none hI hm70
   refine kcase_sim (fun v hm71 => ?_) (fun hm71 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87954,9 +87970,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_71]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt839 σ840 hI841 hΓ842 => ?_
-    refine Sim.step hΓ842 (C__eo_typeof ih.s__eo_typeof hI841 hΓ842 (.tail _ (.head _))) fun kt843 σ844 hI845 hΓ846 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI845 hΓ846 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt845 σ846 hI847 hΓ848 => ?_
+    refine Sim.step hΓ848 (C__eo_typeof ih.s__eo_typeof hI847 hΓ848 (.tail _ (.head _))) fun kt849 σ850 hI851 hΓ852 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI851 hΓ852 (.tail _ (.head _)) (.head _)
   have kneg71 := m__eo_typeof_71_none hI hm71
   refine kcase_sim (fun v hm72 => ?_) (fun hm72 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87964,9 +87980,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_72]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt857 σ858 hI859 hΓ860 => ?_
-    refine Sim.step hΓ860 (C__eo_typeof ih.s__eo_typeof hI859 hΓ860 (.tail _ (.head _))) fun kt861 σ862 hI863 hΓ864 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI863 hΓ864 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt863 σ864 hI865 hΓ866 => ?_
+    refine Sim.step hΓ866 (C__eo_typeof ih.s__eo_typeof hI865 hΓ866 (.tail _ (.head _))) fun kt867 σ868 hI869 hΓ870 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI869 hΓ870 (.tail _ (.head _)) (.head _)
   have kneg72 := m__eo_typeof_72_none hI hm72
   refine kcase_sim (fun v hm73 => ?_) (fun hm73 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87974,9 +87990,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_73]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt875 σ876 hI877 hΓ878 => ?_
-    refine Sim.step hΓ878 (C__eo_typeof ih.s__eo_typeof hI877 hΓ878 (.tail _ (.head _))) fun kt879 σ880 hI881 hΓ882 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI881 hΓ882 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt881 σ882 hI883 hΓ884 => ?_
+    refine Sim.step hΓ884 (C__eo_typeof ih.s__eo_typeof hI883 hΓ884 (.tail _ (.head _))) fun kt885 σ886 hI887 hΓ888 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI887 hΓ888 (.tail _ (.head _)) (.head _)
   have kneg73 := m__eo_typeof_73_none hI hm73
   refine kcase_sim (fun v hm74 => ?_) (fun hm74 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87984,9 +88000,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_74]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt893 σ894 hI895 hΓ896 => ?_
-    refine Sim.step hΓ896 (C__eo_typeof ih.s__eo_typeof hI895 hΓ896 (.tail _ (.head _))) fun kt897 σ898 hI899 hΓ900 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI899 hΓ900 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt899 σ900 hI901 hΓ902 => ?_
+    refine Sim.step hΓ902 (C__eo_typeof ih.s__eo_typeof hI901 hΓ902 (.tail _ (.head _))) fun kt903 σ904 hI905 hΓ906 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI905 hΓ906 (.tail _ (.head _)) (.head _)
   have kneg74 := m__eo_typeof_74_none hI hm74
   refine kcase_sim (fun v hm75 => ?_) (fun hm75 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -87994,17 +88010,17 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_75]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt911 σ912 hI913 hΓ914 => ?_
-    refine Sim.step hΓ914 (C__eo_typeof ih.s__eo_typeof hI913 hΓ914 (.tail _ (.head _))) fun kt915 σ916 hI917 hΓ918 => ?_
-    exact C__eo_typeof_bvcomp (allS__eo_typeof_bvcomp kn) hI917 hΓ918 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt917 σ918 hI919 hΓ920 => ?_
+    refine Sim.step hΓ920 (C__eo_typeof ih.s__eo_typeof hI919 hΓ920 (.tail _ (.head _))) fun kt921 σ922 hI923 hΓ924 => ?_
+    exact C__eo_typeof_bvcomp (allS__eo_typeof_bvcomp kn) hI923 hΓ924 (.tail _ (.head _)) (.head _)
   have kneg75 := m__eo_typeof_75_none hI hm75
   refine kcase_sim (fun __eo_x1 hm76 => ?_) (fun hm76 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_76_some hI h1 hm76
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_76]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt924 σ925 hI926 hΓ927 => ?_
-    exact C__eo_typeof_bvnot (allS__eo_typeof_bvnot kn) hI926 hΓ927 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt930 σ931 hI932 hΓ933 => ?_
+    exact C__eo_typeof_bvnot (allS__eo_typeof_bvnot kn) hI932 hΓ933 (.head _)
   have kneg76 := m__eo_typeof_76_none hI hm76
   refine kcase_sim (fun v hm77 => ?_) (fun hm77 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88012,9 +88028,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_77]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt938 σ939 hI940 hΓ941 => ?_
-    refine Sim.step hΓ941 (C__eo_typeof ih.s__eo_typeof hI940 hΓ941 (.tail _ (.head _))) fun kt942 σ943 hI944 hΓ945 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI944 hΓ945 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt944 σ945 hI946 hΓ947 => ?_
+    refine Sim.step hΓ947 (C__eo_typeof ih.s__eo_typeof hI946 hΓ947 (.tail _ (.head _))) fun kt948 σ949 hI950 hΓ951 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI950 hΓ951 (.tail _ (.head _)) (.head _)
   have kneg77 := m__eo_typeof_77_none hI hm77
   refine kcase_sim (fun v hm78 => ?_) (fun hm78 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88022,9 +88038,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_78]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt956 σ957 hI958 hΓ959 => ?_
-    refine Sim.step hΓ959 (C__eo_typeof ih.s__eo_typeof hI958 hΓ959 (.tail _ (.head _))) fun kt960 σ961 hI962 hΓ963 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI962 hΓ963 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt962 σ963 hI964 hΓ965 => ?_
+    refine Sim.step hΓ965 (C__eo_typeof ih.s__eo_typeof hI964 hΓ965 (.tail _ (.head _))) fun kt966 σ967 hI968 hΓ969 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI968 hΓ969 (.tail _ (.head _)) (.head _)
   have kneg78 := m__eo_typeof_78_none hI hm78
   refine kcase_sim (fun v hm79 => ?_) (fun hm79 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88032,9 +88048,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_79]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt974 σ975 hI976 hΓ977 => ?_
-    refine Sim.step hΓ977 (C__eo_typeof ih.s__eo_typeof hI976 hΓ977 (.tail _ (.head _))) fun kt978 σ979 hI980 hΓ981 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI980 hΓ981 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt980 σ981 hI982 hΓ983 => ?_
+    refine Sim.step hΓ983 (C__eo_typeof ih.s__eo_typeof hI982 hΓ983 (.tail _ (.head _))) fun kt984 σ985 hI986 hΓ987 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI986 hΓ987 (.tail _ (.head _)) (.head _)
   have kneg79 := m__eo_typeof_79_none hI hm79
   refine kcase_sim (fun v hm80 => ?_) (fun hm80 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88042,9 +88058,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_80]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt992 σ993 hI994 hΓ995 => ?_
-    refine Sim.step hΓ995 (C__eo_typeof ih.s__eo_typeof hI994 hΓ995 (.tail _ (.head _))) fun kt996 σ997 hI998 hΓ999 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI998 hΓ999 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt998 σ999 hI1000 hΓ1001 => ?_
+    refine Sim.step hΓ1001 (C__eo_typeof ih.s__eo_typeof hI1000 hΓ1001 (.tail _ (.head _))) fun kt1002 σ1003 hI1004 hΓ1005 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1004 hΓ1005 (.tail _ (.head _)) (.head _)
   have kneg80 := m__eo_typeof_80_none hI hm80
   refine kcase_sim (fun v hm81 => ?_) (fun hm81 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88052,9 +88068,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_81]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1010 σ1011 hI1012 hΓ1013 => ?_
-    refine Sim.step hΓ1013 (C__eo_typeof ih.s__eo_typeof hI1012 hΓ1013 (.tail _ (.head _))) fun kt1014 σ1015 hI1016 hΓ1017 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1016 hΓ1017 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1016 σ1017 hI1018 hΓ1019 => ?_
+    refine Sim.step hΓ1019 (C__eo_typeof ih.s__eo_typeof hI1018 hΓ1019 (.tail _ (.head _))) fun kt1020 σ1021 hI1022 hΓ1023 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1022 hΓ1023 (.tail _ (.head _)) (.head _)
   have kneg81 := m__eo_typeof_81_none hI hm81
   refine kcase_sim (fun v hm82 => ?_) (fun hm82 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88062,9 +88078,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_82]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1028 σ1029 hI1030 hΓ1031 => ?_
-    refine Sim.step hΓ1031 (C__eo_typeof ih.s__eo_typeof hI1030 hΓ1031 (.tail _ (.head _))) fun kt1032 σ1033 hI1034 hΓ1035 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1034 hΓ1035 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1034 σ1035 hI1036 hΓ1037 => ?_
+    refine Sim.step hΓ1037 (C__eo_typeof ih.s__eo_typeof hI1036 hΓ1037 (.tail _ (.head _))) fun kt1038 σ1039 hI1040 hΓ1041 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1040 hΓ1041 (.tail _ (.head _)) (.head _)
   have kneg82 := m__eo_typeof_82_none hI hm82
   refine kcase_sim (fun v hm83 => ?_) (fun hm83 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88072,9 +88088,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_83]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1046 σ1047 hI1048 hΓ1049 => ?_
-    refine Sim.step hΓ1049 (C__eo_typeof ih.s__eo_typeof hI1048 hΓ1049 (.tail _ (.head _))) fun kt1050 σ1051 hI1052 hΓ1053 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1052 hΓ1053 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1052 σ1053 hI1054 hΓ1055 => ?_
+    refine Sim.step hΓ1055 (C__eo_typeof ih.s__eo_typeof hI1054 hΓ1055 (.tail _ (.head _))) fun kt1056 σ1057 hI1058 hΓ1059 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1058 hΓ1059 (.tail _ (.head _)) (.head _)
   have kneg83 := m__eo_typeof_83_none hI hm83
   refine kcase_sim (fun v hm84 => ?_) (fun hm84 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88082,9 +88098,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_84]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1064 σ1065 hI1066 hΓ1067 => ?_
-    refine Sim.step hΓ1067 (C__eo_typeof ih.s__eo_typeof hI1066 hΓ1067 (.tail _ (.head _))) fun kt1068 σ1069 hI1070 hΓ1071 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1070 hΓ1071 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1070 σ1071 hI1072 hΓ1073 => ?_
+    refine Sim.step hΓ1073 (C__eo_typeof ih.s__eo_typeof hI1072 hΓ1073 (.tail _ (.head _))) fun kt1074 σ1075 hI1076 hΓ1077 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1076 hΓ1077 (.tail _ (.head _)) (.head _)
   have kneg84 := m__eo_typeof_84_none hI hm84
   refine kcase_sim (fun v hm85 => ?_) (fun hm85 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88092,9 +88108,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_85]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1082 σ1083 hI1084 hΓ1085 => ?_
-    refine Sim.step hΓ1085 (C__eo_typeof ih.s__eo_typeof hI1084 hΓ1085 (.tail _ (.head _))) fun kt1086 σ1087 hI1088 hΓ1089 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1088 hΓ1089 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1088 σ1089 hI1090 hΓ1091 => ?_
+    refine Sim.step hΓ1091 (C__eo_typeof ih.s__eo_typeof hI1090 hΓ1091 (.tail _ (.head _))) fun kt1092 σ1093 hI1094 hΓ1095 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1094 hΓ1095 (.tail _ (.head _)) (.head _)
   have kneg85 := m__eo_typeof_85_none hI hm85
   refine kcase_sim (fun v hm86 => ?_) (fun hm86 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88102,9 +88118,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_86]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1100 σ1101 hI1102 hΓ1103 => ?_
-    refine Sim.step hΓ1103 (C__eo_typeof ih.s__eo_typeof hI1102 hΓ1103 (.tail _ (.head _))) fun kt1104 σ1105 hI1106 hΓ1107 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1106 hΓ1107 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1106 σ1107 hI1108 hΓ1109 => ?_
+    refine Sim.step hΓ1109 (C__eo_typeof ih.s__eo_typeof hI1108 hΓ1109 (.tail _ (.head _))) fun kt1110 σ1111 hI1112 hΓ1113 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1112 hΓ1113 (.tail _ (.head _)) (.head _)
   have kneg86 := m__eo_typeof_86_none hI hm86
   refine kcase_sim (fun v hm87 => ?_) (fun hm87 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88112,9 +88128,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_87]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1118 σ1119 hI1120 hΓ1121 => ?_
-    refine Sim.step hΓ1121 (C__eo_typeof ih.s__eo_typeof hI1120 hΓ1121 (.tail _ (.head _))) fun kt1122 σ1123 hI1124 hΓ1125 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1124 hΓ1125 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1124 σ1125 hI1126 hΓ1127 => ?_
+    refine Sim.step hΓ1127 (C__eo_typeof ih.s__eo_typeof hI1126 hΓ1127 (.tail _ (.head _))) fun kt1128 σ1129 hI1130 hΓ1131 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1130 hΓ1131 (.tail _ (.head _)) (.head _)
   have kneg87 := m__eo_typeof_87_none hI hm87
   refine kcase_sim (fun v hm88 => ?_) (fun hm88 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88122,9 +88138,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_88]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1136 σ1137 hI1138 hΓ1139 => ?_
-    refine Sim.step hΓ1139 (C__eo_typeof ih.s__eo_typeof hI1138 hΓ1139 (.tail _ (.head _))) fun kt1140 σ1141 hI1142 hΓ1143 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1142 hΓ1143 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1142 σ1143 hI1144 hΓ1145 => ?_
+    refine Sim.step hΓ1145 (C__eo_typeof ih.s__eo_typeof hI1144 hΓ1145 (.tail _ (.head _))) fun kt1146 σ1147 hI1148 hΓ1149 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1148 hΓ1149 (.tail _ (.head _)) (.head _)
   have kneg88 := m__eo_typeof_88_none hI hm88
   refine kcase_sim (fun v hm89 => ?_) (fun hm89 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88132,9 +88148,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_89]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1154 σ1155 hI1156 hΓ1157 => ?_
-    refine Sim.step hΓ1157 (C__eo_typeof ih.s__eo_typeof hI1156 hΓ1157 (.tail _ (.head _))) fun kt1158 σ1159 hI1160 hΓ1161 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1160 hΓ1161 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1160 σ1161 hI1162 hΓ1163 => ?_
+    refine Sim.step hΓ1163 (C__eo_typeof ih.s__eo_typeof hI1162 hΓ1163 (.tail _ (.head _))) fun kt1164 σ1165 hI1166 hΓ1167 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1166 hΓ1167 (.tail _ (.head _)) (.head _)
   have kneg89 := m__eo_typeof_89_none hI hm89
   refine kcase_sim (fun v hm90 => ?_) (fun hm90 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88142,9 +88158,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_90]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1172 σ1173 hI1174 hΓ1175 => ?_
-    refine Sim.step hΓ1175 (C__eo_typeof ih.s__eo_typeof hI1174 hΓ1175 (.tail _ (.head _))) fun kt1176 σ1177 hI1178 hΓ1179 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1178 hΓ1179 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1178 σ1179 hI1180 hΓ1181 => ?_
+    refine Sim.step hΓ1181 (C__eo_typeof ih.s__eo_typeof hI1180 hΓ1181 (.tail _ (.head _))) fun kt1182 σ1183 hI1184 hΓ1185 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1184 hΓ1185 (.tail _ (.head _)) (.head _)
   have kneg90 := m__eo_typeof_90_none hI hm90
   refine kcase_sim (fun v hm91 => ?_) (fun hm91 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88152,9 +88168,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_91]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1190 σ1191 hI1192 hΓ1193 => ?_
-    refine Sim.step hΓ1193 (C__eo_typeof ih.s__eo_typeof hI1192 hΓ1193 (.tail _ (.head _))) fun kt1194 σ1195 hI1196 hΓ1197 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1196 hΓ1197 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1196 σ1197 hI1198 hΓ1199 => ?_
+    refine Sim.step hΓ1199 (C__eo_typeof ih.s__eo_typeof hI1198 hΓ1199 (.tail _ (.head _))) fun kt1200 σ1201 hI1202 hΓ1203 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1202 hΓ1203 (.tail _ (.head _)) (.head _)
   have kneg91 := m__eo_typeof_91_none hI hm91
   refine kcase_sim (fun v hm92 => ?_) (fun hm92 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88162,9 +88178,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_92]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1208 σ1209 hI1210 hΓ1211 => ?_
-    refine Sim.step hΓ1211 (C__eo_typeof ih.s__eo_typeof hI1210 hΓ1211 (.tail _ (.head _))) fun kt1212 σ1213 hI1214 hΓ1215 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1214 hΓ1215 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1214 σ1215 hI1216 hΓ1217 => ?_
+    refine Sim.step hΓ1217 (C__eo_typeof ih.s__eo_typeof hI1216 hΓ1217 (.tail _ (.head _))) fun kt1218 σ1219 hI1220 hΓ1221 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1220 hΓ1221 (.tail _ (.head _)) (.head _)
   have kneg92 := m__eo_typeof_92_none hI hm92
   refine kcase_sim (fun v hm93 => ?_) (fun hm93 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88172,9 +88188,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_93]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1226 σ1227 hI1228 hΓ1229 => ?_
-    refine Sim.step hΓ1229 (C__eo_typeof ih.s__eo_typeof hI1228 hΓ1229 (.tail _ (.head _))) fun kt1230 σ1231 hI1232 hΓ1233 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1232 hΓ1233 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1232 σ1233 hI1234 hΓ1235 => ?_
+    refine Sim.step hΓ1235 (C__eo_typeof ih.s__eo_typeof hI1234 hΓ1235 (.tail _ (.head _))) fun kt1236 σ1237 hI1238 hΓ1239 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1238 hΓ1239 (.tail _ (.head _)) (.head _)
   have kneg93 := m__eo_typeof_93_none hI hm93
   refine kcase_sim (fun v hm94 => ?_) (fun hm94 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88182,9 +88198,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_94]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1244 σ1245 hI1246 hΓ1247 => ?_
-    refine Sim.step hΓ1247 (C__eo_typeof ih.s__eo_typeof hI1246 hΓ1247 (.tail _ (.head _))) fun kt1248 σ1249 hI1250 hΓ1251 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1250 hΓ1251 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1250 σ1251 hI1252 hΓ1253 => ?_
+    refine Sim.step hΓ1253 (C__eo_typeof ih.s__eo_typeof hI1252 hΓ1253 (.tail _ (.head _))) fun kt1254 σ1255 hI1256 hΓ1257 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1256 hΓ1257 (.tail _ (.head _)) (.head _)
   have kneg94 := m__eo_typeof_94_none hI hm94
   refine kcase_sim (fun v hm95 => ?_) (fun hm95 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88192,9 +88208,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_95]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1262 σ1263 hI1264 hΓ1265 => ?_
-    refine Sim.step hΓ1265 (C__eo_typeof ih.s__eo_typeof hI1264 hΓ1265 (.tail _ (.head _))) fun kt1266 σ1267 hI1268 hΓ1269 => ?_
-    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1268 hΓ1269 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1268 σ1269 hI1270 hΓ1271 => ?_
+    refine Sim.step hΓ1271 (C__eo_typeof ih.s__eo_typeof hI1270 hΓ1271 (.tail _ (.head _))) fun kt1272 σ1273 hI1274 hΓ1275 => ?_
+    exact C__eo_typeof_bvand (allS__eo_typeof_bvand kn) hI1274 hΓ1275 (.tail _ (.head _)) (.head _)
   have kneg95 := m__eo_typeof_95_none hI hm95
   refine kcase_sim (fun v hm96 => ?_) (fun hm96 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88202,9 +88218,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_96]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1279 σ1280 hI1281 hΓ1282 => ?_
-    refine Sim.step hΓ1282 (C__eo_typeof ih.s__eo_typeof hI1281 hΓ1282 (.tail _ (.head _))) fun kt1283 σ1284 hI1285 hΓ1286 => ?_
-    exact C__eo_typeof_zero_extend (allS__eo_typeof_zero_extend kn) hI1285 hΓ1286 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1285 σ1286 hI1287 hΓ1288 => ?_
+    refine Sim.step hΓ1288 (C__eo_typeof ih.s__eo_typeof hI1287 hΓ1288 (.tail _ (.head _))) fun kt1289 σ1290 hI1291 hΓ1292 => ?_
+    exact C__eo_typeof_zero_extend (allS__eo_typeof_zero_extend kn) hI1291 hΓ1292 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg96 := m__eo_typeof_96_none hI hm96
   refine kcase_sim (fun v hm97 => ?_) (fun hm97 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88212,9 +88228,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_97]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1296 σ1297 hI1298 hΓ1299 => ?_
-    refine Sim.step hΓ1299 (C__eo_typeof ih.s__eo_typeof hI1298 hΓ1299 (.tail _ (.head _))) fun kt1300 σ1301 hI1302 hΓ1303 => ?_
-    exact C__eo_typeof_zero_extend (allS__eo_typeof_zero_extend kn) hI1302 hΓ1303 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1302 σ1303 hI1304 hΓ1305 => ?_
+    refine Sim.step hΓ1305 (C__eo_typeof ih.s__eo_typeof hI1304 hΓ1305 (.tail _ (.head _))) fun kt1306 σ1307 hI1308 hΓ1309 => ?_
+    exact C__eo_typeof_zero_extend (allS__eo_typeof_zero_extend kn) hI1308 hΓ1309 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg97 := m__eo_typeof_97_none hI hm97
   refine kcase_sim (fun v hm98 => ?_) (fun hm98 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88222,9 +88238,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_98]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1313 σ1314 hI1315 hΓ1316 => ?_
-    refine Sim.step hΓ1316 (C__eo_typeof ih.s__eo_typeof hI1315 hΓ1316 (.tail _ (.head _))) fun kt1317 σ1318 hI1319 hΓ1320 => ?_
-    exact C__eo_typeof_rotate_left (allS__eo_typeof_rotate_left kn) hI1319 hΓ1320 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1319 σ1320 hI1321 hΓ1322 => ?_
+    refine Sim.step hΓ1322 (C__eo_typeof ih.s__eo_typeof hI1321 hΓ1322 (.tail _ (.head _))) fun kt1323 σ1324 hI1325 hΓ1326 => ?_
+    exact C__eo_typeof_rotate_left (allS__eo_typeof_rotate_left kn) hI1325 hΓ1326 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg98 := m__eo_typeof_98_none hI hm98
   refine kcase_sim (fun v hm99 => ?_) (fun hm99 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88232,9 +88248,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_99]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1330 σ1331 hI1332 hΓ1333 => ?_
-    refine Sim.step hΓ1333 (C__eo_typeof ih.s__eo_typeof hI1332 hΓ1333 (.tail _ (.head _))) fun kt1334 σ1335 hI1336 hΓ1337 => ?_
-    exact C__eo_typeof_rotate_left (allS__eo_typeof_rotate_left kn) hI1336 hΓ1337 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1336 σ1337 hI1338 hΓ1339 => ?_
+    refine Sim.step hΓ1339 (C__eo_typeof ih.s__eo_typeof hI1338 hΓ1339 (.tail _ (.head _))) fun kt1340 σ1341 hI1342 hΓ1343 => ?_
+    exact C__eo_typeof_rotate_left (allS__eo_typeof_rotate_left kn) hI1342 hΓ1343 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg99 := m__eo_typeof_99_none hI hm99
   refine kcase_sim (fun v hm100 => ?_) (fun hm100 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88242,10 +88258,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_100]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1353 σ1354 hI1355 hΓ1356 => ?_
-    refine Sim.step hΓ1356 (C__eo_typeof ih.s__eo_typeof hI1355 hΓ1356 (.tail _ (.tail _ (.head _)))) fun kt1357 σ1358 hI1359 hΓ1360 => ?_
-    refine Sim.step hΓ1360 (C__eo_typeof ih.s__eo_typeof hI1359 hΓ1360 (.tail _ (.tail _ (.head _)))) fun kt1361 σ1362 hI1363 hΓ1364 => ?_
-    exact C__eo_typeof_bvite (allS__eo_typeof_bvite kn) hI1363 hΓ1364 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1359 σ1360 hI1361 hΓ1362 => ?_
+    refine Sim.step hΓ1362 (C__eo_typeof ih.s__eo_typeof hI1361 hΓ1362 (.tail _ (.tail _ (.head _)))) fun kt1363 σ1364 hI1365 hΓ1366 => ?_
+    refine Sim.step hΓ1366 (C__eo_typeof ih.s__eo_typeof hI1365 hΓ1366 (.tail _ (.tail _ (.head _)))) fun kt1367 σ1368 hI1369 hΓ1370 => ?_
+    exact C__eo_typeof_bvite (allS__eo_typeof_bvite kn) hI1369 hΓ1370 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg100 := m__eo_typeof_100_none hI hm100
   refine kcase_sim (fun v hm101 => ?_) (fun hm101 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88253,17 +88269,17 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_101]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1375 σ1376 hI1377 hΓ1378 => ?_
-    refine Sim.step hΓ1378 (C__eo_typeof ih.s__eo_typeof hI1377 hΓ1378 (.tail _ (.head _))) fun kt1379 σ1380 hI1381 hΓ1382 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1381 hΓ1382 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1381 σ1382 hI1383 hΓ1384 => ?_
+    refine Sim.step hΓ1384 (C__eo_typeof ih.s__eo_typeof hI1383 hΓ1384 (.tail _ (.head _))) fun kt1385 σ1386 hI1387 hΓ1388 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1387 hΓ1388 (.tail _ (.head _)) (.head _)
   have kneg101 := m__eo_typeof_101_none hI hm101
   refine kcase_sim (fun __eo_x1 hm102 => ?_) (fun hm102 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_102_some hI h1 hm102
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_102]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1388 σ1389 hI1390 hΓ1391 => ?_
-    exact C__eo_typeof_bvnego (allS__eo_typeof_bvnego kn) hI1390 hΓ1391 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1394 σ1395 hI1396 hΓ1397 => ?_
+    exact C__eo_typeof_bvnego (allS__eo_typeof_bvnego kn) hI1396 hΓ1397 (.head _)
   have kneg102 := m__eo_typeof_102_none hI hm102
   refine kcase_sim (fun v hm103 => ?_) (fun hm103 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88271,9 +88287,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_103]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1402 σ1403 hI1404 hΓ1405 => ?_
-    refine Sim.step hΓ1405 (C__eo_typeof ih.s__eo_typeof hI1404 hΓ1405 (.tail _ (.head _))) fun kt1406 σ1407 hI1408 hΓ1409 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1408 hΓ1409 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1408 σ1409 hI1410 hΓ1411 => ?_
+    refine Sim.step hΓ1411 (C__eo_typeof ih.s__eo_typeof hI1410 hΓ1411 (.tail _ (.head _))) fun kt1412 σ1413 hI1414 hΓ1415 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1414 hΓ1415 (.tail _ (.head _)) (.head _)
   have kneg103 := m__eo_typeof_103_none hI hm103
   refine kcase_sim (fun v hm104 => ?_) (fun hm104 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88281,9 +88297,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_104]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1420 σ1421 hI1422 hΓ1423 => ?_
-    refine Sim.step hΓ1423 (C__eo_typeof ih.s__eo_typeof hI1422 hΓ1423 (.tail _ (.head _))) fun kt1424 σ1425 hI1426 hΓ1427 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1426 hΓ1427 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1426 σ1427 hI1428 hΓ1429 => ?_
+    refine Sim.step hΓ1429 (C__eo_typeof ih.s__eo_typeof hI1428 hΓ1429 (.tail _ (.head _))) fun kt1430 σ1431 hI1432 hΓ1433 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1432 hΓ1433 (.tail _ (.head _)) (.head _)
   have kneg104 := m__eo_typeof_104_none hI hm104
   refine kcase_sim (fun v hm105 => ?_) (fun hm105 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88291,9 +88307,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_105]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1438 σ1439 hI1440 hΓ1441 => ?_
-    refine Sim.step hΓ1441 (C__eo_typeof ih.s__eo_typeof hI1440 hΓ1441 (.tail _ (.head _))) fun kt1442 σ1443 hI1444 hΓ1445 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1444 hΓ1445 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1444 σ1445 hI1446 hΓ1447 => ?_
+    refine Sim.step hΓ1447 (C__eo_typeof ih.s__eo_typeof hI1446 hΓ1447 (.tail _ (.head _))) fun kt1448 σ1449 hI1450 hΓ1451 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1450 hΓ1451 (.tail _ (.head _)) (.head _)
   have kneg105 := m__eo_typeof_105_none hI hm105
   refine kcase_sim (fun v hm106 => ?_) (fun hm106 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88301,9 +88317,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_106]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1456 σ1457 hI1458 hΓ1459 => ?_
-    refine Sim.step hΓ1459 (C__eo_typeof ih.s__eo_typeof hI1458 hΓ1459 (.tail _ (.head _))) fun kt1460 σ1461 hI1462 hΓ1463 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1462 hΓ1463 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1462 σ1463 hI1464 hΓ1465 => ?_
+    refine Sim.step hΓ1465 (C__eo_typeof ih.s__eo_typeof hI1464 hΓ1465 (.tail _ (.head _))) fun kt1466 σ1467 hI1468 hΓ1469 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1468 hΓ1469 (.tail _ (.head _)) (.head _)
   have kneg106 := m__eo_typeof_106_none hI hm106
   refine kcase_sim (fun v hm107 => ?_) (fun hm107 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88311,9 +88327,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_107]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1474 σ1475 hI1476 hΓ1477 => ?_
-    refine Sim.step hΓ1477 (C__eo_typeof ih.s__eo_typeof hI1476 hΓ1477 (.tail _ (.head _))) fun kt1478 σ1479 hI1480 hΓ1481 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1480 hΓ1481 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1480 σ1481 hI1482 hΓ1483 => ?_
+    refine Sim.step hΓ1483 (C__eo_typeof ih.s__eo_typeof hI1482 hΓ1483 (.tail _ (.head _))) fun kt1484 σ1485 hI1486 hΓ1487 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1486 hΓ1487 (.tail _ (.head _)) (.head _)
   have kneg107 := m__eo_typeof_107_none hI hm107
   refine kcase_sim (fun v hm108 => ?_) (fun hm108 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88321,9 +88337,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_108]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1492 σ1493 hI1494 hΓ1495 => ?_
-    refine Sim.step hΓ1495 (C__eo_typeof ih.s__eo_typeof hI1494 hΓ1495 (.tail _ (.head _))) fun kt1496 σ1497 hI1498 hΓ1499 => ?_
-    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1498 hΓ1499 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1498 σ1499 hI1500 hΓ1501 => ?_
+    refine Sim.step hΓ1501 (C__eo_typeof ih.s__eo_typeof hI1500 hΓ1501 (.tail _ (.head _))) fun kt1502 σ1503 hI1504 hΓ1505 => ?_
+    exact C__eo_typeof_bvult (allS__eo_typeof_bvult kn) hI1504 hΓ1505 (.tail _ (.head _)) (.head _)
   have kneg108 := m__eo_typeof_108_none hI hm108
   refine kcase_sim (fun v hm109 => ?_) (fun hm109 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88331,9 +88347,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_109]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1510 σ1511 hI1512 hΓ1513 => ?_
-    refine Sim.step hΓ1513 (C__eo_typeof ih.s__eo_typeof hI1512 hΓ1513 (.tail _ (.head _))) fun kt1514 σ1515 hI1516 hΓ1517 => ?_
-    exact C__eo_typeof_bvcomp (allS__eo_typeof_bvcomp kn) hI1516 hΓ1517 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1516 σ1517 hI1518 hΓ1519 => ?_
+    refine Sim.step hΓ1519 (C__eo_typeof ih.s__eo_typeof hI1518 hΓ1519 (.tail _ (.head _))) fun kt1520 σ1521 hI1522 hΓ1523 => ?_
+    exact C__eo_typeof_bvcomp (allS__eo_typeof_bvcomp kn) hI1522 hΓ1523 (.tail _ (.head _)) (.head _)
   have kneg109 := m__eo_typeof_109_none hI hm109
   refine kcase_sim (fun v hm110 => ?_) (fun hm110 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88341,25 +88357,25 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_110]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1528 σ1529 hI1530 hΓ1531 => ?_
-    refine Sim.step hΓ1531 (C__eo_typeof ih.s__eo_typeof hI1530 hΓ1531 (.tail _ (.head _))) fun kt1532 σ1533 hI1534 hΓ1535 => ?_
-    exact C__eo_typeof_bvcomp (allS__eo_typeof_bvcomp kn) hI1534 hΓ1535 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1534 σ1535 hI1536 hΓ1537 => ?_
+    refine Sim.step hΓ1537 (C__eo_typeof ih.s__eo_typeof hI1536 hΓ1537 (.tail _ (.head _))) fun kt1538 σ1539 hI1540 hΓ1541 => ?_
+    exact C__eo_typeof_bvcomp (allS__eo_typeof_bvcomp kn) hI1540 hΓ1541 (.tail _ (.head _)) (.head _)
   have kneg110 := m__eo_typeof_110_none hI hm110
   refine kcase_sim (fun __eo_x1 hm111 => ?_) (fun hm111 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_111_some hI h1 hm111
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_111]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1541 σ1542 hI1543 hΓ1544 => ?_
-    exact C__eo_typeof_bvredand (allS__eo_typeof_bvredand kn) hI1543 hΓ1544 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1547 σ1548 hI1549 hΓ1550 => ?_
+    exact C__eo_typeof_bvredand (allS__eo_typeof_bvredand kn) hI1549 hΓ1550 (.head _)
   have kneg111 := m__eo_typeof_111_none hI hm111
   refine kcase_sim (fun __eo_x1 hm112 => ?_) (fun hm112 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_112_some hI h1 hm112
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_112]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1550 σ1551 hI1552 hΓ1553 => ?_
-    exact C__eo_typeof_bvredand (allS__eo_typeof_bvredand kn) hI1552 hΓ1553 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1556 σ1557 hI1558 hΓ1559 => ?_
+    exact C__eo_typeof_bvredand (allS__eo_typeof_bvredand kn) hI1558 hΓ1559 (.head _)
   have kneg112 := m__eo_typeof_112_none hI hm112
   refine kcase_sim (fun v hm113 => ?_) (fun hm113 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88367,9 +88383,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_113]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1563 σ1564 hI1565 hΓ1566 => ?_
-    refine Sim.step hΓ1566 (C__eo_typeof ih.s__eo_typeof hI1565 hΓ1566 (.tail _ (.head _))) fun kt1567 σ1568 hI1569 hΓ1570 => ?_
-    exact C__eo_typeof__at_bit (allS__eo_typeof__at_bit kn) hI1569 hΓ1570 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1569 σ1570 hI1571 hΓ1572 => ?_
+    refine Sim.step hΓ1572 (C__eo_typeof ih.s__eo_typeof hI1571 hΓ1572 (.tail _ (.head _))) fun kt1573 σ1574 hI1575 hΓ1576 => ?_
+    exact C__eo_typeof__at_bit (allS__eo_typeof__at_bit kn) hI1575 hΓ1576 (.tail _ (.head _)) (.head _)
   have kneg113 := m__eo_typeof_113_none hI hm113
   refine kcase_sim (fun v hm114 => ?_) (fun hm114 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88377,9 +88393,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_114]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1581 σ1582 hI1583 hΓ1584 => ?_
-    refine Sim.step hΓ1584 (C__eo_typeof ih.s__eo_typeof hI1583 hΓ1584 (.tail _ (.head _))) fun kt1585 σ1586 hI1587 hΓ1588 => ?_
-    exact C__eo_typeof__at_from_bools (allS__eo_typeof__at_from_bools kn) hI1587 hΓ1588 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1587 σ1588 hI1589 hΓ1590 => ?_
+    refine Sim.step hΓ1590 (C__eo_typeof ih.s__eo_typeof hI1589 hΓ1590 (.tail _ (.head _))) fun kt1591 σ1592 hI1593 hΓ1594 => ?_
+    exact C__eo_typeof__at_from_bools (allS__eo_typeof__at_from_bools kn) hI1593 hΓ1594 (.tail _ (.head _)) (.head _)
   have kneg114 := m__eo_typeof_114_none hI hm114
   refine kcase_sim (fun _ hm115 => ?_) (fun hm115 => ?_)
   · have d1 := m__eo_typeof_115_some hI h1 hm115
@@ -88392,16 +88408,16 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_116]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1593 σ1594 hI1595 hΓ1596 => ?_
-    exact C__eo_typeof_seq_empty (allS__eo_typeof_seq_empty kn) hI1595 hΓ1596 (.head _) (.tail _ (.head _))
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1599 σ1600 hI1601 hΓ1602 => ?_
+    exact C__eo_typeof_seq_empty (allS__eo_typeof_seq_empty kn) hI1601 hΓ1602 (.head _) (.tail _ (.head _))
   have kneg116 := m__eo_typeof_116_none hI hm116
   refine kcase_sim (fun __eo_x1 hm117 => ?_) (fun hm117 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_117_some hI h1 hm117
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_117]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1602 σ1603 hI1604 hΓ1605 => ?_
-    exact C__eo_typeof_str_len (allS__eo_typeof_str_len kn) hI1604 hΓ1605 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1608 σ1609 hI1610 hΓ1611 => ?_
+    exact C__eo_typeof_str_len (allS__eo_typeof_str_len kn) hI1610 hΓ1611 (.head _)
   have kneg117 := m__eo_typeof_117_none hI hm117
   refine kcase_sim (fun v hm118 => ?_) (fun hm118 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88409,9 +88425,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_118]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1616 σ1617 hI1618 hΓ1619 => ?_
-    refine Sim.step hΓ1619 (C__eo_typeof ih.s__eo_typeof hI1618 hΓ1619 (.tail _ (.head _))) fun kt1620 σ1621 hI1622 hΓ1623 => ?_
-    exact C__eo_typeof_str_concat (allS__eo_typeof_str_concat kn) hI1622 hΓ1623 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1622 σ1623 hI1624 hΓ1625 => ?_
+    refine Sim.step hΓ1625 (C__eo_typeof ih.s__eo_typeof hI1624 hΓ1625 (.tail _ (.head _))) fun kt1626 σ1627 hI1628 hΓ1629 => ?_
+    exact C__eo_typeof_str_concat (allS__eo_typeof_str_concat kn) hI1628 hΓ1629 (.tail _ (.head _)) (.head _)
   have kneg118 := m__eo_typeof_118_none hI hm118
   refine kcase_sim (fun v hm119 => ?_) (fun hm119 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88419,10 +88435,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_119]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1639 σ1640 hI1641 hΓ1642 => ?_
-    refine Sim.step hΓ1642 (C__eo_typeof ih.s__eo_typeof hI1641 hΓ1642 (.tail _ (.tail _ (.head _)))) fun kt1643 σ1644 hI1645 hΓ1646 => ?_
-    refine Sim.step hΓ1646 (C__eo_typeof ih.s__eo_typeof hI1645 hΓ1646 (.tail _ (.tail _ (.head _)))) fun kt1647 σ1648 hI1649 hΓ1650 => ?_
-    exact C__eo_typeof_str_substr (allS__eo_typeof_str_substr kn) hI1649 hΓ1650 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1645 σ1646 hI1647 hΓ1648 => ?_
+    refine Sim.step hΓ1648 (C__eo_typeof ih.s__eo_typeof hI1647 hΓ1648 (.tail _ (.tail _ (.head _)))) fun kt1649 σ1650 hI1651 hΓ1652 => ?_
+    refine Sim.step hΓ1652 (C__eo_typeof ih.s__eo_typeof hI1651 hΓ1652 (.tail _ (.tail _ (.head _)))) fun kt1653 σ1654 hI1655 hΓ1656 => ?_
+    exact C__eo_typeof_str_substr (allS__eo_typeof_str_substr kn) hI1655 hΓ1656 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg119 := m__eo_typeof_119_none hI hm119
   refine kcase_sim (fun v hm120 => ?_) (fun hm120 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88430,9 +88446,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_120]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1661 σ1662 hI1663 hΓ1664 => ?_
-    refine Sim.step hΓ1664 (C__eo_typeof ih.s__eo_typeof hI1663 hΓ1664 (.tail _ (.head _))) fun kt1665 σ1666 hI1667 hΓ1668 => ?_
-    exact C__eo_typeof_str_contains (allS__eo_typeof_str_contains kn) hI1667 hΓ1668 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1667 σ1668 hI1669 hΓ1670 => ?_
+    refine Sim.step hΓ1670 (C__eo_typeof ih.s__eo_typeof hI1669 hΓ1670 (.tail _ (.head _))) fun kt1671 σ1672 hI1673 hΓ1674 => ?_
+    exact C__eo_typeof_str_contains (allS__eo_typeof_str_contains kn) hI1673 hΓ1674 (.tail _ (.head _)) (.head _)
   have kneg120 := m__eo_typeof_120_none hI hm120
   refine kcase_sim (fun v hm121 => ?_) (fun hm121 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88440,10 +88456,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_121]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1684 σ1685 hI1686 hΓ1687 => ?_
-    refine Sim.step hΓ1687 (C__eo_typeof ih.s__eo_typeof hI1686 hΓ1687 (.tail _ (.tail _ (.head _)))) fun kt1688 σ1689 hI1690 hΓ1691 => ?_
-    refine Sim.step hΓ1691 (C__eo_typeof ih.s__eo_typeof hI1690 hΓ1691 (.tail _ (.tail _ (.head _)))) fun kt1692 σ1693 hI1694 hΓ1695 => ?_
-    exact C__eo_typeof_str_replace (allS__eo_typeof_str_replace kn) hI1694 hΓ1695 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1690 σ1691 hI1692 hΓ1693 => ?_
+    refine Sim.step hΓ1693 (C__eo_typeof ih.s__eo_typeof hI1692 hΓ1693 (.tail _ (.tail _ (.head _)))) fun kt1694 σ1695 hI1696 hΓ1697 => ?_
+    refine Sim.step hΓ1697 (C__eo_typeof ih.s__eo_typeof hI1696 hΓ1697 (.tail _ (.tail _ (.head _)))) fun kt1698 σ1699 hI1700 hΓ1701 => ?_
+    exact C__eo_typeof_str_replace (allS__eo_typeof_str_replace kn) hI1700 hΓ1701 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg121 := m__eo_typeof_121_none hI hm121
   refine kcase_sim (fun v hm122 => ?_) (fun hm122 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88451,10 +88467,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_122]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1711 σ1712 hI1713 hΓ1714 => ?_
-    refine Sim.step hΓ1714 (C__eo_typeof ih.s__eo_typeof hI1713 hΓ1714 (.tail _ (.tail _ (.head _)))) fun kt1715 σ1716 hI1717 hΓ1718 => ?_
-    refine Sim.step hΓ1718 (C__eo_typeof ih.s__eo_typeof hI1717 hΓ1718 (.tail _ (.tail _ (.head _)))) fun kt1719 σ1720 hI1721 hΓ1722 => ?_
-    exact C__eo_typeof_str_indexof (allS__eo_typeof_str_indexof kn) hI1721 hΓ1722 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1717 σ1718 hI1719 hΓ1720 => ?_
+    refine Sim.step hΓ1720 (C__eo_typeof ih.s__eo_typeof hI1719 hΓ1720 (.tail _ (.tail _ (.head _)))) fun kt1721 σ1722 hI1723 hΓ1724 => ?_
+    refine Sim.step hΓ1724 (C__eo_typeof ih.s__eo_typeof hI1723 hΓ1724 (.tail _ (.tail _ (.head _)))) fun kt1725 σ1726 hI1727 hΓ1728 => ?_
+    exact C__eo_typeof_str_indexof (allS__eo_typeof_str_indexof kn) hI1727 hΓ1728 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg122 := m__eo_typeof_122_none hI hm122
   refine kcase_sim (fun v hm123 => ?_) (fun hm123 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88462,9 +88478,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_123]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1733 σ1734 hI1735 hΓ1736 => ?_
-    refine Sim.step hΓ1736 (C__eo_typeof ih.s__eo_typeof hI1735 hΓ1736 (.tail _ (.head _))) fun kt1737 σ1738 hI1739 hΓ1740 => ?_
-    exact C__eo_typeof_str_at (allS__eo_typeof_str_at kn) hI1739 hΓ1740 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1739 σ1740 hI1741 hΓ1742 => ?_
+    refine Sim.step hΓ1742 (C__eo_typeof ih.s__eo_typeof hI1741 hΓ1742 (.tail _ (.head _))) fun kt1743 σ1744 hI1745 hΓ1746 => ?_
+    exact C__eo_typeof_str_at (allS__eo_typeof_str_at kn) hI1745 hΓ1746 (.tail _ (.head _)) (.head _)
   have kneg123 := m__eo_typeof_123_none hI hm123
   refine kcase_sim (fun v hm124 => ?_) (fun hm124 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88472,9 +88488,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_124]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1751 σ1752 hI1753 hΓ1754 => ?_
-    refine Sim.step hΓ1754 (C__eo_typeof ih.s__eo_typeof hI1753 hΓ1754 (.tail _ (.head _))) fun kt1755 σ1756 hI1757 hΓ1758 => ?_
-    exact C__eo_typeof_str_contains (allS__eo_typeof_str_contains kn) hI1757 hΓ1758 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1757 σ1758 hI1759 hΓ1760 => ?_
+    refine Sim.step hΓ1760 (C__eo_typeof ih.s__eo_typeof hI1759 hΓ1760 (.tail _ (.head _))) fun kt1761 σ1762 hI1763 hΓ1764 => ?_
+    exact C__eo_typeof_str_contains (allS__eo_typeof_str_contains kn) hI1763 hΓ1764 (.tail _ (.head _)) (.head _)
   have kneg124 := m__eo_typeof_124_none hI hm124
   refine kcase_sim (fun v hm125 => ?_) (fun hm125 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88482,17 +88498,17 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_125]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1769 σ1770 hI1771 hΓ1772 => ?_
-    refine Sim.step hΓ1772 (C__eo_typeof ih.s__eo_typeof hI1771 hΓ1772 (.tail _ (.head _))) fun kt1773 σ1774 hI1775 hΓ1776 => ?_
-    exact C__eo_typeof_str_contains (allS__eo_typeof_str_contains kn) hI1775 hΓ1776 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1775 σ1776 hI1777 hΓ1778 => ?_
+    refine Sim.step hΓ1778 (C__eo_typeof ih.s__eo_typeof hI1777 hΓ1778 (.tail _ (.head _))) fun kt1779 σ1780 hI1781 hΓ1782 => ?_
+    exact C__eo_typeof_str_contains (allS__eo_typeof_str_contains kn) hI1781 hΓ1782 (.tail _ (.head _)) (.head _)
   have kneg125 := m__eo_typeof_125_none hI hm125
   refine kcase_sim (fun __eo_x1 hm126 => ?_) (fun hm126 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_126_some hI h1 hm126
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_126]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1782 σ1783 hI1784 hΓ1785 => ?_
-    exact C__eo_typeof_str_rev (allS__eo_typeof_str_rev kn) hI1784 hΓ1785 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1788 σ1789 hI1790 hΓ1791 => ?_
+    exact C__eo_typeof_str_rev (allS__eo_typeof_str_rev kn) hI1790 hΓ1791 (.head _)
   have kneg126 := m__eo_typeof_126_none hI hm126
   refine kcase_sim (fun v hm127 => ?_) (fun hm127 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88500,66 +88516,66 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_127]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1801 σ1802 hI1803 hΓ1804 => ?_
-    refine Sim.step hΓ1804 (C__eo_typeof ih.s__eo_typeof hI1803 hΓ1804 (.tail _ (.tail _ (.head _)))) fun kt1805 σ1806 hI1807 hΓ1808 => ?_
-    refine Sim.step hΓ1808 (C__eo_typeof ih.s__eo_typeof hI1807 hΓ1808 (.tail _ (.tail _ (.head _)))) fun kt1809 σ1810 hI1811 hΓ1812 => ?_
-    exact C__eo_typeof_str_update (allS__eo_typeof_str_update kn) hI1811 hΓ1812 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1807 σ1808 hI1809 hΓ1810 => ?_
+    refine Sim.step hΓ1810 (C__eo_typeof ih.s__eo_typeof hI1809 hΓ1810 (.tail _ (.tail _ (.head _)))) fun kt1811 σ1812 hI1813 hΓ1814 => ?_
+    refine Sim.step hΓ1814 (C__eo_typeof ih.s__eo_typeof hI1813 hΓ1814 (.tail _ (.tail _ (.head _)))) fun kt1815 σ1816 hI1817 hΓ1818 => ?_
+    exact C__eo_typeof_str_update (allS__eo_typeof_str_update kn) hI1817 hΓ1818 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg127 := m__eo_typeof_127_none hI hm127
   refine kcase_sim (fun __eo_x1 hm128 => ?_) (fun hm128 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_128_some hI h1 hm128
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_128]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1818 σ1819 hI1820 hΓ1821 => ?_
-    exact C__eo_typeof_str_to_lower (allS__eo_typeof_str_to_lower kn) hI1820 hΓ1821 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1824 σ1825 hI1826 hΓ1827 => ?_
+    exact C__eo_typeof_str_to_lower (allS__eo_typeof_str_to_lower kn) hI1826 hΓ1827 (.head _)
   have kneg128 := m__eo_typeof_128_none hI hm128
   refine kcase_sim (fun __eo_x1 hm129 => ?_) (fun hm129 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_129_some hI h1 hm129
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_129]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1827 σ1828 hI1829 hΓ1830 => ?_
-    exact C__eo_typeof_str_to_lower (allS__eo_typeof_str_to_lower kn) hI1829 hΓ1830 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1833 σ1834 hI1835 hΓ1836 => ?_
+    exact C__eo_typeof_str_to_lower (allS__eo_typeof_str_to_lower kn) hI1835 hΓ1836 (.head _)
   have kneg129 := m__eo_typeof_129_none hI hm129
   refine kcase_sim (fun __eo_x1 hm130 => ?_) (fun hm130 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_130_some hI h1 hm130
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_130]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1836 σ1837 hI1838 hΓ1839 => ?_
-    exact C__eo_typeof_str_to_code (allS__eo_typeof_str_to_code kn) hI1838 hΓ1839 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1842 σ1843 hI1844 hΓ1845 => ?_
+    exact C__eo_typeof_str_to_code (allS__eo_typeof_str_to_code kn) hI1844 hΓ1845 (.head _)
   have kneg130 := m__eo_typeof_130_none hI hm130
   refine kcase_sim (fun __eo_x1 hm131 => ?_) (fun hm131 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_131_some hI h1 hm131
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_131]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1845 σ1846 hI1847 hΓ1848 => ?_
-    exact C__eo_typeof_str_from_code (allS__eo_typeof_str_from_code kn) hI1847 hΓ1848 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1851 σ1852 hI1853 hΓ1854 => ?_
+    exact C__eo_typeof_str_from_code (allS__eo_typeof_str_from_code kn) hI1853 hΓ1854 (.head _)
   have kneg131 := m__eo_typeof_131_none hI hm131
   refine kcase_sim (fun __eo_x1 hm132 => ?_) (fun hm132 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_132_some hI h1 hm132
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_132]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1854 σ1855 hI1856 hΓ1857 => ?_
-    exact C__eo_typeof_str_is_digit (allS__eo_typeof_str_is_digit kn) hI1856 hΓ1857 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1860 σ1861 hI1862 hΓ1863 => ?_
+    exact C__eo_typeof_str_is_digit (allS__eo_typeof_str_is_digit kn) hI1862 hΓ1863 (.head _)
   have kneg132 := m__eo_typeof_132_none hI hm132
   refine kcase_sim (fun __eo_x1 hm133 => ?_) (fun hm133 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_133_some hI h1 hm133
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_133]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1863 σ1864 hI1865 hΓ1866 => ?_
-    exact C__eo_typeof_str_to_code (allS__eo_typeof_str_to_code kn) hI1865 hΓ1866 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1869 σ1870 hI1871 hΓ1872 => ?_
+    exact C__eo_typeof_str_to_code (allS__eo_typeof_str_to_code kn) hI1871 hΓ1872 (.head _)
   have kneg133 := m__eo_typeof_133_none hI hm133
   refine kcase_sim (fun __eo_x1 hm134 => ?_) (fun hm134 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_134_some hI h1 hm134
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_134]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1872 σ1873 hI1874 hΓ1875 => ?_
-    exact C__eo_typeof_str_from_code (allS__eo_typeof_str_from_code kn) hI1874 hΓ1875 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt1878 σ1879 hI1880 hΓ1881 => ?_
+    exact C__eo_typeof_str_from_code (allS__eo_typeof_str_from_code kn) hI1880 hΓ1881 (.head _)
   have kneg134 := m__eo_typeof_134_none hI hm134
   refine kcase_sim (fun v hm135 => ?_) (fun hm135 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88567,9 +88583,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_135]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1886 σ1887 hI1888 hΓ1889 => ?_
-    refine Sim.step hΓ1889 (C__eo_typeof ih.s__eo_typeof hI1888 hΓ1889 (.tail _ (.head _))) fun kt1890 σ1891 hI1892 hΓ1893 => ?_
-    exact C__eo_typeof_str_lt (allS__eo_typeof_str_lt kn) hI1892 hΓ1893 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1892 σ1893 hI1894 hΓ1895 => ?_
+    refine Sim.step hΓ1895 (C__eo_typeof ih.s__eo_typeof hI1894 hΓ1895 (.tail _ (.head _))) fun kt1896 σ1897 hI1898 hΓ1899 => ?_
+    exact C__eo_typeof_str_lt (allS__eo_typeof_str_lt kn) hI1898 hΓ1899 (.tail _ (.head _)) (.head _)
   have kneg135 := m__eo_typeof_135_none hI hm135
   refine kcase_sim (fun v hm136 => ?_) (fun hm136 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88577,9 +88593,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_136]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1904 σ1905 hI1906 hΓ1907 => ?_
-    refine Sim.step hΓ1907 (C__eo_typeof ih.s__eo_typeof hI1906 hΓ1907 (.tail _ (.head _))) fun kt1908 σ1909 hI1910 hΓ1911 => ?_
-    exact C__eo_typeof_str_lt (allS__eo_typeof_str_lt kn) hI1910 hΓ1911 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt1910 σ1911 hI1912 hΓ1913 => ?_
+    refine Sim.step hΓ1913 (C__eo_typeof ih.s__eo_typeof hI1912 hΓ1913 (.tail _ (.head _))) fun kt1914 σ1915 hI1916 hΓ1917 => ?_
+    exact C__eo_typeof_str_lt (allS__eo_typeof_str_lt kn) hI1916 hΓ1917 (.tail _ (.head _)) (.head _)
   have kneg136 := m__eo_typeof_136_none hI hm136
   refine kcase_sim (fun v hm137 => ?_) (fun hm137 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88587,10 +88603,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_137]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1927 σ1928 hI1929 hΓ1930 => ?_
-    refine Sim.step hΓ1930 (C__eo_typeof ih.s__eo_typeof hI1929 hΓ1930 (.tail _ (.tail _ (.head _)))) fun kt1931 σ1932 hI1933 hΓ1934 => ?_
-    refine Sim.step hΓ1934 (C__eo_typeof ih.s__eo_typeof hI1933 hΓ1934 (.tail _ (.tail _ (.head _)))) fun kt1935 σ1936 hI1937 hΓ1938 => ?_
-    exact C__eo_typeof_str_replace (allS__eo_typeof_str_replace kn) hI1937 hΓ1938 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1933 σ1934 hI1935 hΓ1936 => ?_
+    refine Sim.step hΓ1936 (C__eo_typeof ih.s__eo_typeof hI1935 hΓ1936 (.tail _ (.tail _ (.head _)))) fun kt1937 σ1938 hI1939 hΓ1940 => ?_
+    refine Sim.step hΓ1940 (C__eo_typeof ih.s__eo_typeof hI1939 hΓ1940 (.tail _ (.tail _ (.head _)))) fun kt1941 σ1942 hI1943 hΓ1944 => ?_
+    exact C__eo_typeof_str_replace (allS__eo_typeof_str_replace kn) hI1943 hΓ1944 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg137 := m__eo_typeof_137_none hI hm137
   refine kcase_sim (fun v hm138 => ?_) (fun hm138 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88598,10 +88614,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_138]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1954 σ1955 hI1956 hΓ1957 => ?_
-    refine Sim.step hΓ1957 (C__eo_typeof ih.s__eo_typeof hI1956 hΓ1957 (.tail _ (.tail _ (.head _)))) fun kt1958 σ1959 hI1960 hΓ1961 => ?_
-    refine Sim.step hΓ1961 (C__eo_typeof ih.s__eo_typeof hI1960 hΓ1961 (.tail _ (.tail _ (.head _)))) fun kt1962 σ1963 hI1964 hΓ1965 => ?_
-    exact C__eo_typeof_str_replace_re (allS__eo_typeof_str_replace_re kn) hI1964 hΓ1965 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1960 σ1961 hI1962 hΓ1963 => ?_
+    refine Sim.step hΓ1963 (C__eo_typeof ih.s__eo_typeof hI1962 hΓ1963 (.tail _ (.tail _ (.head _)))) fun kt1964 σ1965 hI1966 hΓ1967 => ?_
+    refine Sim.step hΓ1967 (C__eo_typeof ih.s__eo_typeof hI1966 hΓ1967 (.tail _ (.tail _ (.head _)))) fun kt1968 σ1969 hI1970 hΓ1971 => ?_
+    exact C__eo_typeof_str_replace_re (allS__eo_typeof_str_replace_re kn) hI1970 hΓ1971 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg138 := m__eo_typeof_138_none hI hm138
   refine kcase_sim (fun v hm139 => ?_) (fun hm139 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88609,10 +88625,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_139]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1981 σ1982 hI1983 hΓ1984 => ?_
-    refine Sim.step hΓ1984 (C__eo_typeof ih.s__eo_typeof hI1983 hΓ1984 (.tail _ (.tail _ (.head _)))) fun kt1985 σ1986 hI1987 hΓ1988 => ?_
-    refine Sim.step hΓ1988 (C__eo_typeof ih.s__eo_typeof hI1987 hΓ1988 (.tail _ (.tail _ (.head _)))) fun kt1989 σ1990 hI1991 hΓ1992 => ?_
-    exact C__eo_typeof_str_replace_re (allS__eo_typeof_str_replace_re kn) hI1991 hΓ1992 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt1987 σ1988 hI1989 hΓ1990 => ?_
+    refine Sim.step hΓ1990 (C__eo_typeof ih.s__eo_typeof hI1989 hΓ1990 (.tail _ (.tail _ (.head _)))) fun kt1991 σ1992 hI1993 hΓ1994 => ?_
+    refine Sim.step hΓ1994 (C__eo_typeof ih.s__eo_typeof hI1993 hΓ1994 (.tail _ (.tail _ (.head _)))) fun kt1995 σ1996 hI1997 hΓ1998 => ?_
+    exact C__eo_typeof_str_replace_re (allS__eo_typeof_str_replace_re kn) hI1997 hΓ1998 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg139 := m__eo_typeof_139_none hI hm139
   refine kcase_sim (fun v hm140 => ?_) (fun hm140 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88620,10 +88636,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_140]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2008 σ2009 hI2010 hΓ2011 => ?_
-    refine Sim.step hΓ2011 (C__eo_typeof ih.s__eo_typeof hI2010 hΓ2011 (.tail _ (.tail _ (.head _)))) fun kt2012 σ2013 hI2014 hΓ2015 => ?_
-    refine Sim.step hΓ2015 (C__eo_typeof ih.s__eo_typeof hI2014 hΓ2015 (.tail _ (.tail _ (.head _)))) fun kt2016 σ2017 hI2018 hΓ2019 => ?_
-    exact C__eo_typeof_str_indexof_re (allS__eo_typeof_str_indexof_re kn) hI2018 hΓ2019 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2014 σ2015 hI2016 hΓ2017 => ?_
+    refine Sim.step hΓ2017 (C__eo_typeof ih.s__eo_typeof hI2016 hΓ2017 (.tail _ (.tail _ (.head _)))) fun kt2018 σ2019 hI2020 hΓ2021 => ?_
+    refine Sim.step hΓ2021 (C__eo_typeof ih.s__eo_typeof hI2020 hΓ2021 (.tail _ (.tail _ (.head _)))) fun kt2022 σ2023 hI2024 hΓ2025 => ?_
+    exact C__eo_typeof_str_indexof_re (allS__eo_typeof_str_indexof_re kn) hI2024 hΓ2025 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg140 := m__eo_typeof_140_none hI hm140
   refine kcase_sim (fun _ hm141 => ?_) (fun hm141 => ?_)
   · have d1 := m__eo_typeof_141_some hI h1 hm141
@@ -88648,24 +88664,24 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_144]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2025 σ2026 hI2027 hΓ2028 => ?_
-    exact C__eo_typeof_str_to_re (allS__eo_typeof_str_to_re kn) hI2027 hΓ2028 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2031 σ2032 hI2033 hΓ2034 => ?_
+    exact C__eo_typeof_str_to_re (allS__eo_typeof_str_to_re kn) hI2033 hΓ2034 (.head _)
   have kneg144 := m__eo_typeof_144_none hI hm144
   refine kcase_sim (fun __eo_x1 hm145 => ?_) (fun hm145 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_145_some hI h1 hm145
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_145]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2034 σ2035 hI2036 hΓ2037 => ?_
-    exact C__eo_typeof_re_mult (allS__eo_typeof_re_mult kn) hI2036 hΓ2037 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2040 σ2041 hI2042 hΓ2043 => ?_
+    exact C__eo_typeof_re_mult (allS__eo_typeof_re_mult kn) hI2042 hΓ2043 (.head _)
   have kneg145 := m__eo_typeof_145_none hI hm145
   refine kcase_sim (fun __eo_x1 hm146 => ?_) (fun hm146 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_146_some hI h1 hm146
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_146]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2043 σ2044 hI2045 hΓ2046 => ?_
-    exact C__eo_typeof_re_mult (allS__eo_typeof_re_mult kn) hI2045 hΓ2046 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2049 σ2050 hI2051 hΓ2052 => ?_
+    exact C__eo_typeof_re_mult (allS__eo_typeof_re_mult kn) hI2051 hΓ2052 (.head _)
   have kneg146 := m__eo_typeof_146_none hI hm146
   refine kcase_sim (fun v hm147 => ?_) (fun hm147 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88673,25 +88689,25 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_147]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2056 σ2057 hI2058 hΓ2059 => ?_
-    refine Sim.step hΓ2059 (C__eo_typeof ih.s__eo_typeof hI2058 hΓ2059 (.tail _ (.head _))) fun kt2060 σ2061 hI2062 hΓ2063 => ?_
-    exact C__eo_typeof_re_exp (allS__eo_typeof_re_exp kn) hI2062 hΓ2063 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2062 σ2063 hI2064 hΓ2065 => ?_
+    refine Sim.step hΓ2065 (C__eo_typeof ih.s__eo_typeof hI2064 hΓ2065 (.tail _ (.head _))) fun kt2066 σ2067 hI2068 hΓ2069 => ?_
+    exact C__eo_typeof_re_exp (allS__eo_typeof_re_exp kn) hI2068 hΓ2069 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg147 := m__eo_typeof_147_none hI hm147
   refine kcase_sim (fun __eo_x1 hm148 => ?_) (fun hm148 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_148_some hI h1 hm148
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_148]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2069 σ2070 hI2071 hΓ2072 => ?_
-    exact C__eo_typeof_re_mult (allS__eo_typeof_re_mult kn) hI2071 hΓ2072 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2075 σ2076 hI2077 hΓ2078 => ?_
+    exact C__eo_typeof_re_mult (allS__eo_typeof_re_mult kn) hI2077 hΓ2078 (.head _)
   have kneg148 := m__eo_typeof_148_none hI hm148
   refine kcase_sim (fun __eo_x1 hm149 => ?_) (fun hm149 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_149_some hI h1 hm149
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_149]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2078 σ2079 hI2080 hΓ2081 => ?_
-    exact C__eo_typeof_re_mult (allS__eo_typeof_re_mult kn) hI2080 hΓ2081 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2084 σ2085 hI2086 hΓ2087 => ?_
+    exact C__eo_typeof_re_mult (allS__eo_typeof_re_mult kn) hI2086 hΓ2087 (.head _)
   have kneg149 := m__eo_typeof_149_none hI hm149
   refine kcase_sim (fun v hm150 => ?_) (fun hm150 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88699,9 +88715,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_150]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2092 σ2093 hI2094 hΓ2095 => ?_
-    refine Sim.step hΓ2095 (C__eo_typeof ih.s__eo_typeof hI2094 hΓ2095 (.tail _ (.head _))) fun kt2096 σ2097 hI2098 hΓ2099 => ?_
-    exact C__eo_typeof_re_range (allS__eo_typeof_re_range kn) hI2098 hΓ2099 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2098 σ2099 hI2100 hΓ2101 => ?_
+    refine Sim.step hΓ2101 (C__eo_typeof ih.s__eo_typeof hI2100 hΓ2101 (.tail _ (.head _))) fun kt2102 σ2103 hI2104 hΓ2105 => ?_
+    exact C__eo_typeof_re_range (allS__eo_typeof_re_range kn) hI2104 hΓ2105 (.tail _ (.head _)) (.head _)
   have kneg150 := m__eo_typeof_150_none hI hm150
   refine kcase_sim (fun v hm151 => ?_) (fun hm151 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88709,9 +88725,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_151]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2110 σ2111 hI2112 hΓ2113 => ?_
-    refine Sim.step hΓ2113 (C__eo_typeof ih.s__eo_typeof hI2112 hΓ2113 (.tail _ (.head _))) fun kt2114 σ2115 hI2116 hΓ2117 => ?_
-    exact C__eo_typeof_re_concat (allS__eo_typeof_re_concat kn) hI2116 hΓ2117 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2116 σ2117 hI2118 hΓ2119 => ?_
+    refine Sim.step hΓ2119 (C__eo_typeof ih.s__eo_typeof hI2118 hΓ2119 (.tail _ (.head _))) fun kt2120 σ2121 hI2122 hΓ2123 => ?_
+    exact C__eo_typeof_re_concat (allS__eo_typeof_re_concat kn) hI2122 hΓ2123 (.tail _ (.head _)) (.head _)
   have kneg151 := m__eo_typeof_151_none hI hm151
   refine kcase_sim (fun v hm152 => ?_) (fun hm152 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88719,9 +88735,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_152]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2128 σ2129 hI2130 hΓ2131 => ?_
-    refine Sim.step hΓ2131 (C__eo_typeof ih.s__eo_typeof hI2130 hΓ2131 (.tail _ (.head _))) fun kt2132 σ2133 hI2134 hΓ2135 => ?_
-    exact C__eo_typeof_re_concat (allS__eo_typeof_re_concat kn) hI2134 hΓ2135 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2134 σ2135 hI2136 hΓ2137 => ?_
+    refine Sim.step hΓ2137 (C__eo_typeof ih.s__eo_typeof hI2136 hΓ2137 (.tail _ (.head _))) fun kt2138 σ2139 hI2140 hΓ2141 => ?_
+    exact C__eo_typeof_re_concat (allS__eo_typeof_re_concat kn) hI2140 hΓ2141 (.tail _ (.head _)) (.head _)
   have kneg152 := m__eo_typeof_152_none hI hm152
   refine kcase_sim (fun v hm153 => ?_) (fun hm153 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88729,9 +88745,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_153]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2146 σ2147 hI2148 hΓ2149 => ?_
-    refine Sim.step hΓ2149 (C__eo_typeof ih.s__eo_typeof hI2148 hΓ2149 (.tail _ (.head _))) fun kt2150 σ2151 hI2152 hΓ2153 => ?_
-    exact C__eo_typeof_re_concat (allS__eo_typeof_re_concat kn) hI2152 hΓ2153 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2152 σ2153 hI2154 hΓ2155 => ?_
+    refine Sim.step hΓ2155 (C__eo_typeof ih.s__eo_typeof hI2154 hΓ2155 (.tail _ (.head _))) fun kt2156 σ2157 hI2158 hΓ2159 => ?_
+    exact C__eo_typeof_re_concat (allS__eo_typeof_re_concat kn) hI2158 hΓ2159 (.tail _ (.head _)) (.head _)
   have kneg153 := m__eo_typeof_153_none hI hm153
   refine kcase_sim (fun v hm154 => ?_) (fun hm154 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88739,9 +88755,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_154]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2164 σ2165 hI2166 hΓ2167 => ?_
-    refine Sim.step hΓ2167 (C__eo_typeof ih.s__eo_typeof hI2166 hΓ2167 (.tail _ (.head _))) fun kt2168 σ2169 hI2170 hΓ2171 => ?_
-    exact C__eo_typeof_re_concat (allS__eo_typeof_re_concat kn) hI2170 hΓ2171 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2170 σ2171 hI2172 hΓ2173 => ?_
+    refine Sim.step hΓ2173 (C__eo_typeof ih.s__eo_typeof hI2172 hΓ2173 (.tail _ (.head _))) fun kt2174 σ2175 hI2176 hΓ2177 => ?_
+    exact C__eo_typeof_re_concat (allS__eo_typeof_re_concat kn) hI2176 hΓ2177 (.tail _ (.head _)) (.head _)
   have kneg154 := m__eo_typeof_154_none hI hm154
   refine kcase_sim (fun v hm155 => ?_) (fun hm155 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88749,10 +88765,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_155]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2183 σ2184 hI2185 hΓ2186 => ?_
-    refine Sim.step hΓ2186 (C__eo_typeof ih.s__eo_typeof hI2185 hΓ2186 (.tail _ (.tail _ (.head _)))) fun kt2187 σ2188 hI2189 hΓ2190 => ?_
-    refine Sim.step hΓ2190 (C__eo_typeof ih.s__eo_typeof hI2189 hΓ2190 (.tail _ (.tail _ (.head _)))) fun kt2191 σ2192 hI2193 hΓ2194 => ?_
-    exact C__eo_typeof_re_loop (allS__eo_typeof_re_loop kn) hI2193 hΓ2194 (.tail _ (.tail _ (.head _))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2189 σ2190 hI2191 hΓ2192 => ?_
+    refine Sim.step hΓ2192 (C__eo_typeof ih.s__eo_typeof hI2191 hΓ2192 (.tail _ (.tail _ (.head _)))) fun kt2193 σ2194 hI2195 hΓ2196 => ?_
+    refine Sim.step hΓ2196 (C__eo_typeof ih.s__eo_typeof hI2195 hΓ2196 (.tail _ (.tail _ (.head _)))) fun kt2197 σ2198 hI2199 hΓ2200 => ?_
+    exact C__eo_typeof_re_loop (allS__eo_typeof_re_loop kn) hI2199 hΓ2200 (.tail _ (.tail _ (.head _))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.head _)
   have kneg155 := m__eo_typeof_155_none hI hm155
   refine kcase_sim (fun v hm156 => ?_) (fun hm156 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88760,17 +88776,17 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_156]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2205 σ2206 hI2207 hΓ2208 => ?_
-    refine Sim.step hΓ2208 (C__eo_typeof ih.s__eo_typeof hI2207 hΓ2208 (.tail _ (.head _))) fun kt2209 σ2210 hI2211 hΓ2212 => ?_
-    exact C__eo_typeof_str_in_re (allS__eo_typeof_str_in_re kn) hI2211 hΓ2212 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2211 σ2212 hI2213 hΓ2214 => ?_
+    refine Sim.step hΓ2214 (C__eo_typeof ih.s__eo_typeof hI2213 hΓ2214 (.tail _ (.head _))) fun kt2215 σ2216 hI2217 hΓ2218 => ?_
+    exact C__eo_typeof_str_in_re (allS__eo_typeof_str_in_re kn) hI2217 hΓ2218 (.tail _ (.head _)) (.head _)
   have kneg156 := m__eo_typeof_156_none hI hm156
   refine kcase_sim (fun __eo_x1 hm157 => ?_) (fun hm157 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_157_some hI h1 hm157
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_157]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2218 σ2219 hI2220 hΓ2221 => ?_
-    exact C__eo_typeof_seq_unit (allS__eo_typeof_seq_unit kn) hI2220 hΓ2221 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2224 σ2225 hI2226 hΓ2227 => ?_
+    exact C__eo_typeof_seq_unit (allS__eo_typeof_seq_unit kn) hI2226 hΓ2227 (.head _)
   have kneg157 := m__eo_typeof_157_none hI hm157
   refine kcase_sim (fun v hm158 => ?_) (fun hm158 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88778,9 +88794,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_158]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2232 σ2233 hI2234 hΓ2235 => ?_
-    refine Sim.step hΓ2235 (C__eo_typeof ih.s__eo_typeof hI2234 hΓ2235 (.tail _ (.head _))) fun kt2236 σ2237 hI2238 hΓ2239 => ?_
-    exact C__eo_typeof_seq_nth (allS__eo_typeof_seq_nth kn) hI2238 hΓ2239 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2238 σ2239 hI2240 hΓ2241 => ?_
+    refine Sim.step hΓ2241 (C__eo_typeof ih.s__eo_typeof hI2240 hΓ2241 (.tail _ (.head _))) fun kt2242 σ2243 hI2244 hΓ2245 => ?_
+    exact C__eo_typeof_seq_nth (allS__eo_typeof_seq_nth kn) hI2244 hΓ2245 (.tail _ (.head _)) (.head _)
   have kneg158 := m__eo_typeof_158_none hI hm158
   refine kcase_sim (fun v hm159 => ?_) (fun hm159 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88788,10 +88804,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_159]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2248 σ2249 hI2250 hΓ2251 => ?_
-    refine Sim.step hΓ2251 (C__eo_typeof ih.s__eo_typeof hI2250 hΓ2251 (.tail _ (.tail _ (.head _)))) fun kt2252 σ2253 hI2254 hΓ2255 => ?_
-    refine Sim.step hΓ2255 (C__eo_typeof ih.s__eo_typeof hI2254 hΓ2255 (.tail _ (.tail _ (.head _)))) fun kt2256 σ2257 hI2258 hΓ2259 => ?_
-    exact C__eo_typeof__at_re_unfold_pos_component (allS__eo_typeof__at_re_unfold_pos_component kn) hI2258 hΓ2259 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2254 σ2255 hI2256 hΓ2257 => ?_
+    refine Sim.step hΓ2257 (C__eo_typeof ih.s__eo_typeof hI2256 hΓ2257 (.tail _ (.tail _ (.head _)))) fun kt2258 σ2259 hI2260 hΓ2261 => ?_
+    refine Sim.step hΓ2261 (C__eo_typeof ih.s__eo_typeof hI2260 hΓ2261 (.tail _ (.tail _ (.head _)))) fun kt2262 σ2263 hI2264 hΓ2265 => ?_
+    exact C__eo_typeof__at_re_unfold_pos_component (allS__eo_typeof__at_re_unfold_pos_component kn) hI2264 hΓ2265 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg159 := m__eo_typeof_159_none hI hm159
   refine kcase_sim (fun v hm160 => ?_) (fun hm160 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88799,9 +88815,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_160]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2270 σ2271 hI2272 hΓ2273 => ?_
-    refine Sim.step hΓ2273 (C__eo_typeof ih.s__eo_typeof hI2272 hΓ2273 (.tail _ (.head _))) fun kt2274 σ2275 hI2276 hΓ2277 => ?_
-    exact C__eo_typeof__at_strings_deq_diff (allS__eo_typeof__at_strings_deq_diff kn) hI2276 hΓ2277 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2276 σ2277 hI2278 hΓ2279 => ?_
+    refine Sim.step hΓ2279 (C__eo_typeof ih.s__eo_typeof hI2278 hΓ2279 (.tail _ (.head _))) fun kt2280 σ2281 hI2282 hΓ2283 => ?_
+    exact C__eo_typeof__at_strings_deq_diff (allS__eo_typeof__at_strings_deq_diff kn) hI2282 hΓ2283 (.tail _ (.head _)) (.head _)
   have kneg160 := m__eo_typeof_160_none hI hm160
   refine kcase_sim (fun v hm161 => ?_) (fun hm161 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88809,17 +88825,17 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_161]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2288 σ2289 hI2290 hΓ2291 => ?_
-    refine Sim.step hΓ2291 (C__eo_typeof ih.s__eo_typeof hI2290 hΓ2291 (.tail _ (.head _))) fun kt2292 σ2293 hI2294 hΓ2295 => ?_
-    exact C__eo_typeof__at_strings_stoi_result (allS__eo_typeof__at_strings_stoi_result kn) hI2294 hΓ2295 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2294 σ2295 hI2296 hΓ2297 => ?_
+    refine Sim.step hΓ2297 (C__eo_typeof ih.s__eo_typeof hI2296 hΓ2297 (.tail _ (.head _))) fun kt2298 σ2299 hI2300 hΓ2301 => ?_
+    exact C__eo_typeof__at_strings_stoi_result (allS__eo_typeof__at_strings_stoi_result kn) hI2300 hΓ2301 (.tail _ (.head _)) (.head _)
   have kneg161 := m__eo_typeof_161_none hI hm161
   refine kcase_sim (fun __eo_x1 hm162 => ?_) (fun hm162 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_162_some hI h1 hm162
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_162]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2301 σ2302 hI2303 hΓ2304 => ?_
-    exact C__eo_typeof_str_to_code (allS__eo_typeof_str_to_code kn) hI2303 hΓ2304 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2307 σ2308 hI2309 hΓ2310 => ?_
+    exact C__eo_typeof_str_to_code (allS__eo_typeof_str_to_code kn) hI2309 hΓ2310 (.head _)
   have kneg162 := m__eo_typeof_162_none hI hm162
   refine kcase_sim (fun v hm163 => ?_) (fun hm163 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88827,9 +88843,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_163]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2315 σ2316 hI2317 hΓ2318 => ?_
-    refine Sim.step hΓ2318 (C__eo_typeof ih.s__eo_typeof hI2317 hΓ2318 (.tail _ (.head _))) fun kt2319 σ2320 hI2321 hΓ2322 => ?_
-    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI2321 hΓ2322 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2321 σ2322 hI2323 hΓ2324 => ?_
+    refine Sim.step hΓ2324 (C__eo_typeof ih.s__eo_typeof hI2323 hΓ2324 (.tail _ (.head _))) fun kt2325 σ2326 hI2327 hΓ2328 => ?_
+    exact C__eo_typeof_div (allS__eo_typeof_div kn) hI2327 hΓ2328 (.tail _ (.head _)) (.head _)
   have kneg163 := m__eo_typeof_163_none hI hm163
   refine kcase_sim (fun v hm164 => ?_) (fun hm164 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88837,9 +88853,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_164]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2333 σ2334 hI2335 hΓ2336 => ?_
-    refine Sim.step hΓ2336 (C__eo_typeof ih.s__eo_typeof hI2335 hΓ2336 (.tail _ (.head _))) fun kt2337 σ2338 hI2339 hΓ2340 => ?_
-    exact C__eo_typeof__at_strings_deq_diff (allS__eo_typeof__at_strings_deq_diff kn) hI2339 hΓ2340 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2339 σ2340 hI2341 hΓ2342 => ?_
+    refine Sim.step hΓ2342 (C__eo_typeof ih.s__eo_typeof hI2341 hΓ2342 (.tail _ (.head _))) fun kt2343 σ2344 hI2345 hΓ2346 => ?_
+    exact C__eo_typeof__at_strings_deq_diff (allS__eo_typeof__at_strings_deq_diff kn) hI2345 hΓ2346 (.tail _ (.head _)) (.head _)
   have kneg164 := m__eo_typeof_164_none hI hm164
   refine kcase_sim (fun v hm165 => ?_) (fun hm165 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88847,9 +88863,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_165]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2351 σ2352 hI2353 hΓ2354 => ?_
-    refine Sim.step hΓ2354 (C__eo_typeof ih.s__eo_typeof hI2353 hΓ2354 (.tail _ (.head _))) fun kt2355 σ2356 hI2357 hΓ2358 => ?_
-    exact C__eo_typeof__at_strings_num_occur_re (allS__eo_typeof__at_strings_num_occur_re kn) hI2357 hΓ2358 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2357 σ2358 hI2359 hΓ2360 => ?_
+    refine Sim.step hΓ2360 (C__eo_typeof ih.s__eo_typeof hI2359 hΓ2360 (.tail _ (.head _))) fun kt2361 σ2362 hI2363 hΓ2364 => ?_
+    exact C__eo_typeof__at_strings_num_occur_re (allS__eo_typeof__at_strings_num_occur_re kn) hI2363 hΓ2364 (.tail _ (.head _)) (.head _)
   have kneg165 := m__eo_typeof_165_none hI hm165
   refine kcase_sim (fun v hm166 => ?_) (fun hm166 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88857,10 +88873,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_166]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2374 σ2375 hI2376 hΓ2377 => ?_
-    refine Sim.step hΓ2377 (C__eo_typeof ih.s__eo_typeof hI2376 hΓ2377 (.tail _ (.tail _ (.head _)))) fun kt2378 σ2379 hI2380 hΓ2381 => ?_
-    refine Sim.step hΓ2381 (C__eo_typeof ih.s__eo_typeof hI2380 hΓ2381 (.tail _ (.tail _ (.head _)))) fun kt2382 σ2383 hI2384 hΓ2385 => ?_
-    exact C__eo_typeof_str_indexof (allS__eo_typeof_str_indexof kn) hI2384 hΓ2385 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2380 σ2381 hI2382 hΓ2383 => ?_
+    refine Sim.step hΓ2383 (C__eo_typeof ih.s__eo_typeof hI2382 hΓ2383 (.tail _ (.tail _ (.head _)))) fun kt2384 σ2385 hI2386 hΓ2387 => ?_
+    refine Sim.step hΓ2387 (C__eo_typeof ih.s__eo_typeof hI2386 hΓ2387 (.tail _ (.tail _ (.head _)))) fun kt2388 σ2389 hI2390 hΓ2391 => ?_
+    exact C__eo_typeof_str_indexof (allS__eo_typeof_str_indexof kn) hI2390 hΓ2391 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg166 := m__eo_typeof_166_none hI hm166
   refine kcase_sim (fun v hm167 => ?_) (fun hm167 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88868,10 +88884,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_167]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2401 σ2402 hI2403 hΓ2404 => ?_
-    refine Sim.step hΓ2404 (C__eo_typeof ih.s__eo_typeof hI2403 hΓ2404 (.tail _ (.tail _ (.head _)))) fun kt2405 σ2406 hI2407 hΓ2408 => ?_
-    refine Sim.step hΓ2408 (C__eo_typeof ih.s__eo_typeof hI2407 hΓ2408 (.tail _ (.tail _ (.head _)))) fun kt2409 σ2410 hI2411 hΓ2412 => ?_
-    exact C__eo_typeof_str_indexof_re (allS__eo_typeof_str_indexof_re kn) hI2411 hΓ2412 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2407 σ2408 hI2409 hΓ2410 => ?_
+    refine Sim.step hΓ2410 (C__eo_typeof ih.s__eo_typeof hI2409 hΓ2410 (.tail _ (.tail _ (.head _)))) fun kt2411 σ2412 hI2413 hΓ2414 => ?_
+    refine Sim.step hΓ2414 (C__eo_typeof ih.s__eo_typeof hI2413 hΓ2414 (.tail _ (.tail _ (.head _)))) fun kt2415 σ2416 hI2417 hΓ2418 => ?_
+    exact C__eo_typeof_str_indexof_re (allS__eo_typeof_str_indexof_re kn) hI2417 hΓ2418 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg167 := m__eo_typeof_167_none hI hm167
   refine kcase_sim (fun v hm168 => ?_) (fun hm168 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3, __eo_x4⟩ := v
@@ -88879,11 +88895,11 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x4 (Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))))
     try dsimp only
     rw [d1, __eo_typeof.eq_168]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2433 σ2434 hI2435 hΓ2436 => ?_
-    refine Sim.step hΓ2436 (C__eo_typeof ih.s__eo_typeof hI2435 hΓ2436 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2437 σ2438 hI2439 hΓ2440 => ?_
-    refine Sim.step hΓ2440 (C__eo_typeof ih.s__eo_typeof hI2439 hΓ2440 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2441 σ2442 hI2443 hΓ2444 => ?_
-    refine Sim.step hΓ2444 (C__eo_typeof ih.s__eo_typeof hI2443 hΓ2444 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2445 σ2446 hI2447 hΓ2448 => ?_
-    exact C__eo_typeof__at_strings_replace_all_result (allS__eo_typeof__at_strings_replace_all_result kn) hI2447 hΓ2448 (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2439 σ2440 hI2441 hΓ2442 => ?_
+    refine Sim.step hΓ2442 (C__eo_typeof ih.s__eo_typeof hI2441 hΓ2442 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2443 σ2444 hI2445 hΓ2446 => ?_
+    refine Sim.step hΓ2446 (C__eo_typeof ih.s__eo_typeof hI2445 hΓ2446 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2447 σ2448 hI2449 hΓ2450 => ?_
+    refine Sim.step hΓ2450 (C__eo_typeof ih.s__eo_typeof hI2449 hΓ2450 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2451 σ2452 hI2453 hΓ2454 => ?_
+    exact C__eo_typeof__at_strings_replace_all_result (allS__eo_typeof__at_strings_replace_all_result kn) hI2453 hΓ2454 (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg168 := m__eo_typeof_168_none hI hm168
   refine kcase_sim (fun v hm169 => ?_) (fun hm169 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3, __eo_x4⟩ := v
@@ -88891,11 +88907,11 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x4 (Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))))
     try dsimp only
     rw [d1, __eo_typeof.eq_169]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2469 σ2470 hI2471 hΓ2472 => ?_
-    refine Sim.step hΓ2472 (C__eo_typeof ih.s__eo_typeof hI2471 hΓ2472 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2473 σ2474 hI2475 hΓ2476 => ?_
-    refine Sim.step hΓ2476 (C__eo_typeof ih.s__eo_typeof hI2475 hΓ2476 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2477 σ2478 hI2479 hΓ2480 => ?_
-    refine Sim.step hΓ2480 (C__eo_typeof ih.s__eo_typeof hI2479 hΓ2480 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2481 σ2482 hI2483 hΓ2484 => ?_
-    exact C__eo_typeof__at_strings_replace_re_all_result (allS__eo_typeof__at_strings_replace_re_all_result kn) hI2483 hΓ2484 (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2475 σ2476 hI2477 hΓ2478 => ?_
+    refine Sim.step hΓ2478 (C__eo_typeof ih.s__eo_typeof hI2477 hΓ2478 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2479 σ2480 hI2481 hΓ2482 => ?_
+    refine Sim.step hΓ2482 (C__eo_typeof ih.s__eo_typeof hI2481 hΓ2482 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2483 σ2484 hI2485 hΓ2486 => ?_
+    refine Sim.step hΓ2486 (C__eo_typeof ih.s__eo_typeof hI2485 hΓ2486 (.tail _ (.tail _ (.tail _ (.head _))))) fun kt2487 σ2488 hI2489 hΓ2490 => ?_
+    exact C__eo_typeof__at_strings_replace_re_all_result (allS__eo_typeof__at_strings_replace_re_all_result kn) hI2489 hΓ2490 (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg169 := m__eo_typeof_169_none hI hm169
   refine kcase_sim (fun v hm170 => ?_) (fun hm170 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88903,10 +88919,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_170]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2493 σ2494 hI2495 hΓ2496 => ?_
-    refine Sim.step hΓ2496 (C__eo_typeof ih.s__eo_typeof hI2495 hΓ2496 (.tail _ (.tail _ (.head _)))) fun kt2497 σ2498 hI2499 hΓ2500 => ?_
-    refine Sim.step hΓ2500 (C__eo_typeof ih.s__eo_typeof hI2499 hΓ2500 (.tail _ (.tail _ (.head _)))) fun kt2501 σ2502 hI2503 hΓ2504 => ?_
-    exact C__eo_typeof__at_witness_string_length (allS__eo_typeof__at_witness_string_length kn) hI2503 hΓ2504 (.tail _ (.tail _ (.head _))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2499 σ2500 hI2501 hΓ2502 => ?_
+    refine Sim.step hΓ2502 (C__eo_typeof ih.s__eo_typeof hI2501 hΓ2502 (.tail _ (.tail _ (.head _)))) fun kt2503 σ2504 hI2505 hΓ2506 => ?_
+    refine Sim.step hΓ2506 (C__eo_typeof ih.s__eo_typeof hI2505 hΓ2506 (.tail _ (.tail _ (.head _)))) fun kt2507 σ2508 hI2509 hΓ2510 => ?_
+    exact C__eo_typeof__at_witness_string_length (allS__eo_typeof__at_witness_string_length kn) hI2509 hΓ2510 (.tail _ (.tail _ (.head _))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.head _)) (.head _)
   have kneg170 := m__eo_typeof_170_none hI hm170
   refine kcase_sim (fun v hm171 => ?_) (fun hm171 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88914,9 +88930,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_171]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2514 σ2515 hI2516 hΓ2517 => ?_
-    refine Sim.step hΓ2517 (C__eo_typeof ih.s__eo_typeof hI2516 hΓ2517 (.tail _ (.head _))) fun kt2518 σ2519 hI2520 hΓ2521 => ?_
-    exact C__eo_typeof_is (allS__eo_typeof_is kn) hI2520 hΓ2521 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2520 σ2521 hI2522 hΓ2523 => ?_
+    refine Sim.step hΓ2523 (C__eo_typeof ih.s__eo_typeof hI2522 hΓ2523 (.tail _ (.head _))) fun kt2524 σ2525 hI2526 hΓ2527 => ?_
+    exact C__eo_typeof_is (allS__eo_typeof_is kn) hI2526 hΓ2527 (.tail _ (.head _)) (.head _)
   have kneg171 := m__eo_typeof_171_none hI hm171
   refine kcase_sim (fun v hm172 => ?_) (fun hm172 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88924,10 +88940,10 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_172]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2536 σ2537 hI2538 hΓ2539 => ?_
-    refine Sim.step hΓ2539 (C__eo_typeof ih.s__eo_typeof hI2538 hΓ2539 (.tail _ (.tail _ (.head _)))) fun kt2540 σ2541 hI2542 hΓ2543 => ?_
-    refine Sim.step hΓ2543 (C__eo_typeof ih.s__eo_typeof hI2542 hΓ2543 (.tail _ (.tail _ (.head _)))) fun kt2544 σ2545 hI2546 hΓ2547 => ?_
-    exact C__eo_typeof_update (allS__eo_typeof_update kn) hI2546 hΓ2547 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2542 σ2543 hI2544 hΓ2545 => ?_
+    refine Sim.step hΓ2545 (C__eo_typeof ih.s__eo_typeof hI2544 hΓ2545 (.tail _ (.tail _ (.head _)))) fun kt2546 σ2547 hI2548 hΓ2549 => ?_
+    refine Sim.step hΓ2549 (C__eo_typeof ih.s__eo_typeof hI2548 hΓ2549 (.tail _ (.tail _ (.head _)))) fun kt2550 σ2551 hI2552 hΓ2553 => ?_
+    exact C__eo_typeof_update (allS__eo_typeof_update kn) hI2552 hΓ2553 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
   have kneg172 := m__eo_typeof_172_none hI hm172
   refine kcase_sim (fun _ hm173 => ?_) (fun hm173 => ?_)
   · have d1 := m__eo_typeof_173_some hI h1 hm173
@@ -88941,9 +88957,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_174]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2558 σ2559 hI2560 hΓ2561 => ?_
-    refine Sim.step hΓ2561 (C__eo_typeof ih.s__eo_typeof hI2560 hΓ2561 (.tail _ (.head _))) fun kt2562 σ2563 hI2564 hΓ2565 => ?_
-    exact C__eo_typeof__at__at_Pair (allS__eo_typeof__at__at_Pair kn) hI2564 hΓ2565 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2564 σ2565 hI2566 hΓ2567 => ?_
+    refine Sim.step hΓ2567 (C__eo_typeof ih.s__eo_typeof hI2566 hΓ2567 (.tail _ (.head _))) fun kt2568 σ2569 hI2570 hΓ2571 => ?_
+    exact C__eo_typeof__at__at_Pair (allS__eo_typeof__at__at_Pair kn) hI2570 hΓ2571 (.tail _ (.head _)) (.head _)
   have kneg174 := m__eo_typeof_174_none hI hm174
   refine kcase_sim (fun _ hm175 => ?_) (fun hm175 => ?_)
   · have d1 := m__eo_typeof_175_some hI h1 hm175
@@ -88957,9 +88973,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_176]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2576 σ2577 hI2578 hΓ2579 => ?_
-    refine Sim.step hΓ2579 (C__eo_typeof ih.s__eo_typeof hI2578 hΓ2579 (.tail _ (.head _))) fun kt2580 σ2581 hI2582 hΓ2583 => ?_
-    exact C__eo_typeof_tuple (allS__eo_typeof_tuple kn) hI2582 hΓ2583 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2582 σ2583 hI2584 hΓ2585 => ?_
+    refine Sim.step hΓ2585 (C__eo_typeof ih.s__eo_typeof hI2584 hΓ2585 (.tail _ (.head _))) fun kt2586 σ2587 hI2588 hΓ2589 => ?_
+    exact C__eo_typeof_tuple (allS__eo_typeof_tuple kn) hI2588 hΓ2589 (.tail _ (.head _)) (.head _)
   have kneg176 := m__eo_typeof_176_none hI hm176
   refine kcase_sim (fun v hm177 => ?_) (fun hm177 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -88967,9 +88983,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_177]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2593 σ2594 hI2595 hΓ2596 => ?_
-    refine Sim.step hΓ2596 (C__eo_typeof ih.s__eo_typeof hI2595 hΓ2596 (.tail _ (.head _))) fun kt2597 σ2598 hI2599 hΓ2600 => ?_
-    exact C__eo_typeof_tuple_select (allS__eo_typeof_tuple_select kn) hI2599 hΓ2600 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2599 σ2600 hI2601 hΓ2602 => ?_
+    refine Sim.step hΓ2602 (C__eo_typeof ih.s__eo_typeof hI2601 hΓ2602 (.tail _ (.head _))) fun kt2603 σ2604 hI2605 hΓ2606 => ?_
+    exact C__eo_typeof_tuple_select (allS__eo_typeof_tuple_select kn) hI2605 hΓ2606 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg177 := m__eo_typeof_177_none hI hm177
   refine kcase_sim (fun v hm178 => ?_) (fun hm178 => ?_)
   · obtain ⟨__eo_x1, __eo_x2, __eo_x3⟩ := v
@@ -88977,34 +88993,34 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x3 (Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ)))
     try dsimp only
     rw [d1, __eo_typeof.eq_178]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2615 σ2616 hI2617 hΓ2618 => ?_
-    refine Sim.step hΓ2618 (C__eo_typeof ih.s__eo_typeof hI2617 hΓ2618 (.tail _ (.tail _ (.head _)))) fun kt2619 σ2620 hI2621 hΓ2622 => ?_
-    refine Sim.step hΓ2622 (C__eo_typeof ih.s__eo_typeof hI2621 hΓ2622 (.tail _ (.tail _ (.head _)))) fun kt2623 σ2624 hI2625 hΓ2626 => ?_
-    exact C__eo_typeof_tuple_update (allS__eo_typeof_tuple_update kn) hI2625 hΓ2626 (.tail _ (.tail _ (.head _))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.tail _ (.head _)))) fun kt2621 σ2622 hI2623 hΓ2624 => ?_
+    refine Sim.step hΓ2624 (C__eo_typeof ih.s__eo_typeof hI2623 hΓ2624 (.tail _ (.tail _ (.head _)))) fun kt2625 σ2626 hI2627 hΓ2628 => ?_
+    refine Sim.step hΓ2628 (C__eo_typeof ih.s__eo_typeof hI2627 hΓ2628 (.tail _ (.tail _ (.head _)))) fun kt2629 σ2630 hI2631 hΓ2632 => ?_
+    exact C__eo_typeof_tuple_update (allS__eo_typeof_tuple_update kn) hI2631 hΓ2632 (.tail _ (.tail _ (.head _))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.head _)) (.head _)
   have kneg178 := m__eo_typeof_178_none hI hm178
   refine kcase_sim (fun __eo_x1 hm179 => ?_) (fun hm179 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_179_some hI h1 hm179
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_179]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2632 σ2633 hI2634 hΓ2635 => ?_
-    exact C__eo_typeof_Seq (allS__eo_typeof_Seq kn) hI2634 hΓ2635 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2638 σ2639 hI2640 hΓ2641 => ?_
+    exact C__eo_typeof_Seq (allS__eo_typeof_Seq kn) hI2640 hΓ2641 (.head _)
   have kneg179 := m__eo_typeof_179_none hI hm179
   refine kcase_sim (fun __eo_x1 hm180 => ?_) (fun hm180 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_180_some hI h1 hm180
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_180]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2640 σ2641 hI2642 hΓ2643 => ?_
-    exact C__eo_typeof_set_empty (allS__eo_typeof_set_empty kn) hI2642 hΓ2643 (.head _) (.tail _ (.head _))
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2646 σ2647 hI2648 hΓ2649 => ?_
+    exact C__eo_typeof_set_empty (allS__eo_typeof_set_empty kn) hI2648 hΓ2649 (.head _) (.tail _ (.head _))
   have kneg180 := m__eo_typeof_180_none hI hm180
   refine kcase_sim (fun __eo_x1 hm181 => ?_) (fun hm181 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_181_some hI h1 hm181
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_181]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2649 σ2650 hI2651 hΓ2652 => ?_
-    exact C__eo_typeof_set_singleton (allS__eo_typeof_set_singleton kn) hI2651 hΓ2652 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2655 σ2656 hI2657 hΓ2658 => ?_
+    exact C__eo_typeof_set_singleton (allS__eo_typeof_set_singleton kn) hI2657 hΓ2658 (.head _)
   have kneg181 := m__eo_typeof_181_none hI hm181
   refine kcase_sim (fun v hm182 => ?_) (fun hm182 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89012,9 +89028,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_182]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2663 σ2664 hI2665 hΓ2666 => ?_
-    refine Sim.step hΓ2666 (C__eo_typeof ih.s__eo_typeof hI2665 hΓ2666 (.tail _ (.head _))) fun kt2667 σ2668 hI2669 hΓ2670 => ?_
-    exact C__eo_typeof_set_union (allS__eo_typeof_set_union kn) hI2669 hΓ2670 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2669 σ2670 hI2671 hΓ2672 => ?_
+    refine Sim.step hΓ2672 (C__eo_typeof ih.s__eo_typeof hI2671 hΓ2672 (.tail _ (.head _))) fun kt2673 σ2674 hI2675 hΓ2676 => ?_
+    exact C__eo_typeof_set_union (allS__eo_typeof_set_union kn) hI2675 hΓ2676 (.tail _ (.head _)) (.head _)
   have kneg182 := m__eo_typeof_182_none hI hm182
   refine kcase_sim (fun v hm183 => ?_) (fun hm183 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89022,9 +89038,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_183]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2681 σ2682 hI2683 hΓ2684 => ?_
-    refine Sim.step hΓ2684 (C__eo_typeof ih.s__eo_typeof hI2683 hΓ2684 (.tail _ (.head _))) fun kt2685 σ2686 hI2687 hΓ2688 => ?_
-    exact C__eo_typeof_set_union (allS__eo_typeof_set_union kn) hI2687 hΓ2688 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2687 σ2688 hI2689 hΓ2690 => ?_
+    refine Sim.step hΓ2690 (C__eo_typeof ih.s__eo_typeof hI2689 hΓ2690 (.tail _ (.head _))) fun kt2691 σ2692 hI2693 hΓ2694 => ?_
+    exact C__eo_typeof_set_union (allS__eo_typeof_set_union kn) hI2693 hΓ2694 (.tail _ (.head _)) (.head _)
   have kneg183 := m__eo_typeof_183_none hI hm183
   refine kcase_sim (fun v hm184 => ?_) (fun hm184 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89032,9 +89048,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_184]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2699 σ2700 hI2701 hΓ2702 => ?_
-    refine Sim.step hΓ2702 (C__eo_typeof ih.s__eo_typeof hI2701 hΓ2702 (.tail _ (.head _))) fun kt2703 σ2704 hI2705 hΓ2706 => ?_
-    exact C__eo_typeof_set_union (allS__eo_typeof_set_union kn) hI2705 hΓ2706 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2705 σ2706 hI2707 hΓ2708 => ?_
+    refine Sim.step hΓ2708 (C__eo_typeof ih.s__eo_typeof hI2707 hΓ2708 (.tail _ (.head _))) fun kt2709 σ2710 hI2711 hΓ2712 => ?_
+    exact C__eo_typeof_set_union (allS__eo_typeof_set_union kn) hI2711 hΓ2712 (.tail _ (.head _)) (.head _)
   have kneg184 := m__eo_typeof_184_none hI hm184
   refine kcase_sim (fun v hm185 => ?_) (fun hm185 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89042,9 +89058,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_185]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2717 σ2718 hI2719 hΓ2720 => ?_
-    refine Sim.step hΓ2720 (C__eo_typeof ih.s__eo_typeof hI2719 hΓ2720 (.tail _ (.head _))) fun kt2721 σ2722 hI2723 hΓ2724 => ?_
-    exact C__eo_typeof_set_member (allS__eo_typeof_set_member kn) hI2723 hΓ2724 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2723 σ2724 hI2725 hΓ2726 => ?_
+    refine Sim.step hΓ2726 (C__eo_typeof ih.s__eo_typeof hI2725 hΓ2726 (.tail _ (.head _))) fun kt2727 σ2728 hI2729 hΓ2730 => ?_
+    exact C__eo_typeof_set_member (allS__eo_typeof_set_member kn) hI2729 hΓ2730 (.tail _ (.head _)) (.head _)
   have kneg185 := m__eo_typeof_185_none hI hm185
   refine kcase_sim (fun v hm186 => ?_) (fun hm186 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89052,33 +89068,33 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_186]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2735 σ2736 hI2737 hΓ2738 => ?_
-    refine Sim.step hΓ2738 (C__eo_typeof ih.s__eo_typeof hI2737 hΓ2738 (.tail _ (.head _))) fun kt2739 σ2740 hI2741 hΓ2742 => ?_
-    exact C__eo_typeof_set_subset (allS__eo_typeof_set_subset kn) hI2741 hΓ2742 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2741 σ2742 hI2743 hΓ2744 => ?_
+    refine Sim.step hΓ2744 (C__eo_typeof ih.s__eo_typeof hI2743 hΓ2744 (.tail _ (.head _))) fun kt2745 σ2746 hI2747 hΓ2748 => ?_
+    exact C__eo_typeof_set_subset (allS__eo_typeof_set_subset kn) hI2747 hΓ2748 (.tail _ (.head _)) (.head _)
   have kneg186 := m__eo_typeof_186_none hI hm186
   refine kcase_sim (fun __eo_x1 hm187 => ?_) (fun hm187 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_187_some hI h1 hm187
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_187]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2748 σ2749 hI2750 hΓ2751 => ?_
-    exact C__eo_typeof_set_choose (allS__eo_typeof_set_choose kn) hI2750 hΓ2751 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2754 σ2755 hI2756 hΓ2757 => ?_
+    exact C__eo_typeof_set_choose (allS__eo_typeof_set_choose kn) hI2756 hΓ2757 (.head _)
   have kneg187 := m__eo_typeof_187_none hI hm187
   refine kcase_sim (fun __eo_x1 hm188 => ?_) (fun hm188 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_188_some hI h1 hm188
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_188]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2757 σ2758 hI2759 hΓ2760 => ?_
-    exact C__eo_typeof_set_is_empty (allS__eo_typeof_set_is_empty kn) hI2759 hΓ2760 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2763 σ2764 hI2765 hΓ2766 => ?_
+    exact C__eo_typeof_set_is_empty (allS__eo_typeof_set_is_empty kn) hI2765 hΓ2766 (.head _)
   have kneg188 := m__eo_typeof_188_none hI hm188
   refine kcase_sim (fun __eo_x1 hm189 => ?_) (fun hm189 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_189_some hI h1 hm189
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_189]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2766 σ2767 hI2768 hΓ2769 => ?_
-    exact C__eo_typeof_set_is_empty (allS__eo_typeof_set_is_empty kn) hI2768 hΓ2769 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2772 σ2773 hI2774 hΓ2775 => ?_
+    exact C__eo_typeof_set_is_empty (allS__eo_typeof_set_is_empty kn) hI2774 hΓ2775 (.head _)
   have kneg189 := m__eo_typeof_189_none hI hm189
   refine kcase_sim (fun v hm190 => ?_) (fun hm190 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89086,9 +89102,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_190]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2780 σ2781 hI2782 hΓ2783 => ?_
-    refine Sim.step hΓ2783 (C__eo_typeof ih.s__eo_typeof hI2782 hΓ2783 (.tail _ (.head _))) fun kt2784 σ2785 hI2786 hΓ2787 => ?_
-    exact C__eo_typeof_set_insert (allS__eo_typeof_set_insert kn) hI2786 hΓ2787 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2786 σ2787 hI2788 hΓ2789 => ?_
+    refine Sim.step hΓ2789 (C__eo_typeof ih.s__eo_typeof hI2788 hΓ2789 (.tail _ (.head _))) fun kt2790 σ2791 hI2792 hΓ2793 => ?_
+    exact C__eo_typeof_set_insert (allS__eo_typeof_set_insert kn) hI2792 hΓ2793 (.tail _ (.head _)) (.head _)
   have kneg190 := m__eo_typeof_190_none hI hm190
   refine kcase_sim (fun v hm191 => ?_) (fun hm191 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89096,9 +89112,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_191]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2798 σ2799 hI2800 hΓ2801 => ?_
-    refine Sim.step hΓ2801 (C__eo_typeof ih.s__eo_typeof hI2800 hΓ2801 (.tail _ (.head _))) fun kt2802 σ2803 hI2804 hΓ2805 => ?_
-    exact C__eo_typeof__at_sets_deq_diff (allS__eo_typeof__at_sets_deq_diff kn) hI2804 hΓ2805 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2804 σ2805 hI2806 hΓ2807 => ?_
+    refine Sim.step hΓ2807 (C__eo_typeof ih.s__eo_typeof hI2806 hΓ2807 (.tail _ (.head _))) fun kt2808 σ2809 hI2810 hΓ2811 => ?_
+    exact C__eo_typeof__at_sets_deq_diff (allS__eo_typeof__at_sets_deq_diff kn) hI2810 hΓ2811 (.tail _ (.head _)) (.head _)
   have kneg191 := m__eo_typeof_191_none hI hm191
   refine kcase_sim (fun v hm192 => ?_) (fun hm192 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89106,9 +89122,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_192]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2816 σ2817 hI2818 hΓ2819 => ?_
-    refine Sim.step hΓ2819 (C__eo_typeof ih.s__eo_typeof hI2818 hΓ2819 (.tail _ (.head _))) fun kt2820 σ2821 hI2822 hΓ2823 => ?_
-    exact C__eo_typeof_qdiv (allS__eo_typeof_qdiv kn) hI2822 hΓ2823 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2822 σ2823 hI2824 hΓ2825 => ?_
+    refine Sim.step hΓ2825 (C__eo_typeof ih.s__eo_typeof hI2824 hΓ2825 (.tail _ (.head _))) fun kt2826 σ2827 hI2828 hΓ2829 => ?_
+    exact C__eo_typeof_qdiv (allS__eo_typeof_qdiv kn) hI2828 hΓ2829 (.tail _ (.head _)) (.head _)
   have kneg192 := m__eo_typeof_192_none hI hm192
   refine kcase_sim (fun v hm193 => ?_) (fun hm193 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89116,17 +89132,17 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_193]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2834 σ2835 hI2836 hΓ2837 => ?_
-    refine Sim.step hΓ2837 (C__eo_typeof ih.s__eo_typeof hI2836 hΓ2837 (.tail _ (.head _))) fun kt2838 σ2839 hI2840 hΓ2841 => ?_
-    exact C__eo_typeof_qdiv (allS__eo_typeof_qdiv kn) hI2840 hΓ2841 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2840 σ2841 hI2842 hΓ2843 => ?_
+    refine Sim.step hΓ2843 (C__eo_typeof ih.s__eo_typeof hI2842 hΓ2843 (.tail _ (.head _))) fun kt2844 σ2845 hI2846 hΓ2847 => ?_
+    exact C__eo_typeof_qdiv (allS__eo_typeof_qdiv kn) hI2846 hΓ2847 (.tail _ (.head _)) (.head _)
   have kneg193 := m__eo_typeof_193_none hI hm193
   refine kcase_sim (fun __eo_x1 hm194 => ?_) (fun hm194 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_194_some hI h1 hm194
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_194]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2847 σ2848 hI2849 hΓ2850 => ?_
-    exact C__eo_typeof__at_div_by_zero (allS__eo_typeof__at_div_by_zero kn) hI2849 hΓ2850 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2853 σ2854 hI2855 hΓ2856 => ?_
+    exact C__eo_typeof__at_div_by_zero (allS__eo_typeof__at_div_by_zero kn) hI2855 hΓ2856 (.head _)
   have kneg194 := m__eo_typeof_194_none hI hm194
   refine kcase_sim (fun _ hm195 => ?_) (fun hm195 => ?_)
   · have d1 := m__eo_typeof_195_some hI h1 hm195
@@ -89140,9 +89156,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_196]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2861 σ2862 hI2863 hΓ2864 => ?_
-    refine Sim.step hΓ2864 (C__eo_typeof ih.s__eo_typeof hI2863 hΓ2864 (.tail _ (.head _))) fun kt2865 σ2866 hI2867 hΓ2868 => ?_
-    exact C__eo_typeof__at__at_mon (allS__eo_typeof__at__at_mon kn) hI2867 hΓ2868 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2867 σ2868 hI2869 hΓ2870 => ?_
+    refine Sim.step hΓ2870 (C__eo_typeof ih.s__eo_typeof hI2869 hΓ2870 (.tail _ (.head _))) fun kt2871 σ2872 hI2873 hΓ2874 => ?_
+    exact C__eo_typeof__at__at_mon (allS__eo_typeof__at__at_mon kn) hI2873 hΓ2874 (.tail _ (.head _)) (.head _)
   have kneg196 := m__eo_typeof_196_none hI hm196
   refine kcase_sim (fun _ hm197 => ?_) (fun hm197 => ?_)
   · have d1 := m__eo_typeof_197_some hI h1 hm197
@@ -89162,9 +89178,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_199]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2879 σ2880 hI2881 hΓ2882 => ?_
-    refine Sim.step hΓ2882 (C__eo_typeof ih.s__eo_typeof hI2881 hΓ2882 (.tail _ (.head _))) fun kt2883 σ2884 hI2885 hΓ2886 => ?_
-    exact C__eo_typeof__at__at_poly (allS__eo_typeof__at__at_poly kn) hI2885 hΓ2886 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2885 σ2886 hI2887 hΓ2888 => ?_
+    refine Sim.step hΓ2888 (C__eo_typeof ih.s__eo_typeof hI2887 hΓ2888 (.tail _ (.head _))) fun kt2889 σ2890 hI2891 hΓ2892 => ?_
+    exact C__eo_typeof__at__at_poly (allS__eo_typeof__at__at_poly kn) hI2891 hΓ2892 (.tail _ (.head _)) (.head _)
   have kneg199 := m__eo_typeof_199_none hI hm199
   refine kcase_sim (fun v hm200 => ?_) (fun hm200 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89172,9 +89188,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_200]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2897 σ2898 hI2899 hΓ2900 => ?_
-    refine Sim.step hΓ2900 (C__eo_typeof ih.s__eo_typeof hI2899 hΓ2900 (.tail _ (.head _))) fun kt2901 σ2902 hI2903 hΓ2904 => ?_
-    exact C__eo_typeof_forall (allS__eo_typeof_forall kn) hI2903 hΓ2904 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2903 σ2904 hI2905 hΓ2906 => ?_
+    refine Sim.step hΓ2906 (C__eo_typeof ih.s__eo_typeof hI2905 hΓ2906 (.tail _ (.head _))) fun kt2907 σ2908 hI2909 hΓ2910 => ?_
+    exact C__eo_typeof_forall (allS__eo_typeof_forall kn) hI2909 hΓ2910 (.tail _ (.head _)) (.head _)
   have kneg200 := m__eo_typeof_200_none hI hm200
   refine kcase_sim (fun v hm201 => ?_) (fun hm201 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89182,9 +89198,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_201]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2915 σ2916 hI2917 hΓ2918 => ?_
-    refine Sim.step hΓ2918 (C__eo_typeof ih.s__eo_typeof hI2917 hΓ2918 (.tail _ (.head _))) fun kt2919 σ2920 hI2921 hΓ2922 => ?_
-    exact C__eo_typeof_forall (allS__eo_typeof_forall kn) hI2921 hΓ2922 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2921 σ2922 hI2923 hΓ2924 => ?_
+    refine Sim.step hΓ2924 (C__eo_typeof ih.s__eo_typeof hI2923 hΓ2924 (.tail _ (.head _))) fun kt2925 σ2926 hI2927 hΓ2928 => ?_
+    exact C__eo_typeof_forall (allS__eo_typeof_forall kn) hI2927 hΓ2928 (.tail _ (.head _)) (.head _)
   have kneg201 := m__eo_typeof_201_none hI hm201
   refine kcase_sim (fun v hm202 => ?_) (fun hm202 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89192,9 +89208,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_202]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2929 σ2930 hI2931 hΓ2932 => ?_
-    refine Sim.step hΓ2932 (C__eo_typeof ih.s__eo_typeof hI2931 hΓ2932 (.tail _ (.head _))) fun kt2933 σ2934 hI2935 hΓ2936 => ?_
-    exact C__eo_typeof__at_quantifiers_skolemize (allS__eo_typeof__at_quantifiers_skolemize kn) hI2935 hΓ2936 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _) (.tail _ (.tail _ (.head _)))
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2935 σ2936 hI2937 hΓ2938 => ?_
+    refine Sim.step hΓ2938 (C__eo_typeof ih.s__eo_typeof hI2937 hΓ2938 (.tail _ (.head _))) fun kt2939 σ2940 hI2941 hΓ2942 => ?_
+    exact C__eo_typeof__at_quantifiers_skolemize (allS__eo_typeof__at_quantifiers_skolemize kn) hI2941 hΓ2942 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _) (.tail _ (.tail _ (.head _)))
   have kneg202 := m__eo_typeof_202_none hI hm202
   refine kcase_sim (fun v hm203 => ?_) (fun hm203 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89202,25 +89218,25 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_203]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2946 σ2947 hI2948 hΓ2949 => ?_
-    refine Sim.step hΓ2949 (C__eo_typeof ih.s__eo_typeof hI2948 hΓ2949 (.tail _ (.head _))) fun kt2950 σ2951 hI2952 hΓ2953 => ?_
-    exact C__eo_typeof_int_to_bv (allS__eo_typeof_int_to_bv kn) hI2952 hΓ2953 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2952 σ2953 hI2954 hΓ2955 => ?_
+    refine Sim.step hΓ2955 (C__eo_typeof ih.s__eo_typeof hI2954 hΓ2955 (.tail _ (.head _))) fun kt2956 σ2957 hI2958 hΓ2959 => ?_
+    exact C__eo_typeof_int_to_bv (allS__eo_typeof_int_to_bv kn) hI2958 hΓ2959 (.tail _ (.head _)) (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)
   have kneg203 := m__eo_typeof_203_none hI hm203
   refine kcase_sim (fun __eo_x1 hm204 => ?_) (fun hm204 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_204_some hI h1 hm204
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_204]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2959 σ2960 hI2961 hΓ2962 => ?_
-    exact C__eo_typeof__at_bvsize (allS__eo_typeof__at_bvsize kn) hI2961 hΓ2962 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2965 σ2966 hI2967 hΓ2968 => ?_
+    exact C__eo_typeof__at_bvsize (allS__eo_typeof__at_bvsize kn) hI2967 hΓ2968 (.head _)
   have kneg204 := m__eo_typeof_204_none hI hm204
   refine kcase_sim (fun __eo_x1 hm205 => ?_) (fun hm205 => ?_)
   · obtain ⟨hb___eo_x1, d1⟩ := m__eo_typeof_205_some hI h1 hm205
     have hΓb := Ctx.arg hb___eo_x1 (hΓ)
     try dsimp only
     rw [d1, __eo_typeof.eq_205]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2968 σ2969 hI2970 hΓ2971 => ?_
-    exact C__eo_typeof__at_bvsize (allS__eo_typeof__at_bvsize kn) hI2970 hΓ2971 (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.head _)) fun kt2974 σ2975 hI2976 hΓ2977 => ?_
+    exact C__eo_typeof__at_bvsize (allS__eo_typeof__at_bvsize kn) hI2976 hΓ2977 (.head _)
   have kneg205 := m__eo_typeof_205_none hI hm205
   refine kcase_sim (fun v hm206 => ?_) (fun hm206 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89228,9 +89244,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_206]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2982 σ2983 hI2984 hΓ2985 => ?_
-    refine Sim.step hΓ2985 (C__eo_typeof ih.s__eo_typeof hI2984 hΓ2985 (.tail _ (.head _))) fun kt2986 σ2987 hI2988 hΓ2989 => ?_
-    exact C__eo_typeof__at__at_aci_sorted (allS__eo_typeof__at__at_aci_sorted kn) hI2988 hΓ2989 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2988 σ2989 hI2990 hΓ2991 => ?_
+    refine Sim.step hΓ2991 (C__eo_typeof ih.s__eo_typeof hI2990 hΓ2991 (.tail _ (.head _))) fun kt2992 σ2993 hI2994 hΓ2995 => ?_
+    exact C__eo_typeof__at__at_aci_sorted (allS__eo_typeof__at__at_aci_sorted kn) hI2994 hΓ2995 (.tail _ (.head _)) (.head _)
   have kneg206 := m__eo_typeof_206_none hI hm206
   refine kcase_sim (fun v hm207 => ?_) (fun hm207 => ?_)
   · obtain ⟨__eo_x1, __eo_x2⟩ := v
@@ -89238,9 +89254,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have hΓb := Ctx.arg hb___eo_x2 (Ctx.arg hb___eo_x1 (hΓ))
     try dsimp only
     rw [d1, __eo_typeof.eq_207]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt2996 σ2997 hI2998 hΓ2999 => ?_
-    refine Sim.step hΓ2999 (C__eo_typeof ih.s__eo_typeof hI2998 hΓ2999 (.tail _ (.head _))) fun kt3000 σ3001 hI3002 hΓ3003 => ?_
-    exact C__eo_typeof__at_const (allS__eo_typeof__at_const kn) hI3002 hΓ3003 (.tail _ (.head _)) (.head _) (.tail _ (.tail _ (.head _)))
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt3002 σ3003 hI3004 hΓ3005 => ?_
+    refine Sim.step hΓ3005 (C__eo_typeof ih.s__eo_typeof hI3004 hΓ3005 (.tail _ (.head _))) fun kt3006 σ3007 hI3008 hΓ3009 => ?_
+    exact C__eo_typeof__at_const (allS__eo_typeof__at_const kn) hI3008 hΓ3009 (.tail _ (.head _)) (.head _) (.tail _ (.tail _ (.head _)))
   have kneg207 := m__eo_typeof_207_none hI hm207
   refine kcase_sim (fun v hm208 => ?_) (fun hm208 => ?_)
   · obtain ⟨__eo_f, __eo_x⟩ := v
@@ -89422,9 +89438,9 @@ theorem step__eo_typeof {kn : Nat} (ih : Spec178 kn) : S__eo_typeof (kn + 1) := 
     have o205 : (σ.decode __eo_f) = (Term.UOp UserOp.sbv_to_int) → False := fun e1 => kneg205 (σ.decode __eo_x) (by simp only [d1, e1])
     have o206 : ∀ (q___eo_x1 : Term), (σ.decode __eo_f) = (Term.Apply (Term.UOp UserOp._at__at_aci_sorted) q___eo_x1) → False := fun q___eo_x1 e1 => kneg206 q___eo_x1 (σ.decode __eo_x) (by simp only [d1, e1])
     rw [d1, __eo_typeof.eq_208]; kside
-    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt3008 σ3009 hI3010 hΓ3011 => ?_
-    refine Sim.step hΓ3011 (C__eo_typeof ih.s__eo_typeof hI3010 hΓ3011 (.tail _ (.head _))) fun kt3012 σ3013 hI3014 hΓ3015 => ?_
-    exact C__eo_typeof_apply (allS__eo_typeof_apply kn) hI3014 hΓ3015 (.tail _ (.head _)) (.head _)
+    refine Sim.step hΓb (C__eo_typeof ih.s__eo_typeof hI hΓb (.tail _ (.head _))) fun kt3014 σ3015 hI3016 hΓ3017 => ?_
+    refine Sim.step hΓ3017 (C__eo_typeof ih.s__eo_typeof hI3016 hΓ3017 (.tail _ (.head _))) fun kt3018 σ3019 hI3020 hΓ3021 => ?_
+    exact C__eo_typeof_apply (allS__eo_typeof_apply kn) hI3020 hΓ3021 (.tail _ (.head _)) (.head _)
   have kneg208 := m__eo_typeof_208_none hI hm208
   have o1 : ∀ (q_b : native_Bool), (σ.decode arg1) = (Term.Boolean q_b) → False := fun q_b e1 => kneg1 q_b (by simp only [e1])
   have o2 : ∀ (q_n : native_Int), (σ.decode arg1) = (Term.Numeral q_n) → False := fun q_n e1 => kneg2 q_n (by simp only [e1])

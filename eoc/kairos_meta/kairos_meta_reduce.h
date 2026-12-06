@@ -50,6 +50,9 @@ class KairosMetaReduce : public MetaReducePlugin
     /** A checker state (KState) or argument list (KArgList). */
     STATE,
     ARGS,
+    /** A datatype declaration (KDecl) or datatype (KDt): ids in Kairos, read
+     * as Logos's values (`KDecl.dec`, `KDt.dec`). */
+    DECL,
     OTHER
   };
   struct ArgInfo

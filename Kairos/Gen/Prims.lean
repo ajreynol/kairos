@@ -78,7 +78,7 @@ open Eo Store SmtEval
 @[inline] def mk_Var (f1 : Id) (f2 : Id) : K Id :=
   if f1 = 0 ∨ f2 = 0 then pure 0 else intern (.Var f1 f2)
 
-@[inline] def Store.m_DatatypeType {α : Type} (σ : Store) (x : Id) (k : native_String → DatatypeDecl → Option α) : Option α :=
+@[inline] def Store.m_DatatypeType {α : Type} (σ : Store) (x : Id) (k : native_String → KDecl → Option α) : Option α :=
   match σ.view x with
   | .DatatypeType f1 f2 => k f1 f2
   | _ => none
@@ -93,12 +93,12 @@ open Eo Store SmtEval
   | .DtcAppType f1 f2 => k f1 f2
   | _ => none
 
-@[inline] def Store.m_DtCons {α : Type} (σ : Store) (x : Id) (k : native_String → DatatypeDecl → native_Nat → Option α) : Option α :=
+@[inline] def Store.m_DtCons {α : Type} (σ : Store) (x : Id) (k : native_String → KDecl → native_Nat → Option α) : Option α :=
   match σ.view x with
   | .DtCons f1 f2 f3 => k f1 f2 f3
   | _ => none
 
-@[inline] def Store.m_DtSel {α : Type} (σ : Store) (x : Id) (k : native_String → DatatypeDecl → native_Nat → native_Nat → Option α) : Option α :=
+@[inline] def Store.m_DtSel {α : Type} (σ : Store) (x : Id) (k : native_String → KDecl → native_Nat → native_Nat → Option α) : Option α :=
   match σ.view x with
   | .DtSel f1 f2 f3 f4 => k f1 f2 f3 f4
   | _ => none

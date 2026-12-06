@@ -42,6 +42,9 @@ namespace Node
   | .Var a b => do pure (.Var (← f a) (← f b))
   | .DtcAppType a b => do pure (.DtcAppType (← f a) (← f b))
   | .UConst i a => do pure (.UConst i (← f a))
+  | .DatatypeType s dd => do pure (.DatatypeType s (← dd.mapIds? f))
+  | .DtCons s dd i => do pure (.DtCons s (← dd.mapIds? f) i)
+  | .DtSel s dd i j => do pure (.DtSel s (← dd.mapIds? f) i j)
   | n => some n
 
 end Node

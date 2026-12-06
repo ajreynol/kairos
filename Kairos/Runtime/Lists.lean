@@ -549,20 +549,20 @@ def cmpId (σ : Store) (a b : Id) : Ordering :=
     | r => r
   | .DatatypeType s d, .DatatypeType s' d' =>
     match stringCmp s s' with
-    | .eq => datatypeDeclCmp d d'
+    | .eq => KDecl.cmp (fun x y => if _h : x < a then cmpId σ x y else .eq) d d'
     | r => r
   | .DatatypeTypeRef s, .DatatypeTypeRef s' => stringCmp s s'
   | .DtCons s d i, .DtCons s' d' i' =>
     match stringCmp s s' with
     | .eq =>
-      match datatypeDeclCmp d d' with
+      match KDecl.cmp (fun x y => if _h : x < a then cmpId σ x y else .eq) d d' with
       | .eq => natCmp i i'
       | r => r
     | r => r
   | .DtSel s d i j, .DtSel s' d' i' j' =>
     match stringCmp s s' with
     | .eq =>
-      match datatypeDeclCmp d d' with
+      match KDecl.cmp (fun x y => if _h : x < a then cmpId σ x y else .eq) d d' with
       | .eq =>
         match natCmp i i' with
         | .eq => natCmp j j'
