@@ -23,7 +23,8 @@ was). The run:
      modulo the header and module name install-sig.sh adds, so the final
      signature Kairos compiles is the one Logos's checker was compiled from;
   3. runs kairos-eoc on Cpc's final signature and installs Kairos/Gen/ (code)
-     and verification/KairosVerification/Gen/ (its proofs).
+     and verification/KairosVerification/Gen/ (its proofs), then updates the
+     counts README.md and docs/vision.md quote (scripts/doc-counts.py).
 
 Options:
   --check          write nothing; exit 1 if Kairos/Gen/ is not what is generated
@@ -161,3 +162,5 @@ for t in "${TREES[@]}"; do
   cp -r "${OUT}/kairos/${t}" "${repo_root}/${t}"
   echo "==> Installed ${t}/"
 done
+# The counts README.md and docs/ quote from the manifest
+python3 "${repo_root}/scripts/doc-counts.py"

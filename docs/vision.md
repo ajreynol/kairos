@@ -162,6 +162,11 @@ We follow Pathos's `compare-logos` setup so the numbers compare: the
 caps and timeouts, and one process at a time. Rows: Kairos, Kairos with
 caching off, Logos, Pathos, Ethos.
 
+Each measurement is committed under `bench/<date>/` with its corpus list,
+revisions and machine. The first is
+[bench/2026-12-06](../bench/2026-12-06/README.md): Kairos, Logos and Ethos
+on 467 cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
+
 | Axis | Metrics |
 | --- | --- |
 | Speed | correct / incorrect / error / timeout; time on the proofs every checker decided; time on all proofs; peak memory; startup time on a trivial proof |
@@ -192,11 +197,13 @@ caching off, Logos, Pathos, Ethos.
    CpcMini with generated lemmas. This is the direct counterpart of Pathos's
    pilot, where they proved four programs by hand.
 3. **All of CPC, executable.** *(in part: the whole checker is generated,
-   with 18 programs still lifted to Logos's own functions. Remaining: the
-   parser, the CLI, and the first measurements against Logos and Pathos.)*
+   with no program lifted to Logos's own functions, and the `kairos`
+   executable reads proofs with Logos's parser. Measured against Logos and
+   Ethos in [bench/2026-12-06](../bench/2026-12-06/README.md). Remaining:
+   Pathos's row, in its harness.)*
    Generate the whole checker, plus the parser and the CLI.
 4. **All of CPC, proven.** *(done for the checker: `kairos_refines_logos`
-   for all 616 rules, with Lean's standard axioms only.)* Every simulation
+   for all 630 rules, with Lean's standard axioms only.)* Every simulation
    lemma generated and closed, and the top theorem with Logos's axioms only.
 5. **Telos oracle.** The library API and the interning boundary for Telos
    nodes, measured on Telos workloads.
@@ -205,10 +212,12 @@ caching off, Logos, Pathos, Ethos.
 
 - **Lean runtime cost.** How close can threaded, uniquely referenced
   `Array`/`HashMap` state get to the Rust arena? The milestone 2a prototype
-  measured intern plus cached recursion ([design.md](design.md)); the
-  current checker is not measured yet.
+  measured intern plus cached recursion ([design.md](design.md)). The
+  current checker is about as fast as Ethos, the C++ reference checker, on
+  [one corpus](../bench/2026-12-06/README.md); Pathos is not measured beside it yet.
 - **Parser.** Write our own, reading straight into the store with a proven
-  agreement with Logos's parser, or keep it outside the theorem?
+  agreement with Logos's parser, or keep it outside the theorem? For now,
+  `kairos` uses Logos's parser, outside the theorem.
 - **Cache across calls.** For Telos, does one long-lived store across many
   oracle calls stay within memory, and what eviction policy keeps refinement
   intact?

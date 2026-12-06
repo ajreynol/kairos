@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Run a kairos binary over a corpus of .cpc proofs and record each result.
+"""Run a checker over a corpus of .cpc proofs and record each result.
 
-    scripts/bench.py --kairos BIN --out results.tsv [--jobs N] [--timeout S]
-                     [--mem-gb G] [--repeat R] [--only names.txt] DIR...
+    scripts/bench.py (--kairos BIN | --cmd 'CMD ARG...') --out results.tsv
+                     [--jobs N] [--timeout S] [--mem-gb G] [--repeat R]
+                     [--only names.txt] DIR...
+
+--kairos runs `BIN --time proof`. --cmd runs any other checker, Logos's
+`logos` or Ethos for instance, as `CMD ARG... proof`; its phase times are -1.
 
 For each proof, results.tsv gets one row with these columns:
 
 - name;
-- verdict: the stdout of kairos, or timeout, oom or crash;
+- verdict: the checker's stdout (its last line), or timeout, oom or crash;
 - exit code;
 - wall seconds;
 - peak RSS in MB;
-- parse, check and translation times in ms, from `kairos --time`.
+- parse, check and translation times in ms, from `kairos --time` (-1 if
+  not reported).
 
 With --repeat R, each proof is run R times. Every column then comes from the
 run with the median wall time, which reduces noise.
@@ -19,7 +24,7 @@ run with the median wall time, which reduces noise.
 The memory cap (--mem-gb) is on resident memory, polled every 50 ms: a cap on
 address space (RLIMIT_AS) stops Lean's allocator well below the real use.
 """
-import argparse, os, re, subprocess, sys, time
+import argparse, os, re, shlex, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
 PHASES = {"parse": re.compile(r"^parse:\s+([\d.]+) ms", re.M),
@@ -38,11 +43,11 @@ def rss_kb(pid):
     return 0
 
 
-def once(kairos, path, timeout, mem_gb):
-    """Run kairos on one proof. Memory is capped on resident size (polled), not
+def once(argv, path, timeout, mem_gb):
+    """Run the checker on one proof. Memory is capped on resident size (polled), not
     on address space: Lean's allocator reserves far more than it touches."""
     t0 = time.time()
-    p = subprocess.Popen([kairos, "--time", path], stdout=subprocess.PIPE,
+    p = subprocess.Popen(argv + [path], stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE)
     out_chunks, err_chunks = [], []
     import threading
@@ -63,7 +68,8 @@ def once(kairos, path, timeout, mem_gb):
             p.kill(); killed = "timeout"
         elif rss_kb(p.pid) > cap:
             p.kill(); killed = "oom"
-        time.sleep(0.05)
+        # poll finely at first, so short runs are not rounded up to 50 ms
+        time.sleep(0.002 if time.time() - t0 < 1 else 0.05)
     for t in ts:
         t.join()
     wall = time.time() - t0
@@ -73,6 +79,7 @@ def once(kairos, path, timeout, mem_gb):
         return (killed, -1, wall, rss, {})
     err = b"".join(err_chunks).decode(errors="replace")
     out = b"".join(out_chunks).decode(errors="replace").strip()
+    out = out.splitlines()[-1].strip() if out else out
     code = p.returncode
     if not out:
         out = "oom" if "out of memory" in err.lower() else "crash"
@@ -80,15 +87,17 @@ def once(kairos, path, timeout, mem_gb):
     return (out, code, wall, rss, ph)
 
 
-def run(kairos, path, timeout, mem_gb, repeat):
-    rs = [once(kairos, path, timeout, mem_gb) for _ in range(repeat)]
+def run(argv, path, timeout, mem_gb, repeat):
+    rs = [once(argv, path, timeout, mem_gb) for _ in range(repeat)]
     rs.sort(key=lambda r: r[2])
     return rs[len(rs) // 2]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kairos", required=True)
+    who = ap.add_mutually_exclusive_group(required=True)
+    who.add_argument("--kairos", help="a kairos binary, run with --time")
+    who.add_argument("--cmd", help="another checker's command line, before the proof")
     ap.add_argument("--out", required=True)
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--timeout", type=float, default=300)
@@ -97,6 +106,7 @@ def main():
     ap.add_argument("--only")
     ap.add_argument("dirs", nargs="+")
     a = ap.parse_args()
+    argv = [a.kairos, "--time"] if a.kairos else shlex.split(a.cmd)
     files = []
     for d in a.dirs:
         for root, _, fs in os.walk(d):
@@ -109,7 +119,7 @@ def main():
     files.sort(key=lambda f: -os.path.getsize(f))
     with open(a.out, "w") as out, ThreadPoolExecutor(a.jobs) as ex:
         out.write("name\tverdict\tcode\twall\trss_mb\tparse_ms\tcheck_ms\ttrans_ms\n")
-        futs = {f: ex.submit(run, a.kairos, f, a.timeout, a.mem_gb, a.repeat) for f in files}
+        futs = {f: ex.submit(run, argv, f, a.timeout, a.mem_gb, a.repeat) for f in files}
         for i, f in enumerate(files):
             v, c, w, r, ph = futs[f].result()
             name = os.path.basename(f)[:-4]

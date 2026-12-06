@@ -47,7 +47,9 @@ and records the paths in `install/deps/eoc-env.sh`.
    the final signature would not be the one Logos's checker was compiled
    from, and the run fails;
 3. runs `kairos-eoc` on Cpc's final signature, and installs (or, under
-   `--check`, compares) `Kairos/Gen/`.
+   `--check`, compares) `Kairos/Gen/`; on install, it then updates the rule
+   and program counts `README.md` and `docs/vision.md` quote
+   (`scripts/doc-counts.py`, which CI runs with `--check`).
 
 It exits 0 when it did what it was asked (under `--check`: when `Kairos/Gen/`
 is up to date) and 1 otherwise. CI runs `--check` on every push (the
@@ -61,7 +63,8 @@ is up to date) and 1 otherwise. CI runs `--check` on every push (the
 2. `install/get-eo-compiler.sh` (Logos and Ethos at the new pin).
 3. `scripts/fork-drift.sh`: review upstream changes to the Ethos files the
    stage mirrors, port them, and update `eoc/FORK_BASE`.
-4. `install/install-cpc.sh`, then `lake build`, then commit `Kairos/Gen/`.
+4. `install/install-cpc.sh`, then `lake build`, then commit `Kairos/Gen/`
+   with the counts it updated in `README.md` and `docs/vision.md`.
 5. `scripts/get-logos-proofs.sh`, then in `verification/`, `lake build`. If Ethos changed the definition of one of
    Eunoia's builtins that Kairos has a native version of (its list operations
    or the term order, `termCmp`), this is
