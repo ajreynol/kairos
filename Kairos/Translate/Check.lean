@@ -39,6 +39,7 @@ subsingletons (a value with its proof, or a memo behind a `Squash`), as in
 `Kairos/Runtime/Share.lean`.
 -/
 import Kairos.Translate.Copies
+import Kairos.Translate.Kids
 import Cpc.Api
 
 namespace Kairos.Translate
@@ -214,14 +215,31 @@ end
 
 /-! ### Typing the inside of a translation
 
-One level of `__eo_to_smt` can build more than a node over memoized children:
-`__eo_to_smt_quantifiers_skolemize` builds, for the `n`-th skolem, a tower of
-`n` binders whose levels each hold the one below twice
-(`bind [s := choice s (exists vs G)] G`). That is a DAG of size `n` but a tree
-of size `2^n`, so it is typed node by node, children first, each shared object
-once, before the translation is (`fillY`). Only the binders and applications
-such towers are made of are entered; any other node is typed as a whole, its
-children being translations already in the memo. -/
+One level of `__eo_to_smt` can build more than a node over memoized children,
+and share its parts. `__eo_to_smt_quantifiers_skolemize` builds, for the
+`n`-th skolem, a tower of `n` binders whose levels each hold the one below
+twice (`bind [s := choice s (exists vs G)] G`); `__eo_to_smt_re_unfold_pos_component`
+uses its string three times at each of `n` levels (`str_substr`,
+`str_indexof_re_split`, `str_len`). Each is a DAG of size `n` but a tree of
+size `2^n` or `3^n`, so the translation is typed node by node, children
+first, each shared object once (`fillY`). Every node with children in
+`SmtTerm` is entered (`smtKids`, derived from `SmtTerm`); a node already in
+the memo, such as the translation of a child term, is not entered again.
+
+Entering a node costs two memo inserts, and its entry stays, so a
+translation is entered only if its new part is shared. Most translations are
+a few new nodes over memoized children: their new nodes are first counted as
+a tree, up to `freshBudget` (`freshLeft`, which allocates nothing), and if
+they fit, the translation is typed as a whole. Past the budget, the new part
+is measured (`freshSizes`, with a table freed afterwards): it is entered
+only if its tree is more than four times its number of distinct nodes. The
+measure stops after `freshDistinct` distinct nodes, so a large new part with
+no sharing among them, which some quantified proofs have (millions of
+nodes), costs little more than typing it as a whole, which it then is.
+Exponential sharing, as in the two cases above, shows within a few hundred
+distinct nodes. -/
+
+derive_kids smtKids for SmtTerm
 
 /-- Add the type of `s`, computed from `m`. -/
 @[inline] def addY (m : Memo) (s : SmtTerm) : Squash Memo :=
@@ -241,29 +259,100 @@ add its type. -/
 
 mutual
 
-/-- Type the binders and applications of `s`, children first, each shared
-object once. -/
-def fillY : SmtTerm → Squash Memo → Squash Memo
-  | s@(.bind bs b), M => nodeY s (fun M => fillY b (fillB bs M)) M
-  | s@(.choice _ _ x), M => nodeY s (fillY x) M
-  | s@(.exists _ _ x), M => nodeY s (fillY x) M
-  | s@(.forall _ _ x), M => nodeY s (fillY x) M
-  | s@(.lam _ _ x), M => nodeY s (fillY x) M
-  | s@(.not x), M => nodeY s (fillY x) M
-  | s@(.Apply f x), M => nodeY s (fun M => fillY x (fillY f M)) M
-  | _, M => M
+/-- Type the nodes of `s` that have children, children first, each shared
+object once. It recurses on fuel, as `toSmtF` does, since `smtKids` is not
+structural. -/
+def fillY : Nat → SmtTerm → Squash Memo → Squash Memo
+  | 0, _, M => M
+  | n + 1, s@(.bind bs b), M => nodeY s (fun M => fillY n b (fillB n bs M)) M
+  | n + 1, s, M =>
+    let ks := smtKids s
+    if ks.isEmpty then M else nodeY s (fun M => ks.foldl (fun M k => fillY n k M) M) M
 
 /-- `fillY` on the bound terms. -/
-def fillB : SmtBindings → Squash Memo → Squash Memo
-  | .nil, M => M
-  | .cons _ _ t bs, M => fillB bs (fillY t M)
+def fillB : Nat → SmtBindings → Squash Memo → Squash Memo
+  | _, .nil, M => M
+  | n, .cons _ _ t bs, M => fillB n bs (fillY n t M)
 
 end
+
+/-- The number of new nodes, counted as a tree, up to which a translation is
+typed as a whole. -/
+def freshBudget : Nat := 1024
+
+mutual
+
+/-- What is left of the budget `b` after counting the nodes of `s` not in `m`,
+as a tree; 0 once it is spent. -/
+def freshLeft (m : @& Memo) : Nat → Nat → SmtTerm → Squash Nat
+  | 0, _, _ => Squash.mk 0
+  | _, 0, _ => Squash.mk 0
+  | n + 1, b + 1, s =>
+    withPtrAddr s (fun a =>
+      if m.contains ⟨a, a, true⟩ then Squash.mk (b + 1)
+      else match s with
+        | .bind bs x => (freshLeftB m n b bs).lift fun b => freshLeft m n b x
+        | _ => (smtKids s).foldl (fun B k => B.lift fun b => freshLeft m n b k) (Squash.mk b))
+      (fun _ _ => Subsingleton.elim _ _)
+
+/-- `freshLeft` on the bound terms. -/
+def freshLeftB (m : @& Memo) : Nat → Nat → SmtBindings → Squash Nat
+  | _, b, .nil => Squash.mk b
+  | n, b, .cons _ _ t bs => (freshLeft m n b t).lift fun b => freshLeftB m n b bs
+
+end
+
+/-- A size larger than any we compare. -/
+def sizeCap : Nat := 2 ^ 60
+
+/-- The number of distinct new nodes after which `freshSizes` stops. -/
+def freshDistinct : Nat := 4096
+
+mutual
+
+/-- The tree size of the nodes of `s` not in `m`, at most `sizeCap`, with
+`st` recording it for each new node by address, so that each is visited
+once: the table's size is then the number of distinct new nodes. Once the
+table has `freshDistinct` entries, every further node counts 0. -/
+def freshSizes (m : @& Memo) : Nat → SmtTerm → Std.HashMap USize Nat →
+    Squash (Std.HashMap USize Nat × Nat)
+  | 0, _, st => Squash.mk (st, sizeCap)
+  | n + 1, s, st =>
+    if st.size ≥ freshDistinct then Squash.mk (st, 0) else
+    withPtrAddr s (fun a =>
+      if m.contains ⟨a, a, true⟩ then Squash.mk (st, 0)
+      else match st[a]? with
+        | some k => Squash.mk (st, k)
+        | none =>
+          let kids : Squash (Std.HashMap USize Nat × Nat) := match s with
+            | .bind bs x => (freshSizesB m n bs st).lift fun (st, k) =>
+                (freshSizes m n x st).lift fun (st, k') => Squash.mk (st, min sizeCap (k + k'))
+            | _ => (smtKids s).foldl (fun B c => B.lift fun (st, k) =>
+                (freshSizes m n c st).lift fun (st, k') => Squash.mk (st, min sizeCap (k + k')))
+                (Squash.mk (st, 0))
+          kids.lift fun (st, k) => Squash.mk (st.insert a (min sizeCap (k + 1)), min sizeCap (k + 1)))
+      (fun _ _ => Subsingleton.elim _ _)
+
+/-- `freshSizes` on the bound terms, summed. -/
+def freshSizesB (m : @& Memo) : Nat → SmtBindings → Std.HashMap USize Nat →
+    Squash (Std.HashMap USize Nat × Nat)
+  | _, .nil, st => Squash.mk (st, 0)
+  | n, .cons _ _ t bs, st => (freshSizes m n t st).lift fun (st, k) =>
+    (freshSizesB m n bs st).lift fun (st, k') => Squash.mk (st, min sizeCap (k + k'))
+
+end
+
+/-- Whether the new part of `s` is shared enough to type node by node. -/
+@[inline] def worthFilling (m : @& Memo) (s : SmtTerm) : Squash Bool :=
+  (freshLeft m fuel freshBudget s).lift fun left =>
+    if left != 0 then Squash.mk false
+    else (freshSizes m fuel s {}).lift fun (st, k) => Squash.mk (k > 4 * st.size)
 
 /-- Add the translation of `t` and its type, computed from `m`. -/
 @[inline] def add (m : Memo) (t : Term) : Squash Memo :=
   let r := toSmtF m fuel t
-  (fillY r.1 (Squash.mk m)).lift fun m =>
+  (worthFilling m r.1).lift fun fill =>
+  (if fill then fillY fuel r.1 (Squash.mk m) else Squash.mk m).lift fun m =>
     let T := typeofF m fuel r.1
     withKey t fun k =>
       withPtrAddr r.1 (fun a =>

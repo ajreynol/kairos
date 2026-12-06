@@ -132,6 +132,8 @@ theorem kairos_check_translation_eq (assums : List Term) (cmds : CCmdList) :
   Logos's values; filling it once per shared node; and the decision procedures,
   re-derived from Logos's definitions with the memo deciding each argument.
   The theorem above holds by construction.
+* `Kairos/Translate/Kids.lean`: `derive_kids`, the children of a node of
+  `SmtTerm`, derived from its constructors.
 
 `verification/KairosVerification/Soundness.lean` composes it with Logos's
 lemmas on the two checks:
