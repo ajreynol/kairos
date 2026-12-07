@@ -53,6 +53,9 @@ expect_ref define-sort          0 correct
 expect_ref define-sort-bound    1 "also a sort definition"
 expect_ref define-sort-declared 1 "defined as a sort"
 
+# A reference's `let` is SMT-LIB's: parallel, so q is the outer p.
+expect_ref let-parallel 0 correct
+
 # --no-translation never reports a plain `correct`.
 nt="$ROOT/test/no-translation/set-fun.cpc"
 expect 2 incomplete "$nt"

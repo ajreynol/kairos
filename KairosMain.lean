@@ -9,7 +9,8 @@ The `kairos` executable: read a CPC proof in s-expression syntax and report a
 verdict, as Logos's `logos` executable does, with Kairos's checker in place of
 Logos's.
 
-* Parsing is Logos's parser (`Eo.parseProof`), unchanged.
+* Parsing is Logos's parser (`Eo.parseProof`, or
+  `Logos.Parser.parseProofWithReference` with a reference), unchanged.
 * The refutation check is `kairos_checker_is_refutation`, which
   `kairos_refines_logos` proves accepts only what Logos's checker accepts.
 * The two translation side conditions of Logos's theorem are decided by

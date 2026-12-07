@@ -9,8 +9,10 @@ assertions. This file reads one, following Ethos (`reference` in its user
 manual), so that Kairos accepts the references Ethos accepts.
 
 It does not parse terms itself. It translates the reference into the Eunoia
-commands that Logos's parser reads (`Eo.parseProof`), and parses that
-translation and the proof together, in one parser state. So the
+commands that Logos's parser reads, and parses that translation and then the
+proof in one parser state (`Logos.Parser.parseProofWithReference`), with
+SMT-LIB's `let` in the translation only, as Ethos lexes `let` in a reference
+file and not in a proof. So the
 reference's declarations are the symbols the proof uses, and its assertions
 are terms built exactly as the proof's are. The proof must therefore not
 declare the reference's symbols again: a second declaration is a new symbol,
@@ -391,20 +393,14 @@ structure Parsed where
 
 /--
 Read `proof` against the reference input `reference`: the reference is read
-first, and the proof is read in the state it leaves, so the proof uses the
-reference's symbols and must not declare them again.
+first, with SMT-LIB's `let` (`Logos.Parser.parseProofWithReference`), and the
+proof is read in the state it leaves, so the proof uses the reference's symbols
+and must not declare them again.
 -/
 def parseProof (reference proof : String) : Except String Parsed := do
   let tr ← translate reference |>.mapError (s!"Error in the reference: {·}")
-  let text := Sexp.serializeMany tr.cmds.toList
-  match Eo.parseProof (text ++ "\n" ++ proof) with
-  | .ok (assums, cmds) =>
-    return { assertions := assums.take tr.numAssertions,
-             assums := assums.drop tr.numAssertions, cmds }
-  | .error e =>
-    -- Say whether it is the reference or the proof that does not parse.
-    match Eo.parseProof text with
-    | .error e => throw s!"Error in the reference: {e}"
-    | .ok _ => throw e
+  let (assertions, assums, cmds) ←
+    Logos.Parser.parseProofWithReference Eo.parserConfig tr.cmds.toList proof
+  return { assertions, assums, cmds }
 
 end Kairos.Reference

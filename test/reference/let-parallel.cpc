@@ -1,0 +1,4 @@
+(assume a0 (and (not p) p))
+(step a1 p :rule and_elim :premises (a0) :args (1))
+(step a2 (not p) :rule and_elim :premises (a0) :args (0))
+(step a3 false :rule contra :premises (a1 a2))
