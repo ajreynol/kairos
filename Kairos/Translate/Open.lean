@@ -30,8 +30,10 @@ open Lean Meta Elab Command
 
 /-- The constants the definition of `c` refers to, read off its unfolding
 equation if it has one (so a mutual block's auxiliary does not count as a
-reference to every member). -/
-private def refsOf (c : Name) : MetaM (Array Name) := do
+reference to every member). The equation is generated in a scratch
+environment: kept, it would bring compiled splitters along (see
+`unfoldEqnNoCompile`). -/
+private def refsOf (c : Name) : MetaM (Array Name) := withoutModifyingEnv do
   let env ← getEnv
   let some ci := env.find? c | return #[]
   match ci with
@@ -65,6 +67,49 @@ private def checkNoReach (roots : Array Name) (bad : NameSet) : MetaM Unit := do
     for d in (← refsOf c) do
       unless seen.contains d do todo := todo.push (d, c :: path)
 
+/-- The unfolding equation of `f`, added to the environment without compiling
+anything. Generating it adds auxiliary declarations, the matchers' splitters
+among them, and Lean compiles each splitter as it adds it, though nothing here
+runs one: they become dead code in the module's C, large enough (the matchers
+of `__eo_to_smt` and `__smtx_typeof` have about 150 cases) to dominate its
+compilation. So the equation is generated in a scratch environment and only
+the declarations it depends on are added back, checked by the kernel but not
+compiled. -/
+private def unfoldEqnNoCompile (f : Name) : MetaM (Option Name) := do
+  let pre ← getEnv
+  let some (eqn, order) ← withoutModifyingEnv do
+      let some eqn ← getUnfoldEqnFor? f (nonRec := true) | return none
+      -- the new declarations `eqn` depends on, dependencies first
+      let mut order : Array ConstantInfo := #[]
+      let mut seen : NameSet := {}
+      let mut stack : Array (Name × Bool) := #[(eqn, false)]
+      while h : stack.size > 0 do
+        let (c, done) := stack.back
+        stack := stack.pop
+        if done then
+          order := order.push (← getConstInfo c)
+          continue
+        if seen.contains c then continue
+        seen := seen.insert c
+        if pre.constants.contains c then continue
+        stack := stack.push (c, true)
+        let ci ← getConstInfo c
+        let value? := match ci with
+          | .thmInfo t => some t.value
+          | _ => ci.value? (allowOpaque := true)
+        let deps := ci.type.getUsedConstants ++ (value?.map (·.getUsedConstants)).getD #[]
+        for d in deps do
+          unless seen.contains d do stack := stack.push (d, false)
+      pure (some (eqn, order))
+    | return none
+  for ci in order do
+    match ci with
+    | .defnInfo d => addDecl (.defnDecl d)
+    | .thmInfo t => addDecl (.thmDecl t)
+    | .opaqueInfo o => addDecl (.opaqueDecl o)
+    | _ => throwError "derive_open: unexpected auxiliary declaration {ci.name}"
+  return some eqn
+
 syntax (name := deriveOpen) "derive_open " ident " := " ident " with " ident,+ : command
 
 @[command_elab deriveOpen] def elabDeriveOpen : CommandElab := fun stx => do
@@ -74,7 +119,7 @@ syntax (name := deriveOpen) "derive_open " ident " := " ident " with " ident,+ :
   let ns ← getCurrNamespace
   let declName := ns ++ newName
   liftTermElabM do
-    let some eqn ← getUnfoldEqnFor? src (nonRec := true)
+    let some eqn ← unfoldEqnNoCompile src
       | throwError "derive_open: {src} has no unfolding equation"
     let eqTy ← inferType (mkConst eqn)
     forallTelescope eqTy fun xs eq => do
