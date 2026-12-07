@@ -42,6 +42,10 @@ The translation, command by command:
   replaced by `Tᵢ`). Logos's parser never sees it. A name that is a sort
   definition may not also be declared, or bound by a binder, a `let` or a
   `match` case, which Ethos would read as shadowing.
+* A `let` is read by Logos's parser, as in SMT-LIB, except that its values
+  are substituted as terms, without renaming. So, as in Ethos, a binder in the
+  body of a `let` may not bind a variable that is free in one of its values
+  (`letFree`): the binder would capture it.
 * `(reset-assertions)` drops the assertions read so far.
 * `set-logic`, `set-info`, `set-option`, `echo` and any `get-…` command are
   ignored, and `exit` ends the reference (an `exit` before the query leaves it
@@ -63,9 +67,10 @@ And the rewriting of terms and sorts, which is where SMT-LIB and Eunoia differ:
   or a non-ASCII one, must be written as an escape sequence, such as
   `\u{9}`. Logos's parser reads such a character as its code point, but cvc5
   refuses the input, so it is not a problem cvc5 can have been given.
-* `|s|` is `s` when `s` is a simple symbol, as SMT-LIB says, unless Logos would
-  read `s` differently: a reserved word such as `let`, or a literal such as
-  `-1`. Logos keeps the bars of a declared name, and cvc5 prints `s`.
+* `|s|` is `s` when `s` is a simple symbol, as SMT-LIB says, unless Logos and
+  Ethos read `s` differently: a word their lexer reads as syntax, such as
+  `Bool` or `let`, or a literal such as `-1` (`symbol`, which is Logos's
+  `canonicalAtom`). So `|Bool|` is a symbol of its own, as in Ethos.
 * `(_ bvN w)` is the binary literal of width `w` and value `N`, unless the
   reference declares a symbol `bvN`.
 * `(_ f i₁ … iₙ)` is the application `(f i₁ … iₙ)`, and
@@ -109,6 +114,8 @@ structure Translation where
   /-- Whether the reference's query (`check-sat` or `check-sat-assuming`) has
   been read; the assertions are then those of the query. -/
   queried : Bool := false
+  /-- Whether an `exit` ended the reference. -/
+  exited : Bool := false
 
 /-- Whether the arithmetic of an SMT-LIB logic is over the reals only. -/
 def realLogic (logic : String) : Bool :=
@@ -124,25 +131,13 @@ def binaryLiteral (w n : Nat) : String :=
   "#b" ++ String.ofList ((List.range w).reverse.map fun i =>
     if n.testBit i then '1' else '0')
 
-/-- The words that Logos's parser gives a meaning of its own, which a quoted
-symbol must keep its bars to avoid. -/
-def reserved : List String :=
-  ["_", "!", "as", "let", "exists", "forall", "match", "par", "lambda"]
-
-/-- `|s|` is `s` when `s` is an SMT-LIB simple symbol that Logos reads as a
-symbol: not a reserved word, and not starting with a digit or with `-` and a
-digit (a literal). -/
+/-- `|s|` is `s` when Logos reads both as one symbol in a reference input
+(`Logos.Parser.canonicalAtom`, with `let` as syntax): when `s` is a simple
+symbol, and neither a literal nor one of the words Ethos's lexer reads as syntax,
+such as `Bool` or `let`. The translation looks names up in this spelling, so it
+agrees with Logos on which names are the same. -/
 def symbol (a : String) : String :=
-  let cs := a.toList
-  if cs.length < 3 || cs.head? != some '|' || cs.getLast? != some '|' then a else
-  let s := (cs.drop 1).dropLast
-  let simple (c : Char) := c.isAlphanum || "~!@$%^&*_-+=<>.?/".toList.contains c
-  match s with
-  | [] => a
-  | c :: rest =>
-    if !s.all simple || c.isDigit || reserved.contains (String.ofList s) then a
-    else if c == '-' && (rest.head?.map Char.isDigit).getD false then a
-    else String.ofList s
+  Logos.Parser.canonicalAtom a (lexLet := true)
 
 /-- Replace the parameters of a sort definition by its arguments. A sort has
 no binders, so this is plain substitution. -/
@@ -252,6 +247,54 @@ def params (tr : Translation) : List Sexp → Except String (List (String × Sex
     return (← symbolName x, ← term tr ty) :: (← params tr rest)
   | s :: _ => throw s!"Error: expected a parameter and its sort, got {s}"
 
+/-- A bound variable: its name and its sort, as the translation writes them.
+Ethos and Logos identify variables by both. -/
+abbrev Var := String × Sexp
+
+/-- The binders of the translated terms: CPC's `:binder` operators. -/
+def binders : List String := ["forall", "exists", "lambda"]
+
+/--
+Refuse a `let` that could capture a variable, as Ethos does (cvc5/ethos#313):
+a binder, in the body of a `let`, that binds a variable free in one of that
+`let`'s values. Logos's parser substitutes a `let` value as a term, so the
+binder would capture the variable, where SMT-LIB renames it; the assertion
+read would not be the reference's. Like Ethos, this is conservative: it does
+not ask whether the `let` is used under the binder.
+
+`env` maps a name in scope to the variables it stands for: a bound variable to
+itself, a `let` name to the free variables of its value. `active` holds the
+free variables of the values of the `let`s whose body the term is in. Returns
+the free variables of the term.
+-/
+partial def letFree (env : Std.TreeMap String (List Var) compare) (active : List Var) :
+    Sexp → Except String (List Var)
+  | .atom a => pure (env.getD a [])
+  | .expr [.atom "let", .expr bs, body] => do
+    let bs ← bs.mapM fun
+      | .expr [.atom x, v] => return (x, ← letFree env active v)
+      | b => throw s!"Error: expected a let binding, got {b}"
+    let env := bs.foldl (fun env (x, fv) => env.insert x fv) env
+    let active := (bs.flatMap (·.2) ++ active).eraseDups
+    letFree env active body
+  | .expr [.atom q, .expr vs, body] =>
+    if binders.contains q then do
+      let xs : List Var ← vs.mapM fun
+        | .expr [.atom x, ty] => pure (x, ty)
+        | v => throw s!"Error: expected a variable and its sort, got {v}"
+      if let some (x, ty) := xs.find? active.contains then
+        throw s!"Error: the variable {x} of sort {ty} is bound in the scope of a let \
+          whose term has it as a free variable, so the let would capture it; \
+          as in Ethos, rename the bound variable"
+      let fv ← letFree (xs.foldl (fun env v => env.insert v.1 [v]) env) active body
+      return fv.filter (!xs.contains ·)
+    else children env active [.atom q, .expr vs, body]
+  | .expr ss => children env active ss
+where
+  children (env : Std.TreeMap String (List Var) compare) (active : List Var)
+      (ss : List Sexp) : Except String (List Var) := do
+    return (← ss.mapM (letFree env active)).flatten.eraseDups
+
 namespace Translation
 
 def push (tr : Translation) (s : Sexp) : Translation :=
@@ -260,10 +303,13 @@ def push (tr : Translation) (s : Sexp) : Translation :=
 def declare (tr : Translation) (name : String) (s : Sexp) : Translation :=
   { tr with cmds := tr.cmds.push s, declared := tr.declared.insert name }
 
-def assert (tr : Translation) (f : Sexp) : Translation :=
+/-- Assert `f`, which must not have a `let` that captures a variable
+(`letFree`). -/
+def assert (tr : Translation) (f : Sexp) : Except String Translation := do
+  discard <| letFree {} [] f
   let name := .atom (assertionName tr.numAssertions)
-  { tr with cmds := tr.cmds.push (.expr [.atom "assume", name, f]),
-            numAssertions := tr.numAssertions + 1 }
+  return { tr with cmds := tr.cmds.push (.expr [.atom "assume", name, f]),
+                   numAssertions := tr.numAssertions + 1 }
 
 /-- `(reset-assertions)`: drop the assertions, keep the declarations. -/
 def resetAssertions (tr : Translation) : Translation :=
@@ -295,49 +341,49 @@ def defineFun (tr : Translation) (f : String) (ps : List Sexp) (ty body : Sexp) 
     throw s!"Error: a parameter of the definition of {f} has the name {f}, which is not supported"
   let tr := tr.declare f (.expr [.atom "declare-fun", .atom f, .expr (ps.map (·.2)), ty])
   if ps.isEmpty then
-    return tr.assert (.expr [.atom "=", .atom f, body])
+    return ← tr.assert (.expr [.atom "=", .atom f, body])
   let vars := .expr (ps.map fun (x, t) => .expr [.atom x, t])
   let app := .expr (.atom f :: ps.map (.atom ·.1))
-  return tr.assert (.expr [.atom "forall", vars, .expr [.atom "=", app, body]])
+  tr.assert (.expr [.atom "forall", vars, .expr [.atom "=", app, body]])
 
-/-- Translate one command. `none` means the reference ends here (`exit`). -/
-def command (tr : Translation) (s : Sexp) : Except String (Option Translation) := do
+/-- Translate one command. An `exit` ends the reference (`Translation.exited`). -/
+def command (tr : Translation) (s : Sexp) : Except String Translation := do
   match s with
   | .expr [.atom "set-logic", .atom logic] =>
-    return some { tr with real := realLogic logic }
+    return { tr with real := realLogic logic }
   | .expr (.atom "set-info" :: _) | .expr (.atom "set-option" :: _)
   | .expr (.atom "echo" :: _) =>
-    return some tr
-  | .expr [.atom "check-sat"] => return some { tr with queried := true }
-  | .expr [.atom "exit"] => return none
+    return tr
+  | .expr [.atom "check-sat"] => return { tr with queried := true }
+  | .expr [.atom "exit"] => return { tr with exited := true }
   | .expr (.atom c :: _) =>
-    if c.startsWith "get-" then return some tr
+    if c.startsWith "get-" then return tr
     match s with
     | .expr [.atom "declare-const", name, ty] =>
       let n ← newName tr name
-      return some (tr.declare n (.expr [.atom "declare-const", .atom n, ← term tr ty]))
+      return tr.declare n (.expr [.atom "declare-const", .atom n, ← term tr ty])
     | .expr [.atom "declare-fun", name, .expr args, ty] =>
       let n ← newName tr name
       let (args, ty) := (← args.mapM (term tr), ← term tr ty)
-      return some (tr.declare n (.expr [.atom "declare-fun", .atom n, .expr args, ty]))
+      return tr.declare n (.expr [.atom "declare-fun", .atom n, .expr args, ty])
     | .expr [.atom "declare-sort", name, arity] =>
       let n ← newName tr name
-      return some (tr.declare n (.expr [.atom "declare-sort", .atom n, arity]))
+      return tr.declare n (.expr [.atom "declare-sort", .atom n, arity])
     | .expr [.atom "declare-datatype", name, body] =>
       let n ← newName tr name
       (datatypeNames body).forM (checkNotSort tr)
-      return some (tr.push (.expr [.atom "declare-datatype", .atom n, ← datatypeBody tr body]))
+      return tr.push (.expr [.atom "declare-datatype", .atom n, ← datatypeBody tr body])
     | .expr [.atom "declare-datatypes", .expr sorts, .expr bodies] =>
       let sorts ← sorts.mapM fun
         | .expr [n, k] => do return Sexp.expr [.atom (← newName tr n), k]
         | s => throw s!"Error: expected a sort name and its arity, got {s}"
       bodies.forM fun b => (datatypeNames b).forM (checkNotSort tr)
       let bodies ← bodies.mapM (datatypeBody tr)
-      return some (tr.push (.expr [.atom "declare-datatypes", .expr sorts, .expr bodies]))
+      return tr.push (.expr [.atom "declare-datatypes", .expr sorts, .expr bodies])
     | .expr [.atom "define-fun", name, .expr ps, ty, body] =>
-      return some (← defineFun tr (← newName tr name) ps ty body)
+      return ← defineFun tr (← newName tr name) ps ty body
     | .expr [.atom "define-const", name, ty, body] =>
-      return some (← defineFun tr (← newName tr name) [] ty body)
+      return ← defineFun tr (← newName tr name) [] ty body
     | .expr [.atom "define-sort", name, .expr vars, ty] =>
       let n ← symbolName name
       if tr.declared.contains n then
@@ -345,14 +391,14 @@ def command (tr : Translation) (s : Sexp) : Except String (Option Translation) :
       let vars ← vars.mapM symbolName
       -- The parameters shadow the sort definitions of the same name.
       let ty ← term { tr with sorts := vars.foldl (·.erase ·) tr.sorts } ty
-      return some { tr with sorts := tr.sorts.insert n (vars, ty) }
+      return { tr with sorts := tr.sorts.insert n (vars, ty) }
     | .expr [.atom "assert", f] =>
-      return some (tr.assert (← term tr f))
+      return ← tr.assert (← term tr f)
     | .expr [.atom "check-sat-assuming", .expr fs] =>
       let fs ← fs.mapM (term tr)
-      return some { fs.foldl Translation.assert tr with queried := true }
+      return { ← fs.foldlM Translation.assert tr with queried := true }
     | .expr [.atom "reset-assertions"] =>
-      return some tr.resetAssertions
+      return tr.resetAssertions
     | _ => throw s!"Error: unsupported command in a reference file: {s}"
   | _ => throw s!"Error: unsupported command in a reference file: {s}"
 
@@ -375,9 +421,10 @@ def translate (input : String) : Except String Translation := do
           a reference must have exactly one query"
       if s matches .expr [.atom "exit"] then break
       continue
-    match ← command tr s with
-    | some tr' => tr := tr'
-    | none => break
+    -- `tr` is not used again, so the translation is updated in place: keeping
+    -- it alive across the call would copy `cmds` and `declared` per command.
+    tr ← command tr s
+    if tr.exited then break
   if !tr.queried then
     throw "Error: expected check-sat or check-sat-assuming in a reference file"
   return tr

@@ -42,6 +42,7 @@ expect_ref assert-after-query 1 "not an assertion of the reference"
 
 # String literals are printable ASCII, as in Ethos and cvc5; others are escaped.
 expect_ref string-escape      0 correct
+expect_ref quoted-bool        0 correct
 expect_ref string-tab         1 "printable ASCII"
 
 # Attributes are ignored, :named included, as in Ethos: a label is not a symbol.
@@ -55,6 +56,11 @@ expect_ref define-sort-declared 1 "defined as a sort"
 
 # A reference's `let` is SMT-LIB's: parallel, so q is the outer p.
 expect_ref let-parallel 0 correct
+# ... but values are substituted without renaming, so, as in Ethos, a binder
+# under a let may not bind a variable free in its values.
+expect_ref let-no-capture          0 correct
+expect_ref let-capture             1 "the let would capture it"
+expect_ref let-capture-define-fun  1 "the let would capture it"
 
 # --no-translation never reports a plain `correct`.
 nt="$ROOT/test/no-translation/set-fun.cpc"

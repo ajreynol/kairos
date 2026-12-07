@@ -1,0 +1,3 @@
+(assume a0 |Bool|)
+(assume a1 (not |Bool|))
+(step s false :rule contra :premises (a0 a1))
