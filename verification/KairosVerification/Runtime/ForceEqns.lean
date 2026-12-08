@@ -6,7 +6,7 @@ import Lean
 Lean generates a function's equation lemmas (`f.eq_N`), and its matchers', in
 the first module that uses them; a module that imports that one reuses them.
 For Logos's functions they are large (for `match`es of hundreds of
-alternatives), so `install/split-programs.py` generates them in modules of
+alternatives), so `install/split-gen.py` generates them in modules of
 their own, `KairosVerification.Gen.Programs.Eqns*`, which build in parallel
 with the rest and are imported by the pieces of the proofs that use them.
 -/

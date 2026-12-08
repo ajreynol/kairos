@@ -140,10 +140,12 @@ PROOF_GEN="${OUT}/kairos/verification/KairosVerification/Gen"
 eqn_names=$(grep -o 'Eqns\.[A-Za-z0-9_]*_eq_[0-9]*' "${PROOF_GEN}/Programs.lean" \
   | sed 's/^Eqns\.\(.*\)_eq_[0-9]*$/\1/' | sort -u)
 python3 "${script_dir}/gen-eqns.py" "${L}/Cpc/Logos.lean" "${PROOF_GEN}/Eqns.lean" ${eqn_names}
-# The proofs of the programs, split into modules that build in parallel, each
-# in a fraction of the memory the whole needs (install/split-programs.py)
-python3 "${script_dir}/split-programs.py" "${PROOF_GEN}/Programs.lean" \
+# The large proof files, split into modules that build in parallel, each in a
+# fraction of the memory the whole needs (install/split-gen.py)
+python3 "${script_dir}/split-gen.py" programs "${PROOF_GEN}/Programs.lean" \
   KairosVerification.Gen.Programs Cpc.Logos
+python3 "${script_dir}/split-gen.py" flat "${PROOF_GEN}/Dispatch.lean" \
+  KairosVerification.Gen.Dispatch
 
 # The generated code goes to the checker, its proofs to the verification
 # project.

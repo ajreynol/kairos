@@ -47,8 +47,9 @@ and records the paths in `install/deps/eoc-env.sh`.
    the final signature would not be the one Logos's checker was compiled
    from, and the run fails;
 3. runs `kairos-eoc` on Cpc's final signature; writes the equation lemmas Lean
-   cannot generate (`gen-eqns.py`); splits the programs' proofs into modules
-   that build in parallel (`split-programs.py`, cut by size and by the names
+   cannot generate (`gen-eqns.py`); splits the two large proof files,
+   `Gen/Programs.lean` and `Gen/Dispatch.lean`, into modules that build in
+   parallel (`split-gen.py`, cut by size and by the names
    each piece declares and uses, so the same for any signature); and installs
    (or, under `--check`, compares) `Kairos/Gen/` and
    `verification/KairosVerification/Gen/`; on install, it then updates the rule
