@@ -171,7 +171,7 @@ last 30 days, and those whose notes have a line starting with `pinned` (e.g.
 | `Kairos/Runtime/`, `Kairos/Checker/` | Hand-written code: the store, matching and program primitives; the checker's datatypes and functions |
 | `Kairos/Translate/` | The translation side conditions, decided once per shared term: one-level copies of Logos's `__eo_to_smt` and `__smtx_typeof` derived from their unfolding equations (`derive_open`), run through a memo by address |
 | `Kairos/Gen/` | Generated code, committed, never edited by hand |
-| `verification/KairosVerification/` | The proofs: the same layout, `Gen/` generated (the programs' proofs split into `Gen/Programs/*.lean` by `install/split-programs.py`, so they build in parallel); `Soundness.lean`, the composition with Logos's soundness theorem |
+| `verification/KairosVerification/` | The proofs: the same layout, `Gen/` generated (the two large proof files split into `Gen/Programs/` and `Gen/Dispatch/` by `install/split-gen.py`, so they build in parallel); `Soundness.lean`, the composition with Logos's soundness theorem |
 | `install/` | Regeneration, laid out like Logos's: `get-eo-compiler.sh`, `install-cpc.sh` |
 | `scripts/` | `bench.py` (run `kairos` over a corpus, one row per proof), `bench-compare.py` (compare two runs), `bench-summary.py` (several checkers on one corpus), `gen-corpus.py` (CPC proofs from cvc5); `compare-logos.sh`, `test-kairos.sh` (CI's tests of the executable); `doc-counts.py` (the counts these documents quote, from the generated manifest); `get-logos-proofs.sh`; `kairos-loc-summary.py` (lines of code, specification and proof; `--files` for every file), `fork-drift.sh`, `logos-rev.sh` |
 | `docs/bench/<date>/` | Dated measurements: the corpus list, the revisions and machine, `bench.py`'s rows and the summary |
@@ -191,8 +191,8 @@ scripts/get-logos-proofs.sh  # Logos's published proof build and Mathlib's cache
 ```
 
 Lake builds as many modules at once as there are processors. The generated
-proofs are split into modules of at most about 3.5 GB each (5 GB for
-`Gen/Dispatch.lean`), so the proofs need about 10 GB with 4 at once; on a
+proofs are split into modules of at most about 3.5 GB each, so the proofs
+need about 11 GB with 4 at once; on a
 machine with less than about 2.5 GB of memory per processor, cap the build
 with `LEAN_NUM_THREADS=<n> lake build`.
 

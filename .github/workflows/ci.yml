@@ -97,8 +97,8 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
 
-      # The generated proofs are split into modules (install/split-programs.py),
-      # and on 4 processors the proofs peak at about 10 GB in all (18 GB before
+      # The generated proofs are split into modules (install/split-gen.py),
+      # and on 4 processors the proofs peak at about 11 GB in all (18 GB before
       # the split). Swap stays as a margin for Soundness.lean, which loads
       # Logos's proofs and has not been measured since.
       - name: Add swap
