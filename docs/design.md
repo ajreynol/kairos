@@ -39,7 +39,8 @@ by the generated code and is no longer in the tree.
 For each program `f`, the generator emits the program `k_f`, a spec
 `S_f n` (at fuel `n`, `k_f` simulates Logos's `f` on decoded arguments) and a
 step lemma proving `S_f (n+1)` from the specs of its callees. `__mk_symm` in
-`verification/KairosVerification/Gen/Programs.lean` is a short example.
+`verification/KairosVerification/Gen/Programs/` is a short example (its
+matchers in a `Match*.lean`, its spec and step lemma in a `Spec*.lean`).
 
 1. **Matchers.** Each pattern becomes a pure matcher `m_f_k : Store → ids →
    Option ids`, a chain of continuation-passing steps: `leaf` and `stuck`

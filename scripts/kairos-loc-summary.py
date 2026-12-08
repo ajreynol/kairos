@@ -166,7 +166,7 @@ def main() -> None:
     print("\n(1) The checker  [root Kairos library: code only]")
     hand_rt = lean_files("Kairos/Runtime/*.lean")
     hand_ck = lean_files("Kairos/Checker/*.lean")
-    gen = lean_files("Kairos/Gen/*.lean")
+    gen = lean_files("Kairos/Gen/**/*.lean")
     a = show("hand-written runtime (Kairos/Runtime)", hand_rt, show_files)
     b = show("hand-written checker (Kairos/Checker)", hand_ck, show_files)
     c = show("generated (Kairos/Gen)", gen, show_files)
@@ -178,7 +178,7 @@ def main() -> None:
         ("hand-written checker", "verification/KairosVerification/Checker/*.lean"),
         ("hand-written statement check", "verification/KairosVerification/Statement.lean"),
         ("hand-written soundness composition", "verification/KairosVerification/Soundness.lean"),
-        ("generated", "verification/KairosVerification/Gen/*.lean"),
+        ("generated", "verification/KairosVerification/Gen/**/*.lean"),
     ]
     aux_total = thm_total = 0
     for title, pat in groups:
