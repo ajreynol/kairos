@@ -210,8 +210,7 @@ the one about time, which suits the checker built for speed.
 ## How this repository is maintained
 
 This repository is part of the **Eunoia ecosystem** and follows its shared
-repository policy, kept by [kanon](https://github.com/ajreynol/kanon) in
-[`docs/policy.md`](https://github.com/ajreynol/kanon/blob/main/docs/policy.md).
+repository policy.
 Its `anoieu / policy` CI job checks it against policy contract 1.
 
 AI agents write the work, directed by one human maintainer, who decides what
