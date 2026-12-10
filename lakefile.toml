@@ -21,9 +21,9 @@ name = "Kairos"
 # with the command line's options, as it does for any imported definition.
 moreLeanArgs = ["-DwarningAsError=true", "-DmaxRecDepth=100000", "-DmaxHeartbeats=10000000"]
 # Lean files that import Kairos run it as compiled code, not in Lean's
-# interpreter: `native_decide` on `__kairos_check` (a tactic that checks a cvc5
-# proof) is 10 to 20 times faster. They build and load the shared libraries of
-# Kairos and of Logos's checker; `lake build` here does not.
+# interpreter, which makes checking a large proof by `native_decide` 10 to 20
+# times faster (README, "Using Kairos from Lean"). Building them compiles the
+# shared libraries of Kairos and of Logos's checker; `lake build` here does not.
 precompileLibrary = true
 
 [[lean_exe]]
