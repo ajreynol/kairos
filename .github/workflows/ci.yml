@@ -75,6 +75,46 @@ jobs:
       - name: The executable's reference reading and verdicts
         run: scripts/test-kairos.sh
 
+  # Whether the proofs have already been checked with exactly the files they
+  # depend on, so that a change to anything else (documents, scripts, the
+  # compiler in eoc/) does not check them again. The key names those files'
+  # contents and paths; the verification job saves it only once it has passed,
+  # so after a failure the proofs are checked on every push until they pass,
+  # whatever the push changes. (A filter on the paths a push changes would skip
+  # them then.) GitHub drops a key unused for 7 days, and the proofs are then
+  # checked again.
+  verification-inputs:
+    name: verification inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      key: ${{ steps.inputs.outputs.key }}
+      verified: ${{ steps.lookup.outputs.cache-hit }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # What the proofs are built from and how: both projects' Lean files, pins
+      # and options, and this job's own definition. Kairos/ as a whole, though
+      # the proofs do not import all of it.
+      - name: Compute the key of the proofs' inputs
+        id: inputs
+        run: |
+          set -euo pipefail
+          hash="$(git ls-tree -r HEAD -- verification Kairos Kairos.lean \
+            lakefile.toml lake-manifest.json lean-toolchain \
+            scripts/get-logos-proofs.sh .github/workflows/ci.yml | sha256sum | cut -d' ' -f1)"
+          echo "key=verified-${hash}" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Look the key up
+        id: lookup
+        uses: actions/cache/restore@v6
+        with:
+          path: verified.txt
+          key: ${{ steps.inputs.outputs.key }}
+          lookup-only: true
+
   # Kairos's proofs (verification/): that its checker computes what Logos's
   # does, and their composition with Logos's soundness theorem. The latter
   # needs Logos's own proofs and Mathlib: Logos's proofs are not built here but
@@ -82,6 +122,8 @@ jobs:
   # (scripts/get-logos-proofs.sh), and Mathlib's oleans come from its cache.
   verification:
     name: verification
+    needs: verification-inputs
+    if: needs.verification-inputs.outputs.verified != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions:
@@ -140,3 +182,12 @@ jobs:
             echo "::error::A soundness theorem depends on an axiom beyond Lean's standard ones."
             exit 1
           fi
+
+      # Last, so only once everything above has passed (see verification-inputs).
+      - name: Record that the proofs check with these inputs
+        run: git log -1 --format='Checked at %H' | tee verified.txt
+
+      - uses: actions/cache/save@v6
+        with:
+          path: verified.txt
+          key: ${{ needs.verification-inputs.outputs.key }}

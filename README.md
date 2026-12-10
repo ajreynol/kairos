@@ -148,6 +148,9 @@ Laid out like Logos (checker apart from verification):
 | `.` (`Kairos`) | the checker: code only | Logos's `Cpc` definitions | yes |
 | `verification/` (`KairosVerification`) | Kairos's proofs, up to `kairos_refines_logos`; the check that its statement adds nothing to trust; and its composition with Logos's `correct___eo_is_refutation` (`Soundness.lean`) | the checker, Logos's `verification/` (its published build: `scripts/get-logos-proofs.sh`), Mathlib | yes |
 
+CI checks the proofs again only when something they depend on has changed since
+they last passed: either project's Lean files, pins or options.
+
 Only `Soundness.lean` imports Logos's proofs and Mathlib. Logos's CI publishes
 the build of its whole proof for each commit of its main branch, as the
 pre-release `build-<commit>` of cvc5/logos; `scripts/get-logos-proofs.sh`
