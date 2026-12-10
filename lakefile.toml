@@ -20,8 +20,11 @@ name = "Kairos"
 # maxHeartbeats: Lean unfolds Logos's `__eo_to_smt` for Kairos/Translate/Copies.lean
 # with the command line's options, as it does for any imported definition.
 moreLeanArgs = ["-DwarningAsError=true", "-DmaxRecDepth=100000", "-DmaxHeartbeats=10000000"]
-
-
+# Lean files that import Kairos run it as compiled code, not in Lean's
+# interpreter: `native_decide` on `__kairos_check` (a tactic that checks a cvc5
+# proof) is 10 to 20 times faster. They build and load the shared libraries of
+# Kairos and of Logos's checker; `lake build` here does not.
+precompileLibrary = true
 
 [[lean_exe]]
 # The command-line checker: Logos's parser and translation checks, Kairos's

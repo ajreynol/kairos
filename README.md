@@ -139,6 +139,23 @@ lemmas on the two checks:
 `correct___kairos_check` states that what `kairos` reports as `correct` is
 unsatisfiable.
 
+## Using Kairos from Lean
+
+A Lean project can check a CPC proof inside Lean and use the result as a
+theorem, as the `kairos` tactic of
+[Hermeneia](https://github.com/ajreynol/hermeneia) does: require
+`verification/`, parse the proof with Logos's `parseProof`, decide the two
+checks by `native_decide`, and conclude with `correct___kairos_check`
+(`Soundness.lean`).
+
+Kairos is precompiled (`precompileLibrary` in `lakefile.toml`): a file that
+imports it runs the checker, and Logos's parser, as compiled code rather than in
+Lean's interpreter, with nothing to set in the importing project. The first
+build that imports Kairos compiles that code. The project
+must use the Logos commit that Kairos pins. As always with `native_decide`,
+Lean's compiler is trusted, and here also the C compiler it comes with; Kairos's
+own theorems do not use `native_decide`.
+
 ## Two projects
 
 Laid out like Logos (checker apart from verification):
