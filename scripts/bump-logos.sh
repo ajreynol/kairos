@@ -77,8 +77,8 @@ elif [ "${head}" = true ]; then
 else
   # The newest build-<commit> pre-release, i.e. the newest commit of main whose
   # proofs Logos's CI has built.
-  rev="$(gh api "repos/${repo}/releases?per_page=50" \
-    --jq '[.[] | select(.tag_name | startswith("build-"))] | sort_by(.created_at) | last | .tag_name' \
+  rev="$(curl -sSfL "https://api.github.com/repos/${repo}/releases?per_page=50" \
+    | jq -r '[.[] | select(.tag_name | startswith("build-"))] | sort_by(.created_at) | last | .tag_name' \
     | sed 's/^build-//')"
   [[ "${rev}" =~ ^[0-9a-f]{40}$ ]] || {
     echo "error: found no build-<commit> release of ${repo}; pass a revision or --head" >&2; exit 1; }
