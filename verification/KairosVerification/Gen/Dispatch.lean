@@ -488,12 +488,16 @@ theorem k__eo_cmd_step_proven_sim (fuel : Nat) {σ : Store} (hI : Inv sem σ) {S
   case str_contains_cnst_split_leq_one => exact kr__eo_cmd_step_proven_str_contains_cnst_split_leq_one_sim fuel hI h1 h3 arg4
   case str_contains_strip_from_int_pre => exact kr__eo_cmd_step_proven_str_contains_strip_from_int_pre_sim fuel hI h1 h3 arg4
   case str_contains_strip_from_int_post => exact kr__eo_cmd_step_proven_str_contains_strip_from_int_post_sim fuel hI h1 h3 arg4
+  case str_contains_strip_from_int_post_char => exact kr__eo_cmd_step_proven_str_contains_strip_from_int_post_char_sim fuel hI h1 h3 arg4
+  case str_contains_strip_char_pre => exact kr__eo_cmd_step_proven_str_contains_strip_char_pre_sim fuel hI h1 h3 arg4
+  case str_contains_strip_char_post => exact kr__eo_cmd_step_proven_str_contains_strip_char_post_sim fuel hI h1 h3 arg4
   case str_contains_char => exact kr__eo_cmd_step_proven_str_contains_char_sim fuel hI h1 h3 arg4
   case str_at_elim => exact kr__eo_cmd_step_proven_str_at_elim_sim fuel hI h1 h3 arg4
   case str_replace_self => exact kr__eo_cmd_step_proven_str_replace_self_sim fuel hI h1 h3 arg4
   case str_replace_id => exact kr__eo_cmd_step_proven_str_replace_id_sim fuel hI h1 h3 arg4
   case str_replace_prefix => exact kr__eo_cmd_step_proven_str_replace_prefix_sim fuel hI h1 h3 arg4
   case str_replace_prefix_concat => exact kr__eo_cmd_step_proven_str_replace_prefix_concat_sim fuel hI h1 h3 arg4
+  case str_replace_strip_char_pre => exact kr__eo_cmd_step_proven_str_replace_strip_char_pre_sim fuel hI h1 h3 arg4
   case str_replace_no_contains => exact kr__eo_cmd_step_proven_str_replace_no_contains_sim fuel hI h1 h3 arg4
   case str_replace_find_base => exact kr__eo_cmd_step_proven_str_replace_find_base_sim fuel hI h1 h3 arg4
   case str_replace_find_first_concat => exact kr__eo_cmd_step_proven_str_replace_find_first_concat_sim fuel hI h1 h3 arg4

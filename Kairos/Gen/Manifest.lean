@@ -7,7 +7,7 @@ namespace Kairos.Gen
 def declKinds : List (String × Nat) := [
   ("CHECKER_CMD", 4)
 , ("CHECKER_EMBED", 12)
-, ("CHECKER_RULE", 630)
+, ("CHECKER_RULE", 634)
 , ("EO_EMBED", 6)
 , ("EUNOIA", 216)
 , ("SMT", 149)
@@ -21,8 +21,8 @@ def declKinds : List (String × Nat) := [
 
 /-- Programs of the compiled signature, with their number of cases. -/
 def programs : List (String × Nat) := [
-  ("generated", 1135)
-, ("total", 1178)
+  ("generated", 1139)
+, ("total", 1182)
 ]
 
 end Kairos.Gen

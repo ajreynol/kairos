@@ -1863,13 +1863,19 @@ theorem step__eo_prog_dt_collapse_tester {kn : Nat} : S__eo_prog_dt_collapse_tes
     have hΓb := Ctx.arg hb_b (Ctx.arg hb_t (Ctx.arg hb_c (hΓ)))
     try dsimp only
     rw [d1, __eo_prog_dt_collapse_tester.eq_1]; kside
-    refine Sim.step hΓb (C__dt_eq_cons (allS__dt_eq_cons kn) hI hΓb (.tail _ (.tail _ (.head _))) (.tail _ (.head _))) fun kt20 σ21 hI22 hΓ23 => ?_
-    refine Sim.step hΓ23 (intern_leaf hI22 rfl) fun kt24 σ25 hI26 hΓ27 => ?_
-    refine Sim.step hΓ27 (intern_UOp1 hI26 hΓ27 (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) fun kt28 σ29 hI30 hΓ31 => ?_
-    refine Sim.step hΓ31 (intern_Apply hI30 hΓ31 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) fun kt32 σ33 hI34 hΓ35 => ?_
-    refine Sim.step hΓ35 (intern_Apply hI34 hΓ35 (.tail _ (.tail _ (.head _))) (.head _)) fun kt36 σ37 hI38 hΓ39 => ?_
-    refine Sim.step hΓ39 (intern_Apply hI38 hΓ39 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) fun kt40 σ41 hI42 hΓ43 => ?_
-    exact C__eo_requires (allS__eo_requires kn) hI42 hΓ43 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) (.head _)
+    refine Sim.step hΓb (intern_leaf hI rfl) fun kt20 σ21 hI22 hΓ23 => ?_
+    refine Sim.step hΓ23 (C__eo_typeof (allS__eo_typeof kn) hI22 hΓ23 (.tail _ (.tail _ (.head _)))) fun kt24 σ25 hI26 hΓ27 => ?_
+    refine Sim.step hΓ27 (C__eo_dt_constructors (allS__eo_dt_constructors kn) hI26 hΓ27 (.head _)) fun kt28 σ29 hI30 hΓ31 => ?_
+    refine Sim.step hΓ31 (C__dt_get_constructors (allS__dt_get_constructors kn) hI30 hΓ31 (.tail _ (.head _))) fun kt32 σ33 hI34 hΓ35 => ?_
+    refine Sim.step hΓ35 (C__eo_list_find (allS__eo_list_find kn) hI34 hΓ35 (.tail _ (.tail _ (.tail _ (.head _)))) (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) fun kt36 σ37 hI38 hΓ39 => ?_
+    refine Sim.step hΓ39 (C__assoc_nil_nth (allS__assoc_nil_nth kn) hI38 hΓ39 (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.tail _ (.tail _ (.head _))) (.head _)) fun kt40 σ41 hI42 hΓ43 => ?_
+    refine Sim.step hΓ43 (C__dt_eq_cons (allS__dt_eq_cons kn) hI42 hΓ43 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))) fun kt44 σ45 hI46 hΓ47 => ?_
+    refine Sim.step hΓ47 (intern_leaf hI46 rfl) fun kt48 σ49 hI50 hΓ51 => ?_
+    refine Sim.step hΓ51 (intern_UOp1 hI50 hΓ51 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))))) fun kt52 σ53 hI54 hΓ55 => ?_
+    refine Sim.step hΓ55 (intern_Apply hI54 hΓ55 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))))) fun kt56 σ57 hI58 hΓ59 => ?_
+    refine Sim.step hΓ59 (intern_Apply hI58 hΓ59 (.tail _ (.tail _ (.head _))) (.head _)) fun kt60 σ61 hI62 hΓ63 => ?_
+    refine Sim.step hΓ63 (intern_Apply hI62 hΓ63 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))))))) fun kt64 σ65 hI66 hΓ67 => ?_
+    exact C__eo_requires (allS__eo_requires kn) hI66 hΓ67 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))))))) (.head _)
   have kneg1 := m__eo_prog_dt_collapse_tester_1_none hI hm1
   have o1 : ∀ (q_c : Term) (q_t : Term) (q_b : Term), (σ.decode arg1) = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.UOp1 UserOp1.is q_c) q_t)) q_b) → False := fun q_c q_t q_b e1 => kneg1 q_c q_t q_b (by simp only [e1])
   rw [__eo_prog_dt_collapse_tester.eq_2]; kside

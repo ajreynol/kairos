@@ -12,6 +12,630 @@ set_option maxRecDepth 100000
 namespace Kairos.Gen
 open Eo Kairos Store SmtEval
 
+theorem m__eo_prog_re_inter_cstring_4_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {r___eo_lv_s1_2 : Id} {r___eo_lv_s1_3 : Id} {r___eo_lv_x1_2 : Id} {r___eo_lv_ys1_2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_re_inter_cstring_4 σ arg1 arg2 arg3 arg4 = some (r___eo_lv_s1_2, r___eo_lv_s1_3, r___eo_lv_x1_2, r___eo_lv_ys1_2)) :
+    r___eo_lv_s1_2 < σ.size ∧ r___eo_lv_s1_3 < σ.size ∧ r___eo_lv_x1_2 < σ.size ∧ r___eo_lv_ys1_2 < σ.size ∧ σ.decode arg4 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.str_in_re) (σ.decode r___eo_lv_s1_2)) (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) (Term.Apply (Term.UOp UserOp.str_to_re) (σ.decode r___eo_lv_s1_3))) (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) (σ.decode r___eo_lv_x1_2)) (σ.decode r___eo_lv_ys1_2))))) (Term.Boolean true)) := by
+  unfold m__eo_prog_re_inter_cstring_4 at h
+  obtain ⟨kp0, kp1, v0, h⟩ := m_Apply_some h
+  have w4 := valid_of_view (j := kp0) hI h4 v0 (by simp [Node.children])
+  obtain ⟨kp5, kp6, v1, h⟩ := m_Apply_some h
+  have w9 := valid_of_view (j := kp5) hI w4 v1 (by simp [Node.children])
+  obtain ⟨v2, h⟩ := leaf_some h
+  have w10 := valid_of_view (j := kp6) hI w4 v1 (by simp [Node.children])
+  obtain ⟨kp11, kp12, v3, h⟩ := m_Apply_some h
+  have w15 := valid_of_view (j := kp11) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp16, __eo_lv_s1_2, v4, h⟩ := m_Apply_some h
+  have w19 := valid_of_view (j := kp16) hI w15 v4 (by simp [Node.children])
+  obtain ⟨v5, h⟩ := leaf_some h
+  have w20 := valid_of_view (j := __eo_lv_s1_2) hI w15 v4 (by simp [Node.children])
+  have w21 := valid_of_view (j := kp12) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp22, kp23, v6, h⟩ := m_Apply_some h
+  have w26 := valid_of_view (j := kp22) hI w21 v6 (by simp [Node.children])
+  obtain ⟨kp27, kp28, v7, h⟩ := m_Apply_some h
+  have w31 := valid_of_view (j := kp27) hI w26 v7 (by simp [Node.children])
+  obtain ⟨v8, h⟩ := leaf_some h
+  have w32 := valid_of_view (j := kp28) hI w26 v7 (by simp [Node.children])
+  obtain ⟨kp33, __eo_lv_s1_3, v9, h⟩ := m_Apply_some h
+  have w36 := valid_of_view (j := kp33) hI w32 v9 (by simp [Node.children])
+  obtain ⟨v10, h⟩ := leaf_some h
+  have w37 := valid_of_view (j := __eo_lv_s1_3) hI w32 v9 (by simp [Node.children])
+  have w38 := valid_of_view (j := kp23) hI w21 v6 (by simp [Node.children])
+  obtain ⟨kp39, __eo_lv_ys1_2, v11, h⟩ := m_Apply_some h
+  have w42 := valid_of_view (j := kp39) hI w38 v11 (by simp [Node.children])
+  obtain ⟨kp43, __eo_lv_x1_2, v12, h⟩ := m_Apply_some h
+  have w46 := valid_of_view (j := kp43) hI w42 v12 (by simp [Node.children])
+  obtain ⟨v13, h⟩ := leaf_some h
+  have w47 := valid_of_view (j := __eo_lv_x1_2) hI w42 v12 (by simp [Node.children])
+  have w48 := valid_of_view (j := __eo_lv_ys1_2) hI w38 v11 (by simp [Node.children])
+  have w49 := valid_of_view (j := kp1) hI h4 v0 (by simp [Node.children])
+  obtain ⟨v14, h⟩ := leaf_some h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+  refine ⟨w20, w37, w47, w48, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, decode_of_view hI v5, decode_of_view hI v6, decode_of_view hI v7, decode_of_view hI v8, decode_of_view hI v9, decode_of_view hI v10, decode_of_view hI v11, decode_of_view hI v12, decode_of_view hI v13, decode_of_view hI v14, Node.toTerm]
+
+theorem m__eo_prog_re_inter_cstring_4_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
+    (h : m__eo_prog_re_inter_cstring_4 σ arg1 arg2 arg3 arg4 = none) :
+    ∀ (__eo_lv_s1_2 : Term) (__eo_lv_s1_3 : Term) (__eo_lv_x1_2 : Term) (__eo_lv_ys1_2 : Term), σ.decode arg4 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.str_in_re) __eo_lv_s1_2) (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) (Term.Apply (Term.UOp UserOp.str_to_re) __eo_lv_s1_3)) (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) __eo_lv_x1_2) __eo_lv_ys1_2)))) (Term.Boolean true)) → False := by
+  intro __eo_lv_s1_2 __eo_lv_s1_3 __eo_lv_x1_2 __eo_lv_ys1_2 eq4
+  obtain ⟨kp0, kp1, v0, e2, e3⟩ := decode_Apply_inv hI eq4
+  obtain ⟨kp5, kp6, v1, e7, e8⟩ := decode_Apply_inv hI e2
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.eq)) (d := σ.decode) hI rfl e7
+  obtain ⟨kp11, kp12, v3, e13, e14⟩ := decode_Apply_inv hI e8
+  obtain ⟨kp16, __eo_lv_s1_2, v4, e17, e18⟩ := decode_Apply_inv hI e13
+  have v5 := decode_leaf_inv (n := (.UOp UserOp.str_in_re)) (d := σ.decode) hI rfl e17
+  obtain ⟨kp22, kp23, v6, e24, e25⟩ := decode_Apply_inv hI e14
+  obtain ⟨kp27, kp28, v7, e29, e30⟩ := decode_Apply_inv hI e24
+  have v8 := decode_leaf_inv (n := (.UOp UserOp.re_inter)) (d := σ.decode) hI rfl e29
+  obtain ⟨kp33, __eo_lv_s1_3, v9, e34, e35⟩ := decode_Apply_inv hI e30
+  have v10 := decode_leaf_inv (n := (.UOp UserOp.str_to_re)) (d := σ.decode) hI rfl e34
+  obtain ⟨kp39, __eo_lv_ys1_2, v11, e40, e41⟩ := decode_Apply_inv hI e25
+  obtain ⟨kp43, __eo_lv_x1_2, v12, e44, e45⟩ := decode_Apply_inv hI e40
+  have v13 := decode_leaf_inv (n := (.UOp UserOp.re_inter)) (d := σ.decode) hI rfl e44
+  have v14 := decode_leaf_inv (n := (.Boolean true)) (d := σ.decode) hI rfl e3
+  simp [m__eo_prog_re_inter_cstring_4, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2, m_Apply_of_view v3, m_Apply_of_view v4, leaf_of_view v5, m_Apply_of_view v6, m_Apply_of_view v7, leaf_of_view v8, m_Apply_of_view v9, leaf_of_view v10, m_Apply_of_view v11, m_Apply_of_view v12, leaf_of_view v13, leaf_of_view v14] at h
+
+theorem m__eo_prog_re_inter_cstring_neg_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_re_inter_cstring_neg_1 σ arg1 arg2 arg3 arg4 = some ()) :
+    σ.decode arg1 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_re_inter_cstring_neg_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} (h1 : arg1 < σ.size)
+    (h : m__eo_prog_re_inter_cstring_neg_1 σ arg1 arg2 arg3 arg4 = none) :
+    σ.decode arg1 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h1 e; subst this
+  simp [m__eo_prog_re_inter_cstring_neg_1, stuck_of_zero] at h
+
+theorem m__eo_prog_re_inter_cstring_neg_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_re_inter_cstring_neg_2 σ arg1 arg2 arg3 arg4 = some ()) :
+    σ.decode arg2 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_re_inter_cstring_neg_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} (h2 : arg2 < σ.size)
+    (h : m__eo_prog_re_inter_cstring_neg_2 σ arg1 arg2 arg3 arg4 = none) :
+    σ.decode arg2 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h2 e; subst this
+  simp [m__eo_prog_re_inter_cstring_neg_2, stuck_of_zero] at h
+
+theorem m__eo_prog_re_inter_cstring_neg_3_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_re_inter_cstring_neg_3 σ arg1 arg2 arg3 arg4 = some ()) :
+    σ.decode arg3 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_re_inter_cstring_neg_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} (h3 : arg3 < σ.size)
+    (h : m__eo_prog_re_inter_cstring_neg_3 σ arg1 arg2 arg3 arg4 = none) :
+    σ.decode arg3 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h3 e; subst this
+  simp [m__eo_prog_re_inter_cstring_neg_3, stuck_of_zero] at h
+
+theorem m__eo_prog_re_inter_cstring_neg_4_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {r___eo_lv_s1_2 : Id} {r___eo_lv_s1_3 : Id} {r___eo_lv_x1_2 : Id} {r___eo_lv_ys1_2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_re_inter_cstring_neg_4 σ arg1 arg2 arg3 arg4 = some (r___eo_lv_s1_2, r___eo_lv_s1_3, r___eo_lv_x1_2, r___eo_lv_ys1_2)) :
+    r___eo_lv_s1_2 < σ.size ∧ r___eo_lv_s1_3 < σ.size ∧ r___eo_lv_x1_2 < σ.size ∧ r___eo_lv_ys1_2 < σ.size ∧ σ.decode arg4 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.str_in_re) (σ.decode r___eo_lv_s1_2)) (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) (Term.Apply (Term.UOp UserOp.str_to_re) (σ.decode r___eo_lv_s1_3))) (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) (σ.decode r___eo_lv_x1_2)) (σ.decode r___eo_lv_ys1_2))))) (Term.Boolean false)) := by
+  unfold m__eo_prog_re_inter_cstring_neg_4 at h
+  obtain ⟨kp0, kp1, v0, h⟩ := m_Apply_some h
+  have w4 := valid_of_view (j := kp0) hI h4 v0 (by simp [Node.children])
+  obtain ⟨kp5, kp6, v1, h⟩ := m_Apply_some h
+  have w9 := valid_of_view (j := kp5) hI w4 v1 (by simp [Node.children])
+  obtain ⟨v2, h⟩ := leaf_some h
+  have w10 := valid_of_view (j := kp6) hI w4 v1 (by simp [Node.children])
+  obtain ⟨kp11, kp12, v3, h⟩ := m_Apply_some h
+  have w15 := valid_of_view (j := kp11) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp16, __eo_lv_s1_2, v4, h⟩ := m_Apply_some h
+  have w19 := valid_of_view (j := kp16) hI w15 v4 (by simp [Node.children])
+  obtain ⟨v5, h⟩ := leaf_some h
+  have w20 := valid_of_view (j := __eo_lv_s1_2) hI w15 v4 (by simp [Node.children])
+  have w21 := valid_of_view (j := kp12) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp22, kp23, v6, h⟩ := m_Apply_some h
+  have w26 := valid_of_view (j := kp22) hI w21 v6 (by simp [Node.children])
+  obtain ⟨kp27, kp28, v7, h⟩ := m_Apply_some h
+  have w31 := valid_of_view (j := kp27) hI w26 v7 (by simp [Node.children])
+  obtain ⟨v8, h⟩ := leaf_some h
+  have w32 := valid_of_view (j := kp28) hI w26 v7 (by simp [Node.children])
+  obtain ⟨kp33, __eo_lv_s1_3, v9, h⟩ := m_Apply_some h
+  have w36 := valid_of_view (j := kp33) hI w32 v9 (by simp [Node.children])
+  obtain ⟨v10, h⟩ := leaf_some h
+  have w37 := valid_of_view (j := __eo_lv_s1_3) hI w32 v9 (by simp [Node.children])
+  have w38 := valid_of_view (j := kp23) hI w21 v6 (by simp [Node.children])
+  obtain ⟨kp39, __eo_lv_ys1_2, v11, h⟩ := m_Apply_some h
+  have w42 := valid_of_view (j := kp39) hI w38 v11 (by simp [Node.children])
+  obtain ⟨kp43, __eo_lv_x1_2, v12, h⟩ := m_Apply_some h
+  have w46 := valid_of_view (j := kp43) hI w42 v12 (by simp [Node.children])
+  obtain ⟨v13, h⟩ := leaf_some h
+  have w47 := valid_of_view (j := __eo_lv_x1_2) hI w42 v12 (by simp [Node.children])
+  have w48 := valid_of_view (j := __eo_lv_ys1_2) hI w38 v11 (by simp [Node.children])
+  have w49 := valid_of_view (j := kp1) hI h4 v0 (by simp [Node.children])
+  obtain ⟨v14, h⟩ := leaf_some h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+  refine ⟨w20, w37, w47, w48, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, decode_of_view hI v5, decode_of_view hI v6, decode_of_view hI v7, decode_of_view hI v8, decode_of_view hI v9, decode_of_view hI v10, decode_of_view hI v11, decode_of_view hI v12, decode_of_view hI v13, decode_of_view hI v14, Node.toTerm]
+
+theorem m__eo_prog_re_inter_cstring_neg_4_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
+    (h : m__eo_prog_re_inter_cstring_neg_4 σ arg1 arg2 arg3 arg4 = none) :
+    ∀ (__eo_lv_s1_2 : Term) (__eo_lv_s1_3 : Term) (__eo_lv_x1_2 : Term) (__eo_lv_ys1_2 : Term), σ.decode arg4 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.str_in_re) __eo_lv_s1_2) (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) (Term.Apply (Term.UOp UserOp.str_to_re) __eo_lv_s1_3)) (Term.Apply (Term.Apply (Term.UOp UserOp.re_inter) __eo_lv_x1_2) __eo_lv_ys1_2)))) (Term.Boolean false)) → False := by
+  intro __eo_lv_s1_2 __eo_lv_s1_3 __eo_lv_x1_2 __eo_lv_ys1_2 eq4
+  obtain ⟨kp0, kp1, v0, e2, e3⟩ := decode_Apply_inv hI eq4
+  obtain ⟨kp5, kp6, v1, e7, e8⟩ := decode_Apply_inv hI e2
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.eq)) (d := σ.decode) hI rfl e7
+  obtain ⟨kp11, kp12, v3, e13, e14⟩ := decode_Apply_inv hI e8
+  obtain ⟨kp16, __eo_lv_s1_2, v4, e17, e18⟩ := decode_Apply_inv hI e13
+  have v5 := decode_leaf_inv (n := (.UOp UserOp.str_in_re)) (d := σ.decode) hI rfl e17
+  obtain ⟨kp22, kp23, v6, e24, e25⟩ := decode_Apply_inv hI e14
+  obtain ⟨kp27, kp28, v7, e29, e30⟩ := decode_Apply_inv hI e24
+  have v8 := decode_leaf_inv (n := (.UOp UserOp.re_inter)) (d := σ.decode) hI rfl e29
+  obtain ⟨kp33, __eo_lv_s1_3, v9, e34, e35⟩ := decode_Apply_inv hI e30
+  have v10 := decode_leaf_inv (n := (.UOp UserOp.str_to_re)) (d := σ.decode) hI rfl e34
+  obtain ⟨kp39, __eo_lv_ys1_2, v11, e40, e41⟩ := decode_Apply_inv hI e25
+  obtain ⟨kp43, __eo_lv_x1_2, v12, e44, e45⟩ := decode_Apply_inv hI e40
+  have v13 := decode_leaf_inv (n := (.UOp UserOp.re_inter)) (d := σ.decode) hI rfl e44
+  have v14 := decode_leaf_inv (n := (.Boolean false)) (d := σ.decode) hI rfl e3
+  simp [m__eo_prog_re_inter_cstring_neg_4, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2, m_Apply_of_view v3, m_Apply_of_view v4, leaf_of_view v5, m_Apply_of_view v6, m_Apply_of_view v7, leaf_of_view v8, m_Apply_of_view v9, leaf_of_view v10, m_Apply_of_view v11, m_Apply_of_view v12, leaf_of_view v13, leaf_of_view v14] at h
+
+theorem m__eo_prog_re_inter_const_const_conflict_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h6 : arg6 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_1 σ arg1 arg2 arg3 arg4 arg5 arg6 = some ()) :
+    σ.decode arg1 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_re_inter_const_const_conflict_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id} (h1 : arg1 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_1 σ arg1 arg2 arg3 arg4 arg5 arg6 = none) :
+    σ.decode arg1 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h1 e; subst this
+  simp [m__eo_prog_re_inter_const_const_conflict_1, stuck_of_zero] at h
+
+theorem m__eo_prog_re_inter_const_const_conflict_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h6 : arg6 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_2 σ arg1 arg2 arg3 arg4 arg5 arg6 = some ()) :
+    σ.decode arg2 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_re_inter_const_const_conflict_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id} (h2 : arg2 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_2 σ arg1 arg2 arg3 arg4 arg5 arg6 = none) :
+    σ.decode arg2 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h2 e; subst this
+  simp [m__eo_prog_re_inter_const_const_conflict_2, stuck_of_zero] at h
+
+theorem m__eo_prog_re_inter_const_const_conflict_3_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h6 : arg6 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_3 σ arg1 arg2 arg3 arg4 arg5 arg6 = some ()) :
+    σ.decode arg3 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_re_inter_const_const_conflict_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id} (h3 : arg3 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_3 σ arg1 arg2 arg3 arg4 arg5 arg6 = none) :
+    σ.decode arg3 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h3 e; subst this
+  simp [m__eo_prog_re_inter_const_const_conflict_3, stuck_of_zero] at h
+
+theorem m__eo_prog_re_inter_const_const_conflict_4_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h6 : arg6 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_4 σ arg1 arg2 arg3 arg4 arg5 arg6 = some ()) :
+    σ.decode arg4 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_re_inter_const_const_conflict_4_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id} (h4 : arg4 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_4 σ arg1 arg2 arg3 arg4 arg5 arg6 = none) :
+    σ.decode arg4 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h4 e; subst this
+  simp [m__eo_prog_re_inter_const_const_conflict_4, stuck_of_zero] at h
+
+theorem m__eo_prog_re_inter_const_const_conflict_5_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h6 : arg6 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_5 σ arg1 arg2 arg3 arg4 arg5 arg6 = some ()) :
+    σ.decode arg5 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_re_inter_const_const_conflict_5_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id} (h5 : arg5 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_5 σ arg1 arg2 arg3 arg4 arg5 arg6 = none) :
+    σ.decode arg5 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h5 e; subst this
+  simp [m__eo_prog_re_inter_const_const_conflict_5, stuck_of_zero] at h
+
+theorem m__eo_prog_re_inter_const_const_conflict_6_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id} {r___eo_lv_s1_2 : Id} {r___eo_lv_t1_2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h6 : arg6 < σ.size)
+    (h : m__eo_prog_re_inter_const_const_conflict_6 σ arg1 arg2 arg3 arg4 arg5 arg6 = some (r___eo_lv_s1_2, r___eo_lv_t1_2)) :
+    r___eo_lv_s1_2 < σ.size ∧ r___eo_lv_t1_2 < σ.size ∧ σ.decode arg6 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (σ.decode r___eo_lv_s1_2)) (σ.decode r___eo_lv_t1_2))) (Term.Boolean false)) := by
+  unfold m__eo_prog_re_inter_const_const_conflict_6 at h
+  obtain ⟨kp0, kp1, v0, h⟩ := m_Apply_some h
+  have w4 := valid_of_view (j := kp0) hI h6 v0 (by simp [Node.children])
+  obtain ⟨kp5, kp6, v1, h⟩ := m_Apply_some h
+  have w9 := valid_of_view (j := kp5) hI w4 v1 (by simp [Node.children])
+  obtain ⟨v2, h⟩ := leaf_some h
+  have w10 := valid_of_view (j := kp6) hI w4 v1 (by simp [Node.children])
+  obtain ⟨kp11, __eo_lv_t1_2, v3, h⟩ := m_Apply_some h
+  have w14 := valid_of_view (j := kp11) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp15, __eo_lv_s1_2, v4, h⟩ := m_Apply_some h
+  have w18 := valid_of_view (j := kp15) hI w14 v4 (by simp [Node.children])
+  obtain ⟨v5, h⟩ := leaf_some h
+  have w19 := valid_of_view (j := __eo_lv_s1_2) hI w14 v4 (by simp [Node.children])
+  have w20 := valid_of_view (j := __eo_lv_t1_2) hI w10 v3 (by simp [Node.children])
+  have w21 := valid_of_view (j := kp1) hI h6 v0 (by simp [Node.children])
+  obtain ⟨v6, h⟩ := leaf_some h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  refine ⟨w19, w20, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, decode_of_view hI v5, decode_of_view hI v6, Node.toTerm]
+
+theorem m__eo_prog_re_inter_const_const_conflict_6_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {arg6 : Id}
+    (h : m__eo_prog_re_inter_const_const_conflict_6 σ arg1 arg2 arg3 arg4 arg5 arg6 = none) :
+    ∀ (__eo_lv_s1_2 : Term) (__eo_lv_t1_2 : Term), σ.decode arg6 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.eq) __eo_lv_s1_2) __eo_lv_t1_2)) (Term.Boolean false)) → False := by
+  intro __eo_lv_s1_2 __eo_lv_t1_2 eq6
+  obtain ⟨kp0, kp1, v0, e2, e3⟩ := decode_Apply_inv hI eq6
+  obtain ⟨kp5, kp6, v1, e7, e8⟩ := decode_Apply_inv hI e2
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.eq)) (d := σ.decode) hI rfl e7
+  obtain ⟨kp11, __eo_lv_t1_2, v3, e12, e13⟩ := decode_Apply_inv hI e8
+  obtain ⟨kp15, __eo_lv_s1_2, v4, e16, e17⟩ := decode_Apply_inv hI e12
+  have v5 := decode_leaf_inv (n := (.UOp UserOp.eq)) (d := σ.decode) hI rfl e16
+  have v6 := decode_leaf_inv (n := (.Boolean false)) (d := σ.decode) hI rfl e3
+  simp [m__eo_prog_re_inter_const_const_conflict_6, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2, m_Apply_of_view v3, m_Apply_of_view v4, leaf_of_view v5, leaf_of_view v6] at h
+
+theorem m__eo_prog_str_substr_len_include_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_1 σ arg1 arg2 arg3 arg4 arg5 = some ()) :
+    σ.decode arg1 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_include_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} (h1 : arg1 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_1 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    σ.decode arg1 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h1 e; subst this
+  simp [m__eo_prog_str_substr_len_include_1, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_include_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_2 σ arg1 arg2 arg3 arg4 arg5 = some ()) :
+    σ.decode arg2 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_include_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} (h2 : arg2 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_2 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    σ.decode arg2 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h2 e; subst this
+  simp [m__eo_prog_str_substr_len_include_2, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_include_3_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_3 σ arg1 arg2 arg3 arg4 arg5 = some ()) :
+    σ.decode arg3 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_include_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} (h3 : arg3 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_3 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    σ.decode arg3 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h3 e; subst this
+  simp [m__eo_prog_str_substr_len_include_3, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_include_4_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_4 σ arg1 arg2 arg3 arg4 arg5 = some ()) :
+    σ.decode arg4 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_include_4_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} (h4 : arg4 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_4 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    σ.decode arg4 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h4 e; subst this
+  simp [m__eo_prog_str_substr_len_include_4, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_include_5_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {r___eo_lv_s1_2 : Id} {r___eo_lv_n1_2 : Id} {r___eo_lv_m1_2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_5 σ arg1 arg2 arg3 arg4 arg5 = some (r___eo_lv_s1_2, r___eo_lv_n1_2, r___eo_lv_m1_2)) :
+    r___eo_lv_s1_2 < σ.size ∧ r___eo_lv_n1_2 < σ.size ∧ r___eo_lv_m1_2 < σ.size ∧ σ.decode arg5 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.geq) (Term.Apply (Term.UOp UserOp.str_len) (σ.decode r___eo_lv_s1_2))) (Term.Apply (Term.Apply (Term.UOp UserOp.plus) (σ.decode r___eo_lv_n1_2)) (Term.Apply (Term.Apply (Term.UOp UserOp.plus) (σ.decode r___eo_lv_m1_2)) (Term.Numeral 0))))) (Term.Boolean true)) := by
+  unfold m__eo_prog_str_substr_len_include_5 at h
+  obtain ⟨kp0, kp1, v0, h⟩ := m_Apply_some h
+  have w4 := valid_of_view (j := kp0) hI h5 v0 (by simp [Node.children])
+  obtain ⟨kp5, kp6, v1, h⟩ := m_Apply_some h
+  have w9 := valid_of_view (j := kp5) hI w4 v1 (by simp [Node.children])
+  obtain ⟨v2, h⟩ := leaf_some h
+  have w10 := valid_of_view (j := kp6) hI w4 v1 (by simp [Node.children])
+  obtain ⟨kp11, kp12, v3, h⟩ := m_Apply_some h
+  have w15 := valid_of_view (j := kp11) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp16, kp17, v4, h⟩ := m_Apply_some h
+  have w20 := valid_of_view (j := kp16) hI w15 v4 (by simp [Node.children])
+  obtain ⟨v5, h⟩ := leaf_some h
+  have w21 := valid_of_view (j := kp17) hI w15 v4 (by simp [Node.children])
+  obtain ⟨kp22, __eo_lv_s1_2, v6, h⟩ := m_Apply_some h
+  have w25 := valid_of_view (j := kp22) hI w21 v6 (by simp [Node.children])
+  obtain ⟨v7, h⟩ := leaf_some h
+  have w26 := valid_of_view (j := __eo_lv_s1_2) hI w21 v6 (by simp [Node.children])
+  have w27 := valid_of_view (j := kp12) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp28, kp29, v8, h⟩ := m_Apply_some h
+  have w32 := valid_of_view (j := kp28) hI w27 v8 (by simp [Node.children])
+  obtain ⟨kp33, __eo_lv_n1_2, v9, h⟩ := m_Apply_some h
+  have w36 := valid_of_view (j := kp33) hI w32 v9 (by simp [Node.children])
+  obtain ⟨v10, h⟩ := leaf_some h
+  have w37 := valid_of_view (j := __eo_lv_n1_2) hI w32 v9 (by simp [Node.children])
+  have w38 := valid_of_view (j := kp29) hI w27 v8 (by simp [Node.children])
+  obtain ⟨kp39, kp40, v11, h⟩ := m_Apply_some h
+  have w43 := valid_of_view (j := kp39) hI w38 v11 (by simp [Node.children])
+  obtain ⟨kp44, __eo_lv_m1_2, v12, h⟩ := m_Apply_some h
+  have w47 := valid_of_view (j := kp44) hI w43 v12 (by simp [Node.children])
+  obtain ⟨v13, h⟩ := leaf_some h
+  have w48 := valid_of_view (j := __eo_lv_m1_2) hI w43 v12 (by simp [Node.children])
+  have w49 := valid_of_view (j := kp40) hI w38 v11 (by simp [Node.children])
+  obtain ⟨v14, h⟩ := leaf_some h
+  have w50 := valid_of_view (j := kp1) hI h5 v0 (by simp [Node.children])
+  obtain ⟨v15, h⟩ := leaf_some h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl, rfl⟩ := h
+  refine ⟨w26, w37, w48, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, decode_of_view hI v5, decode_of_view hI v6, decode_of_view hI v7, decode_of_view hI v8, decode_of_view hI v9, decode_of_view hI v10, decode_of_view hI v11, decode_of_view hI v12, decode_of_view hI v13, decode_of_view hI v14, decode_of_view hI v15, Node.toTerm]
+
+theorem m__eo_prog_str_substr_len_include_5_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h : m__eo_prog_str_substr_len_include_5 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    ∀ (__eo_lv_s1_2 : Term) (__eo_lv_n1_2 : Term) (__eo_lv_m1_2 : Term), σ.decode arg5 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.geq) (Term.Apply (Term.UOp UserOp.str_len) __eo_lv_s1_2)) (Term.Apply (Term.Apply (Term.UOp UserOp.plus) __eo_lv_n1_2) (Term.Apply (Term.Apply (Term.UOp UserOp.plus) __eo_lv_m1_2) (Term.Numeral 0))))) (Term.Boolean true)) → False := by
+  intro __eo_lv_s1_2 __eo_lv_n1_2 __eo_lv_m1_2 eq5
+  obtain ⟨kp0, kp1, v0, e2, e3⟩ := decode_Apply_inv hI eq5
+  obtain ⟨kp5, kp6, v1, e7, e8⟩ := decode_Apply_inv hI e2
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.eq)) (d := σ.decode) hI rfl e7
+  obtain ⟨kp11, kp12, v3, e13, e14⟩ := decode_Apply_inv hI e8
+  obtain ⟨kp16, kp17, v4, e18, e19⟩ := decode_Apply_inv hI e13
+  have v5 := decode_leaf_inv (n := (.UOp UserOp.geq)) (d := σ.decode) hI rfl e18
+  obtain ⟨kp22, __eo_lv_s1_2, v6, e23, e24⟩ := decode_Apply_inv hI e19
+  have v7 := decode_leaf_inv (n := (.UOp UserOp.str_len)) (d := σ.decode) hI rfl e23
+  obtain ⟨kp28, kp29, v8, e30, e31⟩ := decode_Apply_inv hI e14
+  obtain ⟨kp33, __eo_lv_n1_2, v9, e34, e35⟩ := decode_Apply_inv hI e30
+  have v10 := decode_leaf_inv (n := (.UOp UserOp.plus)) (d := σ.decode) hI rfl e34
+  obtain ⟨kp39, kp40, v11, e41, e42⟩ := decode_Apply_inv hI e31
+  obtain ⟨kp44, __eo_lv_m1_2, v12, e45, e46⟩ := decode_Apply_inv hI e41
+  have v13 := decode_leaf_inv (n := (.UOp UserOp.plus)) (d := σ.decode) hI rfl e45
+  have v14 := decode_leaf_inv (n := (.Numeral 0)) (d := σ.decode) hI rfl e42
+  have v15 := decode_leaf_inv (n := (.Boolean true)) (d := σ.decode) hI rfl e3
+  simp [m__eo_prog_str_substr_len_include_5, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2, m_Apply_of_view v3, m_Apply_of_view v4, leaf_of_view v5, m_Apply_of_view v6, leaf_of_view v7, m_Apply_of_view v8, m_Apply_of_view v9, leaf_of_view v10, m_Apply_of_view v11, m_Apply_of_view v12, leaf_of_view v13, leaf_of_view v14, leaf_of_view v15] at h
+
+theorem m__eo_prog_str_substr_len_include_pre_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_1 σ arg1 arg2 arg3 arg4 arg5 = some ()) :
+    σ.decode arg1 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_include_pre_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} (h1 : arg1 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_1 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    σ.decode arg1 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h1 e; subst this
+  simp [m__eo_prog_str_substr_len_include_pre_1, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_include_pre_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_2 σ arg1 arg2 arg3 arg4 arg5 = some ()) :
+    σ.decode arg2 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_include_pre_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} (h2 : arg2 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_2 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    σ.decode arg2 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h2 e; subst this
+  simp [m__eo_prog_str_substr_len_include_pre_2, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_include_pre_3_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_3 σ arg1 arg2 arg3 arg4 arg5 = some ()) :
+    σ.decode arg3 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_include_pre_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} (h3 : arg3 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_3 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    σ.decode arg3 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h3 e; subst this
+  simp [m__eo_prog_str_substr_len_include_pre_3, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_include_pre_4_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_4 σ arg1 arg2 arg3 arg4 arg5 = some ()) :
+    σ.decode arg4 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_include_pre_4_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} (h4 : arg4 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_4 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    σ.decode arg4 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h4 e; subst this
+  simp [m__eo_prog_str_substr_len_include_pre_4, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_include_pre_5_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id} {r___eo_lv_n1_2 : Id} {r___eo_lv_s1_2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h5 : arg5 < σ.size)
+    (h : m__eo_prog_str_substr_len_include_pre_5 σ arg1 arg2 arg3 arg4 arg5 = some (r___eo_lv_n1_2, r___eo_lv_s1_2)) :
+    r___eo_lv_n1_2 < σ.size ∧ r___eo_lv_s1_2 < σ.size ∧ σ.decode arg5 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.geq) (σ.decode r___eo_lv_n1_2)) (Term.Apply (Term.UOp UserOp.str_len) (σ.decode r___eo_lv_s1_2)))) (Term.Boolean true)) := by
+  unfold m__eo_prog_str_substr_len_include_pre_5 at h
+  obtain ⟨kp0, kp1, v0, h⟩ := m_Apply_some h
+  have w4 := valid_of_view (j := kp0) hI h5 v0 (by simp [Node.children])
+  obtain ⟨kp5, kp6, v1, h⟩ := m_Apply_some h
+  have w9 := valid_of_view (j := kp5) hI w4 v1 (by simp [Node.children])
+  obtain ⟨v2, h⟩ := leaf_some h
+  have w10 := valid_of_view (j := kp6) hI w4 v1 (by simp [Node.children])
+  obtain ⟨kp11, kp12, v3, h⟩ := m_Apply_some h
+  have w15 := valid_of_view (j := kp11) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp16, __eo_lv_n1_2, v4, h⟩ := m_Apply_some h
+  have w19 := valid_of_view (j := kp16) hI w15 v4 (by simp [Node.children])
+  obtain ⟨v5, h⟩ := leaf_some h
+  have w20 := valid_of_view (j := __eo_lv_n1_2) hI w15 v4 (by simp [Node.children])
+  have w21 := valid_of_view (j := kp12) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp22, __eo_lv_s1_2, v6, h⟩ := m_Apply_some h
+  have w25 := valid_of_view (j := kp22) hI w21 v6 (by simp [Node.children])
+  obtain ⟨v7, h⟩ := leaf_some h
+  have w26 := valid_of_view (j := __eo_lv_s1_2) hI w21 v6 (by simp [Node.children])
+  have w27 := valid_of_view (j := kp1) hI h5 v0 (by simp [Node.children])
+  obtain ⟨v8, h⟩ := leaf_some h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  refine ⟨w20, w26, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, decode_of_view hI v5, decode_of_view hI v6, decode_of_view hI v7, decode_of_view hI v8, Node.toTerm]
+
+theorem m__eo_prog_str_substr_len_include_pre_5_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {arg5 : Id}
+    (h : m__eo_prog_str_substr_len_include_pre_5 σ arg1 arg2 arg3 arg4 arg5 = none) :
+    ∀ (__eo_lv_n1_2 : Term) (__eo_lv_s1_2 : Term), σ.decode arg5 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.geq) __eo_lv_n1_2) (Term.Apply (Term.UOp UserOp.str_len) __eo_lv_s1_2))) (Term.Boolean true)) → False := by
+  intro __eo_lv_n1_2 __eo_lv_s1_2 eq5
+  obtain ⟨kp0, kp1, v0, e2, e3⟩ := decode_Apply_inv hI eq5
+  obtain ⟨kp5, kp6, v1, e7, e8⟩ := decode_Apply_inv hI e2
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.eq)) (d := σ.decode) hI rfl e7
+  obtain ⟨kp11, kp12, v3, e13, e14⟩ := decode_Apply_inv hI e8
+  obtain ⟨kp16, __eo_lv_n1_2, v4, e17, e18⟩ := decode_Apply_inv hI e13
+  have v5 := decode_leaf_inv (n := (.UOp UserOp.geq)) (d := σ.decode) hI rfl e17
+  obtain ⟨kp22, __eo_lv_s1_2, v6, e23, e24⟩ := decode_Apply_inv hI e14
+  have v7 := decode_leaf_inv (n := (.UOp UserOp.str_len)) (d := σ.decode) hI rfl e23
+  have v8 := decode_leaf_inv (n := (.Boolean true)) (d := σ.decode) hI rfl e3
+  simp [m__eo_prog_str_substr_len_include_pre_5, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2, m_Apply_of_view v3, m_Apply_of_view v4, leaf_of_view v5, m_Apply_of_view v6, leaf_of_view v7, leaf_of_view v8] at h
+
+theorem m__eo_prog_str_substr_len_norm_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_str_substr_len_norm_1 σ arg1 arg2 arg3 arg4 = some ()) :
+    σ.decode arg1 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_norm_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} (h1 : arg1 < σ.size)
+    (h : m__eo_prog_str_substr_len_norm_1 σ arg1 arg2 arg3 arg4 = none) :
+    σ.decode arg1 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h1 e; subst this
+  simp [m__eo_prog_str_substr_len_norm_1, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_norm_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_str_substr_len_norm_2 σ arg1 arg2 arg3 arg4 = some ()) :
+    σ.decode arg2 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_norm_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} (h2 : arg2 < σ.size)
+    (h : m__eo_prog_str_substr_len_norm_2 σ arg1 arg2 arg3 arg4 = none) :
+    σ.decode arg2 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h2 e; subst this
+  simp [m__eo_prog_str_substr_len_norm_2, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_norm_3_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_str_substr_len_norm_3 σ arg1 arg2 arg3 arg4 = some ()) :
+    σ.decode arg3 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_prog_str_substr_len_norm_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} (h3 : arg3 < σ.size)
+    (h : m__eo_prog_str_substr_len_norm_3 σ arg1 arg2 arg3 arg4 = none) :
+    σ.decode arg3 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h3 e; subst this
+  simp [m__eo_prog_str_substr_len_norm_3, stuck_of_zero] at h
+
+theorem m__eo_prog_str_substr_len_norm_4_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id} {r___eo_lv_m1_2 : Id} {r___eo_lv_s1_2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h3 : arg3 < σ.size)
+    (h4 : arg4 < σ.size)
+    (h : m__eo_prog_str_substr_len_norm_4 σ arg1 arg2 arg3 arg4 = some (r___eo_lv_m1_2, r___eo_lv_s1_2)) :
+    r___eo_lv_m1_2 < σ.size ∧ r___eo_lv_s1_2 < σ.size ∧ σ.decode arg4 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.geq) (σ.decode r___eo_lv_m1_2)) (Term.Apply (Term.UOp UserOp.str_len) (σ.decode r___eo_lv_s1_2)))) (Term.Boolean true)) := by
+  unfold m__eo_prog_str_substr_len_norm_4 at h
+  obtain ⟨kp0, kp1, v0, h⟩ := m_Apply_some h
+  have w4 := valid_of_view (j := kp0) hI h4 v0 (by simp [Node.children])
+  obtain ⟨kp5, kp6, v1, h⟩ := m_Apply_some h
+  have w9 := valid_of_view (j := kp5) hI w4 v1 (by simp [Node.children])
+  obtain ⟨v2, h⟩ := leaf_some h
+  have w10 := valid_of_view (j := kp6) hI w4 v1 (by simp [Node.children])
+  obtain ⟨kp11, kp12, v3, h⟩ := m_Apply_some h
+  have w15 := valid_of_view (j := kp11) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp16, __eo_lv_m1_2, v4, h⟩ := m_Apply_some h
+  have w19 := valid_of_view (j := kp16) hI w15 v4 (by simp [Node.children])
+  obtain ⟨v5, h⟩ := leaf_some h
+  have w20 := valid_of_view (j := __eo_lv_m1_2) hI w15 v4 (by simp [Node.children])
+  have w21 := valid_of_view (j := kp12) hI w10 v3 (by simp [Node.children])
+  obtain ⟨kp22, __eo_lv_s1_2, v6, h⟩ := m_Apply_some h
+  have w25 := valid_of_view (j := kp22) hI w21 v6 (by simp [Node.children])
+  obtain ⟨v7, h⟩ := leaf_some h
+  have w26 := valid_of_view (j := __eo_lv_s1_2) hI w21 v6 (by simp [Node.children])
+  have w27 := valid_of_view (j := kp1) hI h4 v0 (by simp [Node.children])
+  obtain ⟨v8, h⟩ := leaf_some h
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  refine ⟨w20, w26, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, decode_of_view hI v4, decode_of_view hI v5, decode_of_view hI v6, decode_of_view hI v7, decode_of_view hI v8, Node.toTerm]
+
 theorem m__eo_prog_str_substr_len_norm_4_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}
     (h : m__eo_prog_str_substr_len_norm_4 σ arg1 arg2 arg3 arg4 = none) :
     ∀ (__eo_lv_m1_2 : Term) (__eo_lv_s1_2 : Term), σ.decode arg4 = (Term.Apply (Term.Apply (Term.UOp UserOp.eq) (Term.Apply (Term.Apply (Term.UOp UserOp.geq) __eo_lv_m1_2) (Term.Apply (Term.UOp UserOp.str_len) __eo_lv_s1_2))) (Term.Boolean true)) → False := by
@@ -3589,24 +4213,24 @@ theorem m__run_evaluate_37_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx
     (h : m__run_evaluate_37 σ arg1 = some (r_sx, r_sy)) :
     r_sx < σ.size ∧ r_sy < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_prefixof) (σ.decode r_sx)) (σ.decode r_sy)) := by
   unfold m__run_evaluate_37 at h
-  obtain ⟨kp952, sy, v0, h⟩ := m_Apply_some h
-  have w955 := valid_of_view (j := kp952) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp956, sx, v1, h⟩ := m_Apply_some h
-  have w959 := valid_of_view (j := kp956) hI w955 v1 (by simp [Node.children])
+  obtain ⟨kp964, sy, v0, h⟩ := m_Apply_some h
+  have w967 := valid_of_view (j := kp964) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp968, sx, v1, h⟩ := m_Apply_some h
+  have w971 := valid_of_view (j := kp968) hI w967 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w960 := valid_of_view (j := sx) hI w955 v1 (by simp [Node.children])
-  have w961 := valid_of_view (j := sy) hI h1 v0 (by simp [Node.children])
+  have w972 := valid_of_view (j := sx) hI w967 v1 (by simp [Node.children])
+  have w973 := valid_of_view (j := sy) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w960, w961, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w972, w973, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_37_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_37 σ arg1 = none) :
     ∀ (sx : Term) (sy : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_prefixof) sx) sy) → False := by
   intro sx sy eq1
-  obtain ⟨kp952, sy, v0, e953, e954⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp956, sx, v1, e957, e958⟩ := decode_Apply_inv hI e953
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_prefixof)) (d := σ.decode) hI rfl e957
+  obtain ⟨kp964, sy, v0, e965, e966⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp968, sx, v1, e969, e970⟩ := decode_Apply_inv hI e965
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_prefixof)) (d := σ.decode) hI rfl e969
   simp [m__run_evaluate_37, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_38_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx : Id} {r_sy : Id}
@@ -3614,24 +4238,24 @@ theorem m__run_evaluate_38_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx
     (h : m__run_evaluate_38 σ arg1 = some (r_sx, r_sy)) :
     r_sx < σ.size ∧ r_sy < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_suffixof) (σ.decode r_sx)) (σ.decode r_sy)) := by
   unfold m__run_evaluate_38 at h
-  obtain ⟨kp990, sy, v0, h⟩ := m_Apply_some h
-  have w993 := valid_of_view (j := kp990) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp994, sx, v1, h⟩ := m_Apply_some h
-  have w997 := valid_of_view (j := kp994) hI w993 v1 (by simp [Node.children])
+  obtain ⟨kp1002, sy, v0, h⟩ := m_Apply_some h
+  have w1005 := valid_of_view (j := kp1002) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1006, sx, v1, h⟩ := m_Apply_some h
+  have w1009 := valid_of_view (j := kp1006) hI w1005 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w998 := valid_of_view (j := sx) hI w993 v1 (by simp [Node.children])
-  have w999 := valid_of_view (j := sy) hI h1 v0 (by simp [Node.children])
+  have w1010 := valid_of_view (j := sx) hI w1005 v1 (by simp [Node.children])
+  have w1011 := valid_of_view (j := sy) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w998, w999, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1010, w1011, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_38_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_38 σ arg1 = none) :
     ∀ (sx : Term) (sy : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_suffixof) sx) sy) → False := by
   intro sx sy eq1
-  obtain ⟨kp990, sy, v0, e991, e992⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp994, sx, v1, e995, e996⟩ := decode_Apply_inv hI e991
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_suffixof)) (d := σ.decode) hI rfl e995
+  obtain ⟨kp1002, sy, v0, e1003, e1004⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1006, sx, v1, e1007, e1008⟩ := decode_Apply_inv hI e1003
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_suffixof)) (d := σ.decode) hI rfl e1007
   simp [m__run_evaluate_38, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_39_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx : Id} {r_sy : Id} {r_n : Id}
@@ -3639,28 +4263,28 @@ theorem m__run_evaluate_39_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx
     (h : m__run_evaluate_39 σ arg1 = some (r_sx, r_sy, r_n)) :
     r_sx < σ.size ∧ r_sy < σ.size ∧ r_n < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_indexof) (σ.decode r_sx)) (σ.decode r_sy)) (σ.decode r_n)) := by
   unfold m__run_evaluate_39 at h
-  obtain ⟨kp1036, n, v0, h⟩ := m_Apply_some h
-  have w1039 := valid_of_view (j := kp1036) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1040, sy, v1, h⟩ := m_Apply_some h
-  have w1043 := valid_of_view (j := kp1040) hI w1039 v1 (by simp [Node.children])
-  obtain ⟨kp1044, sx, v2, h⟩ := m_Apply_some h
-  have w1047 := valid_of_view (j := kp1044) hI w1043 v2 (by simp [Node.children])
+  obtain ⟨kp1048, n, v0, h⟩ := m_Apply_some h
+  have w1051 := valid_of_view (j := kp1048) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1052, sy, v1, h⟩ := m_Apply_some h
+  have w1055 := valid_of_view (j := kp1052) hI w1051 v1 (by simp [Node.children])
+  obtain ⟨kp1056, sx, v2, h⟩ := m_Apply_some h
+  have w1059 := valid_of_view (j := kp1056) hI w1055 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1048 := valid_of_view (j := sx) hI w1043 v2 (by simp [Node.children])
-  have w1049 := valid_of_view (j := sy) hI w1039 v1 (by simp [Node.children])
-  have w1050 := valid_of_view (j := n) hI h1 v0 (by simp [Node.children])
+  have w1060 := valid_of_view (j := sx) hI w1055 v2 (by simp [Node.children])
+  have w1061 := valid_of_view (j := sy) hI w1051 v1 (by simp [Node.children])
+  have w1062 := valid_of_view (j := n) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1048, w1049, w1050, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1060, w1061, w1062, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__run_evaluate_39_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_39 σ arg1 = none) :
     ∀ (sx : Term) (sy : Term) (n : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_indexof) sx) sy) n) → False := by
   intro sx sy n eq1
-  obtain ⟨kp1036, n, v0, e1037, e1038⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1040, sy, v1, e1041, e1042⟩ := decode_Apply_inv hI e1037
-  obtain ⟨kp1044, sx, v2, e1045, e1046⟩ := decode_Apply_inv hI e1041
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_indexof)) (d := σ.decode) hI rfl e1045
+  obtain ⟨kp1048, n, v0, e1049, e1050⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1052, sy, v1, e1053, e1054⟩ := decode_Apply_inv hI e1049
+  obtain ⟨kp1056, sx, v2, e1057, e1058⟩ := decode_Apply_inv hI e1053
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_indexof)) (d := σ.decode) hI rfl e1057
   simp [m__run_evaluate_39, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__run_evaluate_40_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ssx : Id}
@@ -3668,20 +4292,20 @@ theorem m__run_evaluate_40_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ss
     (h : m__run_evaluate_40 σ arg1 = some r_ssx) :
     r_ssx < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_code) (σ.decode r_ssx)) := by
   unfold m__run_evaluate_40 at h
-  obtain ⟨kp1095, ssx, v0, h⟩ := m_Apply_some h
-  have w1098 := valid_of_view (j := kp1095) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1107, ssx, v0, h⟩ := m_Apply_some h
+  have w1110 := valid_of_view (j := kp1107) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1099 := valid_of_view (j := ssx) hI h1 v0 (by simp [Node.children])
+  have w1111 := valid_of_view (j := ssx) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1099, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1111, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_40_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_40 σ arg1 = none) :
     ∀ (ssx : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_code) ssx) → False := by
   intro ssx eq1
-  obtain ⟨kp1095, ssx, v0, e1096, e1097⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_code)) (d := σ.decode) hI rfl e1096
+  obtain ⟨kp1107, ssx, v0, e1108, e1109⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_code)) (d := σ.decode) hI rfl e1108
   simp [m__run_evaluate_40, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_41_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n : Id}
@@ -3689,20 +4313,20 @@ theorem m__run_evaluate_41_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n 
     (h : m__run_evaluate_41 σ arg1 = some r_n) :
     r_n < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_from_code) (σ.decode r_n)) := by
   unfold m__run_evaluate_41 at h
-  obtain ⟨kp1124, n, v0, h⟩ := m_Apply_some h
-  have w1127 := valid_of_view (j := kp1124) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1136, n, v0, h⟩ := m_Apply_some h
+  have w1139 := valid_of_view (j := kp1136) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1128 := valid_of_view (j := n) hI h1 v0 (by simp [Node.children])
+  have w1140 := valid_of_view (j := n) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1128, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1140, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_41_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_41 σ arg1 = none) :
     ∀ (n : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_from_code) n) → False := by
   intro n eq1
-  obtain ⟨kp1124, n, v0, e1125, e1126⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_from_code)) (d := σ.decode) hI rfl e1125
+  obtain ⟨kp1136, n, v0, e1137, e1138⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_from_code)) (d := σ.decode) hI rfl e1137
   simp [m__run_evaluate_41, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_42_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ssx : Id}
@@ -3710,20 +4334,20 @@ theorem m__run_evaluate_42_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ss
     (h : m__run_evaluate_42 σ arg1 = some r_ssx) :
     r_ssx < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_int) (σ.decode r_ssx)) := by
   unfold m__run_evaluate_42 at h
-  obtain ⟨kp1161, ssx, v0, h⟩ := m_Apply_some h
-  have w1164 := valid_of_view (j := kp1161) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1173, ssx, v0, h⟩ := m_Apply_some h
+  have w1176 := valid_of_view (j := kp1173) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1165 := valid_of_view (j := ssx) hI h1 v0 (by simp [Node.children])
+  have w1177 := valid_of_view (j := ssx) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1165, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1177, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_42_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_42 σ arg1 = none) :
     ∀ (ssx : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_int) ssx) → False := by
   intro ssx eq1
-  obtain ⟨kp1161, ssx, v0, e1162, e1163⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_int)) (d := σ.decode) hI rfl e1162
+  obtain ⟨kp1173, ssx, v0, e1174, e1175⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_int)) (d := σ.decode) hI rfl e1174
   simp [m__run_evaluate_42, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_43_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n : Id}
@@ -3731,20 +4355,20 @@ theorem m__run_evaluate_43_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n 
     (h : m__run_evaluate_43 σ arg1 = some r_n) :
     r_n < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_from_int) (σ.decode r_n)) := by
   unfold m__run_evaluate_43 at h
-  obtain ⟨kp1210, n, v0, h⟩ := m_Apply_some h
-  have w1213 := valid_of_view (j := kp1210) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1222, n, v0, h⟩ := m_Apply_some h
+  have w1225 := valid_of_view (j := kp1222) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1214 := valid_of_view (j := n) hI h1 v0 (by simp [Node.children])
+  have w1226 := valid_of_view (j := n) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1214, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1226, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_43_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_43 σ arg1 = none) :
     ∀ (n : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_from_int) n) → False := by
   intro n eq1
-  obtain ⟨kp1210, n, v0, e1211, e1212⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_from_int)) (d := σ.decode) hI rfl e1211
+  obtain ⟨kp1222, n, v0, e1223, e1224⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_from_int)) (d := σ.decode) hI rfl e1223
   simp [m__run_evaluate_43, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_44_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ssx : Id} {r_ssy : Id}
@@ -3752,24 +4376,24 @@ theorem m__run_evaluate_44_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ss
     (h : m__run_evaluate_44 σ arg1 = some (r_ssx, r_ssy)) :
     r_ssx < σ.size ∧ r_ssy < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_leq) (σ.decode r_ssx)) (σ.decode r_ssy)) := by
   unfold m__run_evaluate_44 at h
-  obtain ⟨kp1279, ssy, v0, h⟩ := m_Apply_some h
-  have w1282 := valid_of_view (j := kp1279) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1283, ssx, v1, h⟩ := m_Apply_some h
-  have w1286 := valid_of_view (j := kp1283) hI w1282 v1 (by simp [Node.children])
+  obtain ⟨kp1291, ssy, v0, h⟩ := m_Apply_some h
+  have w1294 := valid_of_view (j := kp1291) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1295, ssx, v1, h⟩ := m_Apply_some h
+  have w1298 := valid_of_view (j := kp1295) hI w1294 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1287 := valid_of_view (j := ssx) hI w1282 v1 (by simp [Node.children])
-  have w1288 := valid_of_view (j := ssy) hI h1 v0 (by simp [Node.children])
+  have w1299 := valid_of_view (j := ssx) hI w1294 v1 (by simp [Node.children])
+  have w1300 := valid_of_view (j := ssy) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1287, w1288, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1299, w1300, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_44_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_44 σ arg1 = none) :
     ∀ (ssx : Term) (ssy : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.str_leq) ssx) ssy) → False := by
   intro ssx ssy eq1
-  obtain ⟨kp1279, ssy, v0, e1280, e1281⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1283, ssx, v1, e1284, e1285⟩ := decode_Apply_inv hI e1280
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_leq)) (d := σ.decode) hI rfl e1284
+  obtain ⟨kp1291, ssy, v0, e1292, e1293⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1295, ssx, v1, e1296, e1297⟩ := decode_Apply_inv hI e1292
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.str_leq)) (d := σ.decode) hI rfl e1296
   simp [m__run_evaluate_44, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_45_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ssx : Id}
@@ -3777,20 +4401,20 @@ theorem m__run_evaluate_45_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ss
     (h : m__run_evaluate_45 σ arg1 = some r_ssx) :
     r_ssx < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_lower) (σ.decode r_ssx)) := by
   unfold m__run_evaluate_45 at h
-  obtain ⟨kp1337, ssx, v0, h⟩ := m_Apply_some h
-  have w1340 := valid_of_view (j := kp1337) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1349, ssx, v0, h⟩ := m_Apply_some h
+  have w1352 := valid_of_view (j := kp1349) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1341 := valid_of_view (j := ssx) hI h1 v0 (by simp [Node.children])
+  have w1353 := valid_of_view (j := ssx) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1341, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1353, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_45_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_45 σ arg1 = none) :
     ∀ (ssx : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_lower) ssx) → False := by
   intro ssx eq1
-  obtain ⟨kp1337, ssx, v0, e1338, e1339⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_lower)) (d := σ.decode) hI rfl e1338
+  obtain ⟨kp1349, ssx, v0, e1350, e1351⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_lower)) (d := σ.decode) hI rfl e1350
   simp [m__run_evaluate_45, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_46_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ssx : Id}
@@ -3798,20 +4422,20 @@ theorem m__run_evaluate_46_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_ss
     (h : m__run_evaluate_46 σ arg1 = some r_ssx) :
     r_ssx < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_upper) (σ.decode r_ssx)) := by
   unfold m__run_evaluate_46 at h
-  obtain ⟨kp1370, ssx, v0, h⟩ := m_Apply_some h
-  have w1373 := valid_of_view (j := kp1370) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1382, ssx, v0, h⟩ := m_Apply_some h
+  have w1385 := valid_of_view (j := kp1382) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1374 := valid_of_view (j := ssx) hI h1 v0 (by simp [Node.children])
+  have w1386 := valid_of_view (j := ssx) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1374, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1386, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_46_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_46 σ arg1 = none) :
     ∀ (ssx : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_to_upper) ssx) → False := by
   intro ssx eq1
-  obtain ⟨kp1370, ssx, v0, e1371, e1372⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_upper)) (d := σ.decode) hI rfl e1371
+  obtain ⟨kp1382, ssx, v0, e1383, e1384⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_to_upper)) (d := σ.decode) hI rfl e1383
   simp [m__run_evaluate_46, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_47_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx : Id}
@@ -3819,20 +4443,20 @@ theorem m__run_evaluate_47_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx
     (h : m__run_evaluate_47 σ arg1 = some r_sx) :
     r_sx < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_rev) (σ.decode r_sx)) := by
   unfold m__run_evaluate_47 at h
-  obtain ⟨kp1403, sx, v0, h⟩ := m_Apply_some h
-  have w1406 := valid_of_view (j := kp1403) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1415, sx, v0, h⟩ := m_Apply_some h
+  have w1418 := valid_of_view (j := kp1415) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1407 := valid_of_view (j := sx) hI h1 v0 (by simp [Node.children])
+  have w1419 := valid_of_view (j := sx) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1407, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1419, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_47_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_47 σ arg1 = none) :
     ∀ (sx : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.str_rev) sx) → False := by
   intro sx eq1
-  obtain ⟨kp1403, sx, v0, e1404, e1405⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_rev)) (d := σ.decode) hI rfl e1404
+  obtain ⟨kp1415, sx, v0, e1416, e1417⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.str_rev)) (d := σ.decode) hI rfl e1416
   simp [m__run_evaluate_47, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_48_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx : Id} {r_n : Id} {r_sy : Id}
@@ -3840,28 +4464,28 @@ theorem m__run_evaluate_48_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_sx
     (h : m__run_evaluate_48 σ arg1 = some (r_sx, r_n, r_sy)) :
     r_sx < σ.size ∧ r_n < σ.size ∧ r_sy < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_update) (σ.decode r_sx)) (σ.decode r_n)) (σ.decode r_sy)) := by
   unfold m__run_evaluate_48 at h
-  obtain ⟨kp1440, sy, v0, h⟩ := m_Apply_some h
-  have w1443 := valid_of_view (j := kp1440) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1444, n, v1, h⟩ := m_Apply_some h
-  have w1447 := valid_of_view (j := kp1444) hI w1443 v1 (by simp [Node.children])
-  obtain ⟨kp1448, sx, v2, h⟩ := m_Apply_some h
-  have w1451 := valid_of_view (j := kp1448) hI w1447 v2 (by simp [Node.children])
+  obtain ⟨kp1452, sy, v0, h⟩ := m_Apply_some h
+  have w1455 := valid_of_view (j := kp1452) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1456, n, v1, h⟩ := m_Apply_some h
+  have w1459 := valid_of_view (j := kp1456) hI w1455 v1 (by simp [Node.children])
+  obtain ⟨kp1460, sx, v2, h⟩ := m_Apply_some h
+  have w1463 := valid_of_view (j := kp1460) hI w1459 v2 (by simp [Node.children])
   obtain ⟨v3, h⟩ := leaf_some h
-  have w1452 := valid_of_view (j := sx) hI w1447 v2 (by simp [Node.children])
-  have w1453 := valid_of_view (j := n) hI w1443 v1 (by simp [Node.children])
-  have w1454 := valid_of_view (j := sy) hI h1 v0 (by simp [Node.children])
+  have w1464 := valid_of_view (j := sx) hI w1459 v2 (by simp [Node.children])
+  have w1465 := valid_of_view (j := n) hI w1455 v1 (by simp [Node.children])
+  have w1466 := valid_of_view (j := sy) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1452, w1453, w1454, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
+  refine ⟨w1464, w1465, w1466, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
 
 theorem m__run_evaluate_48_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_48 σ arg1 = none) :
     ∀ (sx : Term) (n : Term) (sy : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.Apply (Term.UOp UserOp.str_update) sx) n) sy) → False := by
   intro sx n sy eq1
-  obtain ⟨kp1440, sy, v0, e1441, e1442⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1444, n, v1, e1445, e1446⟩ := decode_Apply_inv hI e1441
-  obtain ⟨kp1448, sx, v2, e1449, e1450⟩ := decode_Apply_inv hI e1445
-  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_update)) (d := σ.decode) hI rfl e1449
+  obtain ⟨kp1452, sy, v0, e1453, e1454⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1456, n, v1, e1457, e1458⟩ := decode_Apply_inv hI e1453
+  obtain ⟨kp1460, sx, v2, e1461, e1462⟩ := decode_Apply_inv hI e1457
+  have v3 := decode_leaf_inv (n := (.UOp UserOp.str_update)) (d := σ.decode) hI rfl e1461
   simp [m__run_evaluate_48, kguard, m_Apply_of_view v0, m_Apply_of_view v1, m_Apply_of_view v2, leaf_of_view v3] at h
 
 theorem m__run_evaluate_49_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id}
@@ -3869,20 +4493,20 @@ theorem m__run_evaluate_49_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_49 σ arg1 = some r_xb) :
     r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvnot) (σ.decode r_xb)) := by
   unfold m__run_evaluate_49 at h
-  obtain ⟨kp1531, xb, v0, h⟩ := m_Apply_some h
-  have w1534 := valid_of_view (j := kp1531) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1543, xb, v0, h⟩ := m_Apply_some h
+  have w1546 := valid_of_view (j := kp1543) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1535 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  have w1547 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1535, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1547, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_49_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_49 σ arg1 = none) :
     ∀ (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvnot) xb) → False := by
   intro xb eq1
-  obtain ⟨kp1531, xb, v0, e1532, e1533⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvnot)) (d := σ.decode) hI rfl e1532
+  obtain ⟨kp1543, xb, v0, e1544, e1545⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvnot)) (d := σ.decode) hI rfl e1544
   simp [m__run_evaluate_49, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_50_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id}
@@ -3890,20 +4514,20 @@ theorem m__run_evaluate_50_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_50 σ arg1 = some r_xb) :
     r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvneg) (σ.decode r_xb)) := by
   unfold m__run_evaluate_50 at h
-  obtain ⟨kp1540, xb, v0, h⟩ := m_Apply_some h
-  have w1543 := valid_of_view (j := kp1540) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1552, xb, v0, h⟩ := m_Apply_some h
+  have w1555 := valid_of_view (j := kp1552) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w1544 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  have w1556 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w1544, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w1556, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_50_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_50 σ arg1 = none) :
     ∀ (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.bvneg) xb) → False := by
   intro xb eq1
-  obtain ⟨kp1540, xb, v0, e1541, e1542⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvneg)) (d := σ.decode) hI rfl e1541
+  obtain ⟨kp1552, xb, v0, e1553, e1554⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.bvneg)) (d := σ.decode) hI rfl e1553
   simp [m__run_evaluate_50, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_51_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_ybs : Id}
@@ -3911,24 +4535,24 @@ theorem m__run_evaluate_51_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_51 σ arg1 = some (r_xb, r_ybs)) :
     r_xb < σ.size ∧ r_ybs < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvadd) (σ.decode r_xb)) (σ.decode r_ybs)) := by
   unfold m__run_evaluate_51 at h
-  obtain ⟨kp1549, ybs, v0, h⟩ := m_Apply_some h
-  have w1552 := valid_of_view (j := kp1549) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1553, xb, v1, h⟩ := m_Apply_some h
-  have w1556 := valid_of_view (j := kp1553) hI w1552 v1 (by simp [Node.children])
+  obtain ⟨kp1561, ybs, v0, h⟩ := m_Apply_some h
+  have w1564 := valid_of_view (j := kp1561) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1565, xb, v1, h⟩ := m_Apply_some h
+  have w1568 := valid_of_view (j := kp1565) hI w1564 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1557 := valid_of_view (j := xb) hI w1552 v1 (by simp [Node.children])
-  have w1558 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
+  have w1569 := valid_of_view (j := xb) hI w1564 v1 (by simp [Node.children])
+  have w1570 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1557, w1558, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1569, w1570, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_51_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_51 σ arg1 = none) :
     ∀ (xb : Term) (ybs : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvadd) xb) ybs) → False := by
   intro xb ybs eq1
-  obtain ⟨kp1549, ybs, v0, e1550, e1551⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1553, xb, v1, e1554, e1555⟩ := decode_Apply_inv hI e1550
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvadd)) (d := σ.decode) hI rfl e1554
+  obtain ⟨kp1561, ybs, v0, e1562, e1563⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1565, xb, v1, e1566, e1567⟩ := decode_Apply_inv hI e1562
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvadd)) (d := σ.decode) hI rfl e1566
   simp [m__run_evaluate_51, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_52_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_ybs : Id}
@@ -3936,24 +4560,24 @@ theorem m__run_evaluate_52_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_52 σ arg1 = some (r_xb, r_ybs)) :
     r_xb < σ.size ∧ r_ybs < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvmul) (σ.decode r_xb)) (σ.decode r_ybs)) := by
   unfold m__run_evaluate_52 at h
-  obtain ⟨kp1567, ybs, v0, h⟩ := m_Apply_some h
-  have w1570 := valid_of_view (j := kp1567) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1571, xb, v1, h⟩ := m_Apply_some h
-  have w1574 := valid_of_view (j := kp1571) hI w1570 v1 (by simp [Node.children])
+  obtain ⟨kp1579, ybs, v0, h⟩ := m_Apply_some h
+  have w1582 := valid_of_view (j := kp1579) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1583, xb, v1, h⟩ := m_Apply_some h
+  have w1586 := valid_of_view (j := kp1583) hI w1582 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1575 := valid_of_view (j := xb) hI w1570 v1 (by simp [Node.children])
-  have w1576 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
+  have w1587 := valid_of_view (j := xb) hI w1582 v1 (by simp [Node.children])
+  have w1588 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1575, w1576, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1587, w1588, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_52_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_52 σ arg1 = none) :
     ∀ (xb : Term) (ybs : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvmul) xb) ybs) → False := by
   intro xb ybs eq1
-  obtain ⟨kp1567, ybs, v0, e1568, e1569⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1571, xb, v1, e1572, e1573⟩ := decode_Apply_inv hI e1568
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvmul)) (d := σ.decode) hI rfl e1572
+  obtain ⟨kp1579, ybs, v0, e1580, e1581⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1583, xb, v1, e1584, e1585⟩ := decode_Apply_inv hI e1580
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvmul)) (d := σ.decode) hI rfl e1584
   simp [m__run_evaluate_52, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_53_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -3961,24 +4585,24 @@ theorem m__run_evaluate_53_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_53 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvudiv) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_53 at h
-  obtain ⟨kp1585, yb, v0, h⟩ := m_Apply_some h
-  have w1588 := valid_of_view (j := kp1585) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1589, xb, v1, h⟩ := m_Apply_some h
-  have w1592 := valid_of_view (j := kp1589) hI w1588 v1 (by simp [Node.children])
+  obtain ⟨kp1597, yb, v0, h⟩ := m_Apply_some h
+  have w1600 := valid_of_view (j := kp1597) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1601, xb, v1, h⟩ := m_Apply_some h
+  have w1604 := valid_of_view (j := kp1601) hI w1600 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1593 := valid_of_view (j := xb) hI w1588 v1 (by simp [Node.children])
-  have w1594 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w1605 := valid_of_view (j := xb) hI w1600 v1 (by simp [Node.children])
+  have w1606 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1593, w1594, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1605, w1606, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_53_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_53 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvudiv) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp1585, yb, v0, e1586, e1587⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1589, xb, v1, e1590, e1591⟩ := decode_Apply_inv hI e1586
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvudiv)) (d := σ.decode) hI rfl e1590
+  obtain ⟨kp1597, yb, v0, e1598, e1599⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1601, xb, v1, e1602, e1603⟩ := decode_Apply_inv hI e1598
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvudiv)) (d := σ.decode) hI rfl e1602
   simp [m__run_evaluate_53, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_54_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -3986,24 +4610,24 @@ theorem m__run_evaluate_54_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_54 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvurem) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_54 at h
-  obtain ⟨kp1651, yb, v0, h⟩ := m_Apply_some h
-  have w1654 := valid_of_view (j := kp1651) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1655, xb, v1, h⟩ := m_Apply_some h
-  have w1658 := valid_of_view (j := kp1655) hI w1654 v1 (by simp [Node.children])
+  obtain ⟨kp1663, yb, v0, h⟩ := m_Apply_some h
+  have w1666 := valid_of_view (j := kp1663) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1667, xb, v1, h⟩ := m_Apply_some h
+  have w1670 := valid_of_view (j := kp1667) hI w1666 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1659 := valid_of_view (j := xb) hI w1654 v1 (by simp [Node.children])
-  have w1660 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w1671 := valid_of_view (j := xb) hI w1666 v1 (by simp [Node.children])
+  have w1672 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1659, w1660, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1671, w1672, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_54_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_54 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvurem) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp1651, yb, v0, e1652, e1653⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1655, xb, v1, e1656, e1657⟩ := decode_Apply_inv hI e1652
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvurem)) (d := σ.decode) hI rfl e1656
+  obtain ⟨kp1663, yb, v0, e1664, e1665⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1667, xb, v1, e1668, e1669⟩ := decode_Apply_inv hI e1664
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvurem)) (d := σ.decode) hI rfl e1668
   simp [m__run_evaluate_54, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_55_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_ybs : Id}
@@ -4011,24 +4635,24 @@ theorem m__run_evaluate_55_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_55 σ arg1 = some (r_xb, r_ybs)) :
     r_xb < σ.size ∧ r_ybs < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvand) (σ.decode r_xb)) (σ.decode r_ybs)) := by
   unfold m__run_evaluate_55 at h
-  obtain ⟨kp1681, ybs, v0, h⟩ := m_Apply_some h
-  have w1684 := valid_of_view (j := kp1681) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1685, xb, v1, h⟩ := m_Apply_some h
-  have w1688 := valid_of_view (j := kp1685) hI w1684 v1 (by simp [Node.children])
+  obtain ⟨kp1693, ybs, v0, h⟩ := m_Apply_some h
+  have w1696 := valid_of_view (j := kp1693) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1697, xb, v1, h⟩ := m_Apply_some h
+  have w1700 := valid_of_view (j := kp1697) hI w1696 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1689 := valid_of_view (j := xb) hI w1684 v1 (by simp [Node.children])
-  have w1690 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
+  have w1701 := valid_of_view (j := xb) hI w1696 v1 (by simp [Node.children])
+  have w1702 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1689, w1690, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1701, w1702, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_55_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_55 σ arg1 = none) :
     ∀ (xb : Term) (ybs : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvand) xb) ybs) → False := by
   intro xb ybs eq1
-  obtain ⟨kp1681, ybs, v0, e1682, e1683⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1685, xb, v1, e1686, e1687⟩ := decode_Apply_inv hI e1682
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvand)) (d := σ.decode) hI rfl e1686
+  obtain ⟨kp1693, ybs, v0, e1694, e1695⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1697, xb, v1, e1698, e1699⟩ := decode_Apply_inv hI e1694
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvand)) (d := σ.decode) hI rfl e1698
   simp [m__run_evaluate_55, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_56_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_ybs : Id}
@@ -4036,24 +4660,24 @@ theorem m__run_evaluate_56_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_56 σ arg1 = some (r_xb, r_ybs)) :
     r_xb < σ.size ∧ r_ybs < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvor) (σ.decode r_xb)) (σ.decode r_ybs)) := by
   unfold m__run_evaluate_56 at h
-  obtain ⟨kp1699, ybs, v0, h⟩ := m_Apply_some h
-  have w1702 := valid_of_view (j := kp1699) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1703, xb, v1, h⟩ := m_Apply_some h
-  have w1706 := valid_of_view (j := kp1703) hI w1702 v1 (by simp [Node.children])
+  obtain ⟨kp1711, ybs, v0, h⟩ := m_Apply_some h
+  have w1714 := valid_of_view (j := kp1711) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1715, xb, v1, h⟩ := m_Apply_some h
+  have w1718 := valid_of_view (j := kp1715) hI w1714 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1707 := valid_of_view (j := xb) hI w1702 v1 (by simp [Node.children])
-  have w1708 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
+  have w1719 := valid_of_view (j := xb) hI w1714 v1 (by simp [Node.children])
+  have w1720 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1707, w1708, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1719, w1720, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_56_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_56 σ arg1 = none) :
     ∀ (xb : Term) (ybs : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvor) xb) ybs) → False := by
   intro xb ybs eq1
-  obtain ⟨kp1699, ybs, v0, e1700, e1701⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1703, xb, v1, e1704, e1705⟩ := decode_Apply_inv hI e1700
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvor)) (d := σ.decode) hI rfl e1704
+  obtain ⟨kp1711, ybs, v0, e1712, e1713⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1715, xb, v1, e1716, e1717⟩ := decode_Apply_inv hI e1712
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvor)) (d := σ.decode) hI rfl e1716
   simp [m__run_evaluate_56, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_57_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_ybs : Id}
@@ -4061,24 +4685,24 @@ theorem m__run_evaluate_57_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_57 σ arg1 = some (r_xb, r_ybs)) :
     r_xb < σ.size ∧ r_ybs < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvxor) (σ.decode r_xb)) (σ.decode r_ybs)) := by
   unfold m__run_evaluate_57 at h
-  obtain ⟨kp1717, ybs, v0, h⟩ := m_Apply_some h
-  have w1720 := valid_of_view (j := kp1717) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1721, xb, v1, h⟩ := m_Apply_some h
-  have w1724 := valid_of_view (j := kp1721) hI w1720 v1 (by simp [Node.children])
+  obtain ⟨kp1729, ybs, v0, h⟩ := m_Apply_some h
+  have w1732 := valid_of_view (j := kp1729) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1733, xb, v1, h⟩ := m_Apply_some h
+  have w1736 := valid_of_view (j := kp1733) hI w1732 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1725 := valid_of_view (j := xb) hI w1720 v1 (by simp [Node.children])
-  have w1726 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
+  have w1737 := valid_of_view (j := xb) hI w1732 v1 (by simp [Node.children])
+  have w1738 := valid_of_view (j := ybs) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1725, w1726, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1737, w1738, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_57_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_57 σ arg1 = none) :
     ∀ (xb : Term) (ybs : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvxor) xb) ybs) → False := by
   intro xb ybs eq1
-  obtain ⟨kp1717, ybs, v0, e1718, e1719⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1721, xb, v1, e1722, e1723⟩ := decode_Apply_inv hI e1718
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvxor)) (d := σ.decode) hI rfl e1722
+  obtain ⟨kp1729, ybs, v0, e1730, e1731⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1733, xb, v1, e1734, e1735⟩ := decode_Apply_inv hI e1730
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvxor)) (d := σ.decode) hI rfl e1734
   simp [m__run_evaluate_57, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_58_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_zbs : Id}
@@ -4086,24 +4710,24 @@ theorem m__run_evaluate_58_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_58 σ arg1 = some (r_xb, r_zbs)) :
     r_xb < σ.size ∧ r_zbs < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.concat) (σ.decode r_xb)) (σ.decode r_zbs)) := by
   unfold m__run_evaluate_58 at h
-  obtain ⟨kp1735, zbs, v0, h⟩ := m_Apply_some h
-  have w1738 := valid_of_view (j := kp1735) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1739, xb, v1, h⟩ := m_Apply_some h
-  have w1742 := valid_of_view (j := kp1739) hI w1738 v1 (by simp [Node.children])
+  obtain ⟨kp1747, zbs, v0, h⟩ := m_Apply_some h
+  have w1750 := valid_of_view (j := kp1747) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1751, xb, v1, h⟩ := m_Apply_some h
+  have w1754 := valid_of_view (j := kp1751) hI w1750 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1743 := valid_of_view (j := xb) hI w1738 v1 (by simp [Node.children])
-  have w1744 := valid_of_view (j := zbs) hI h1 v0 (by simp [Node.children])
+  have w1755 := valid_of_view (j := xb) hI w1750 v1 (by simp [Node.children])
+  have w1756 := valid_of_view (j := zbs) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1743, w1744, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1755, w1756, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_58_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_58 σ arg1 = none) :
     ∀ (xb : Term) (zbs : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.concat) xb) zbs) → False := by
   intro xb zbs eq1
-  obtain ⟨kp1735, zbs, v0, e1736, e1737⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1739, xb, v1, e1740, e1741⟩ := decode_Apply_inv hI e1736
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.concat)) (d := σ.decode) hI rfl e1740
+  obtain ⟨kp1747, zbs, v0, e1748, e1749⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1751, xb, v1, e1752, e1753⟩ := decode_Apply_inv hI e1748
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.concat)) (d := σ.decode) hI rfl e1752
   simp [m__run_evaluate_58, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_59_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4111,24 +4735,24 @@ theorem m__run_evaluate_59_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_59 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsub) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_59 at h
-  obtain ⟨kp1753, yb, v0, h⟩ := m_Apply_some h
-  have w1756 := valid_of_view (j := kp1753) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1757, xb, v1, h⟩ := m_Apply_some h
-  have w1760 := valid_of_view (j := kp1757) hI w1756 v1 (by simp [Node.children])
+  obtain ⟨kp1765, yb, v0, h⟩ := m_Apply_some h
+  have w1768 := valid_of_view (j := kp1765) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1769, xb, v1, h⟩ := m_Apply_some h
+  have w1772 := valid_of_view (j := kp1769) hI w1768 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1761 := valid_of_view (j := xb) hI w1756 v1 (by simp [Node.children])
-  have w1762 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w1773 := valid_of_view (j := xb) hI w1768 v1 (by simp [Node.children])
+  have w1774 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1761, w1762, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1773, w1774, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_59_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_59 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsub) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp1753, yb, v0, e1754, e1755⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1757, xb, v1, e1758, e1759⟩ := decode_Apply_inv hI e1754
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsub)) (d := σ.decode) hI rfl e1758
+  obtain ⟨kp1765, yb, v0, e1766, e1767⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1769, xb, v1, e1770, e1771⟩ := decode_Apply_inv hI e1766
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsub)) (d := σ.decode) hI rfl e1770
   simp [m__run_evaluate_59, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_60_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_m : Id} {r_n : Id} {r_xb : Id}
@@ -4136,23 +4760,23 @@ theorem m__run_evaluate_60_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_m 
     (h : m__run_evaluate_60 σ arg1 = some (r_m, r_n, r_xb)) :
     r_m < σ.size ∧ r_n < σ.size ∧ r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp2 UserOp2.extract (σ.decode r_m) (σ.decode r_n)) (σ.decode r_xb)) := by
   unfold m__run_evaluate_60 at h
-  obtain ⟨kp1775, xb, v0, h⟩ := m_Apply_some h
-  have w1778 := valid_of_view (j := kp1775) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko1779, m, n, v1, h⟩ := m_UOp2_some h
-  obtain ⟨g1780, h⟩ := kguard_some h
-  have w1783 := valid_of_view (j := m) hI w1778 v1 (by simp [Node.children])
-  have w1784 := valid_of_view (j := n) hI w1778 v1 (by simp [Node.children])
-  have w1785 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1787, xb, v0, h⟩ := m_Apply_some h
+  have w1790 := valid_of_view (j := kp1787) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko1791, m, n, v1, h⟩ := m_UOp2_some h
+  obtain ⟨g1792, h⟩ := kguard_some h
+  have w1795 := valid_of_view (j := m) hI w1790 v1 (by simp [Node.children])
+  have w1796 := valid_of_view (j := n) hI w1790 v1 (by simp [Node.children])
+  have w1797 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl, rfl⟩ := h
-  refine ⟨w1783, w1784, w1785, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1780, Node.toTerm]
+  refine ⟨w1795, w1796, w1797, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g1792, Node.toTerm]
 
 theorem m__run_evaluate_60_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_60 σ arg1 = none) :
     ∀ (m : Term) (n : Term) (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp2 UserOp2.extract m n) xb) → False := by
   intro m n xb eq1
-  obtain ⟨kp1775, xb, v0, e1776, e1777⟩ := decode_Apply_inv hI eq1
-  obtain ⟨m, n, v1, e1781, e1782⟩ := decode_UOp2_inv hI e1776
+  obtain ⟨kp1787, xb, v0, e1788, e1789⟩ := decode_Apply_inv hI eq1
+  obtain ⟨m, n, v1, e1793, e1794⟩ := decode_UOp2_inv hI e1788
   simp [m__run_evaluate_60, kguard, m_Apply_of_view v0, m_UOp2_of_view v1] at h
 
 theorem m__run_evaluate_61_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4160,24 +4784,24 @@ theorem m__run_evaluate_61_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_61 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvult) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_61 at h
-  obtain ⟨kp1790, yb, v0, h⟩ := m_Apply_some h
-  have w1793 := valid_of_view (j := kp1790) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1794, xb, v1, h⟩ := m_Apply_some h
-  have w1797 := valid_of_view (j := kp1794) hI w1793 v1 (by simp [Node.children])
+  obtain ⟨kp1802, yb, v0, h⟩ := m_Apply_some h
+  have w1805 := valid_of_view (j := kp1802) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1806, xb, v1, h⟩ := m_Apply_some h
+  have w1809 := valid_of_view (j := kp1806) hI w1805 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1798 := valid_of_view (j := xb) hI w1793 v1 (by simp [Node.children])
-  have w1799 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w1810 := valid_of_view (j := xb) hI w1805 v1 (by simp [Node.children])
+  have w1811 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1798, w1799, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1810, w1811, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_61_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_61 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvult) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp1790, yb, v0, e1791, e1792⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1794, xb, v1, e1795, e1796⟩ := decode_Apply_inv hI e1791
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvult)) (d := σ.decode) hI rfl e1795
+  obtain ⟨kp1802, yb, v0, e1803, e1804⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1806, xb, v1, e1807, e1808⟩ := decode_Apply_inv hI e1803
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvult)) (d := σ.decode) hI rfl e1807
   simp [m__run_evaluate_61, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_62_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4185,24 +4809,24 @@ theorem m__run_evaluate_62_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_62 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvule) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_62 at h
-  obtain ⟨kp1816, yb, v0, h⟩ := m_Apply_some h
-  have w1819 := valid_of_view (j := kp1816) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1820, xb, v1, h⟩ := m_Apply_some h
-  have w1823 := valid_of_view (j := kp1820) hI w1819 v1 (by simp [Node.children])
+  obtain ⟨kp1828, yb, v0, h⟩ := m_Apply_some h
+  have w1831 := valid_of_view (j := kp1828) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1832, xb, v1, h⟩ := m_Apply_some h
+  have w1835 := valid_of_view (j := kp1832) hI w1831 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1824 := valid_of_view (j := xb) hI w1819 v1 (by simp [Node.children])
-  have w1825 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w1836 := valid_of_view (j := xb) hI w1831 v1 (by simp [Node.children])
+  have w1837 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1824, w1825, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1836, w1837, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_62_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_62 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvule) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp1816, yb, v0, e1817, e1818⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1820, xb, v1, e1821, e1822⟩ := decode_Apply_inv hI e1817
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvule)) (d := σ.decode) hI rfl e1821
+  obtain ⟨kp1828, yb, v0, e1829, e1830⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1832, xb, v1, e1833, e1834⟩ := decode_Apply_inv hI e1829
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvule)) (d := σ.decode) hI rfl e1833
   simp [m__run_evaluate_62, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_63_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4210,24 +4834,24 @@ theorem m__run_evaluate_63_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_63 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvugt) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_63 at h
-  obtain ⟨kp1842, yb, v0, h⟩ := m_Apply_some h
-  have w1845 := valid_of_view (j := kp1842) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1846, xb, v1, h⟩ := m_Apply_some h
-  have w1849 := valid_of_view (j := kp1846) hI w1845 v1 (by simp [Node.children])
+  obtain ⟨kp1854, yb, v0, h⟩ := m_Apply_some h
+  have w1857 := valid_of_view (j := kp1854) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1858, xb, v1, h⟩ := m_Apply_some h
+  have w1861 := valid_of_view (j := kp1858) hI w1857 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1850 := valid_of_view (j := xb) hI w1845 v1 (by simp [Node.children])
-  have w1851 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w1862 := valid_of_view (j := xb) hI w1857 v1 (by simp [Node.children])
+  have w1863 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1850, w1851, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1862, w1863, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_63_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_63 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvugt) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp1842, yb, v0, e1843, e1844⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1846, xb, v1, e1847, e1848⟩ := decode_Apply_inv hI e1843
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvugt)) (d := σ.decode) hI rfl e1847
+  obtain ⟨kp1854, yb, v0, e1855, e1856⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1858, xb, v1, e1859, e1860⟩ := decode_Apply_inv hI e1855
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvugt)) (d := σ.decode) hI rfl e1859
   simp [m__run_evaluate_63, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_64_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4235,24 +4859,24 @@ theorem m__run_evaluate_64_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_64 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvuge) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_64 at h
-  obtain ⟨kp1868, yb, v0, h⟩ := m_Apply_some h
-  have w1871 := valid_of_view (j := kp1868) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1872, xb, v1, h⟩ := m_Apply_some h
-  have w1875 := valid_of_view (j := kp1872) hI w1871 v1 (by simp [Node.children])
+  obtain ⟨kp1880, yb, v0, h⟩ := m_Apply_some h
+  have w1883 := valid_of_view (j := kp1880) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1884, xb, v1, h⟩ := m_Apply_some h
+  have w1887 := valid_of_view (j := kp1884) hI w1883 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1876 := valid_of_view (j := xb) hI w1871 v1 (by simp [Node.children])
-  have w1877 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w1888 := valid_of_view (j := xb) hI w1883 v1 (by simp [Node.children])
+  have w1889 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1876, w1877, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1888, w1889, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_64_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_64 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvuge) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp1868, yb, v0, e1869, e1870⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1872, xb, v1, e1873, e1874⟩ := decode_Apply_inv hI e1869
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvuge)) (d := σ.decode) hI rfl e1873
+  obtain ⟨kp1880, yb, v0, e1881, e1882⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1884, xb, v1, e1885, e1886⟩ := decode_Apply_inv hI e1881
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvuge)) (d := σ.decode) hI rfl e1885
   simp [m__run_evaluate_64, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_65_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4260,24 +4884,24 @@ theorem m__run_evaluate_65_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_65 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvslt) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_65 at h
-  obtain ⟨kp1894, yb, v0, h⟩ := m_Apply_some h
-  have w1897 := valid_of_view (j := kp1894) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp1898, xb, v1, h⟩ := m_Apply_some h
-  have w1901 := valid_of_view (j := kp1898) hI w1897 v1 (by simp [Node.children])
+  obtain ⟨kp1906, yb, v0, h⟩ := m_Apply_some h
+  have w1909 := valid_of_view (j := kp1906) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp1910, xb, v1, h⟩ := m_Apply_some h
+  have w1913 := valid_of_view (j := kp1910) hI w1909 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w1902 := valid_of_view (j := xb) hI w1897 v1 (by simp [Node.children])
-  have w1903 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w1914 := valid_of_view (j := xb) hI w1909 v1 (by simp [Node.children])
+  have w1915 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w1902, w1903, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w1914, w1915, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_65_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_65 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvslt) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp1894, yb, v0, e1895, e1896⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp1898, xb, v1, e1899, e1900⟩ := decode_Apply_inv hI e1895
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvslt)) (d := σ.decode) hI rfl e1899
+  obtain ⟨kp1906, yb, v0, e1907, e1908⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp1910, xb, v1, e1911, e1912⟩ := decode_Apply_inv hI e1907
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvslt)) (d := σ.decode) hI rfl e1911
   simp [m__run_evaluate_65, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_66_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4285,24 +4909,24 @@ theorem m__run_evaluate_66_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_66 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsle) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_66 at h
-  obtain ⟨kp2088, yb, v0, h⟩ := m_Apply_some h
-  have w2091 := valid_of_view (j := kp2088) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2092, xb, v1, h⟩ := m_Apply_some h
-  have w2095 := valid_of_view (j := kp2092) hI w2091 v1 (by simp [Node.children])
+  obtain ⟨kp2100, yb, v0, h⟩ := m_Apply_some h
+  have w2103 := valid_of_view (j := kp2100) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2104, xb, v1, h⟩ := m_Apply_some h
+  have w2107 := valid_of_view (j := kp2104) hI w2103 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2096 := valid_of_view (j := xb) hI w2091 v1 (by simp [Node.children])
-  have w2097 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w2108 := valid_of_view (j := xb) hI w2103 v1 (by simp [Node.children])
+  have w2109 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2096, w2097, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2108, w2109, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_66_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_66 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsle) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp2088, yb, v0, e2089, e2090⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2092, xb, v1, e2093, e2094⟩ := decode_Apply_inv hI e2089
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsle)) (d := σ.decode) hI rfl e2093
+  obtain ⟨kp2100, yb, v0, e2101, e2102⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2104, xb, v1, e2105, e2106⟩ := decode_Apply_inv hI e2101
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsle)) (d := σ.decode) hI rfl e2105
   simp [m__run_evaluate_66, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_67_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4310,24 +4934,24 @@ theorem m__run_evaluate_67_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_67 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsgt) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_67 at h
-  obtain ⟨kp2290, yb, v0, h⟩ := m_Apply_some h
-  have w2293 := valid_of_view (j := kp2290) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2294, xb, v1, h⟩ := m_Apply_some h
-  have w2297 := valid_of_view (j := kp2294) hI w2293 v1 (by simp [Node.children])
+  obtain ⟨kp2302, yb, v0, h⟩ := m_Apply_some h
+  have w2305 := valid_of_view (j := kp2302) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2306, xb, v1, h⟩ := m_Apply_some h
+  have w2309 := valid_of_view (j := kp2306) hI w2305 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2298 := valid_of_view (j := xb) hI w2293 v1 (by simp [Node.children])
-  have w2299 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w2310 := valid_of_view (j := xb) hI w2305 v1 (by simp [Node.children])
+  have w2311 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2298, w2299, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2310, w2311, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_67_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_67 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsgt) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp2290, yb, v0, e2291, e2292⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2294, xb, v1, e2295, e2296⟩ := decode_Apply_inv hI e2291
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsgt)) (d := σ.decode) hI rfl e2295
+  obtain ⟨kp2302, yb, v0, e2303, e2304⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2306, xb, v1, e2307, e2308⟩ := decode_Apply_inv hI e2303
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsgt)) (d := σ.decode) hI rfl e2307
   simp [m__run_evaluate_67, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_68_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4335,24 +4959,24 @@ theorem m__run_evaluate_68_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_68 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsge) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_68 at h
-  obtain ⟨kp2484, yb, v0, h⟩ := m_Apply_some h
-  have w2487 := valid_of_view (j := kp2484) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2488, xb, v1, h⟩ := m_Apply_some h
-  have w2491 := valid_of_view (j := kp2488) hI w2487 v1 (by simp [Node.children])
+  obtain ⟨kp2496, yb, v0, h⟩ := m_Apply_some h
+  have w2499 := valid_of_view (j := kp2496) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2500, xb, v1, h⟩ := m_Apply_some h
+  have w2503 := valid_of_view (j := kp2500) hI w2499 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2492 := valid_of_view (j := xb) hI w2487 v1 (by simp [Node.children])
-  have w2493 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w2504 := valid_of_view (j := xb) hI w2499 v1 (by simp [Node.children])
+  have w2505 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2492, w2493, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2504, w2505, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_68_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_68 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvsge) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp2484, yb, v0, e2485, e2486⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2488, xb, v1, e2489, e2490⟩ := decode_Apply_inv hI e2485
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsge)) (d := σ.decode) hI rfl e2489
+  obtain ⟨kp2496, yb, v0, e2497, e2498⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2500, xb, v1, e2501, e2502⟩ := decode_Apply_inv hI e2497
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvsge)) (d := σ.decode) hI rfl e2501
   simp [m__run_evaluate_68, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_69_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4360,24 +4984,24 @@ theorem m__run_evaluate_69_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_69 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvshl) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_69 at h
-  obtain ⟨kp2686, yb, v0, h⟩ := m_Apply_some h
-  have w2689 := valid_of_view (j := kp2686) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2690, xb, v1, h⟩ := m_Apply_some h
-  have w2693 := valid_of_view (j := kp2690) hI w2689 v1 (by simp [Node.children])
+  obtain ⟨kp2698, yb, v0, h⟩ := m_Apply_some h
+  have w2701 := valid_of_view (j := kp2698) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2702, xb, v1, h⟩ := m_Apply_some h
+  have w2705 := valid_of_view (j := kp2702) hI w2701 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2694 := valid_of_view (j := xb) hI w2689 v1 (by simp [Node.children])
-  have w2695 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w2706 := valid_of_view (j := xb) hI w2701 v1 (by simp [Node.children])
+  have w2707 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2694, w2695, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2706, w2707, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_69_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_69 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvshl) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp2686, yb, v0, e2687, e2688⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2690, xb, v1, e2691, e2692⟩ := decode_Apply_inv hI e2687
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvshl)) (d := σ.decode) hI rfl e2691
+  obtain ⟨kp2698, yb, v0, e2699, e2700⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2702, xb, v1, e2703, e2704⟩ := decode_Apply_inv hI e2699
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvshl)) (d := σ.decode) hI rfl e2703
   simp [m__run_evaluate_69, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_70_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4385,24 +5009,24 @@ theorem m__run_evaluate_70_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_70 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvlshr) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_70 at h
-  obtain ⟨kp2752, yb, v0, h⟩ := m_Apply_some h
-  have w2755 := valid_of_view (j := kp2752) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2756, xb, v1, h⟩ := m_Apply_some h
-  have w2759 := valid_of_view (j := kp2756) hI w2755 v1 (by simp [Node.children])
+  obtain ⟨kp2764, yb, v0, h⟩ := m_Apply_some h
+  have w2767 := valid_of_view (j := kp2764) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2768, xb, v1, h⟩ := m_Apply_some h
+  have w2771 := valid_of_view (j := kp2768) hI w2767 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2760 := valid_of_view (j := xb) hI w2755 v1 (by simp [Node.children])
-  have w2761 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w2772 := valid_of_view (j := xb) hI w2767 v1 (by simp [Node.children])
+  have w2773 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2760, w2761, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2772, w2773, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_70_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_70 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvlshr) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp2752, yb, v0, e2753, e2754⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2756, xb, v1, e2757, e2758⟩ := decode_Apply_inv hI e2753
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvlshr)) (d := σ.decode) hI rfl e2757
+  obtain ⟨kp2764, yb, v0, e2765, e2766⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2768, xb, v1, e2769, e2770⟩ := decode_Apply_inv hI e2765
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvlshr)) (d := σ.decode) hI rfl e2769
   simp [m__run_evaluate_70, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_71_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id} {r_yb : Id}
@@ -4410,24 +5034,24 @@ theorem m__run_evaluate_71_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_71 σ arg1 = some (r_xb, r_yb)) :
     r_xb < σ.size ∧ r_yb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvashr) (σ.decode r_xb)) (σ.decode r_yb)) := by
   unfold m__run_evaluate_71 at h
-  obtain ⟨kp2818, yb, v0, h⟩ := m_Apply_some h
-  have w2821 := valid_of_view (j := kp2818) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp2822, xb, v1, h⟩ := m_Apply_some h
-  have w2825 := valid_of_view (j := kp2822) hI w2821 v1 (by simp [Node.children])
+  obtain ⟨kp2830, yb, v0, h⟩ := m_Apply_some h
+  have w2833 := valid_of_view (j := kp2830) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2834, xb, v1, h⟩ := m_Apply_some h
+  have w2837 := valid_of_view (j := kp2834) hI w2833 v1 (by simp [Node.children])
   obtain ⟨v2, h⟩ := leaf_some h
-  have w2826 := valid_of_view (j := xb) hI w2821 v1 (by simp [Node.children])
-  have w2827 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
+  have w2838 := valid_of_view (j := xb) hI w2833 v1 (by simp [Node.children])
+  have w2839 := valid_of_view (j := yb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2826, w2827, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+  refine ⟨w2838, w2839, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
 
 theorem m__run_evaluate_71_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_71 σ arg1 = none) :
     ∀ (xb : Term) (yb : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.bvashr) xb) yb) → False := by
   intro xb yb eq1
-  obtain ⟨kp2818, yb, v0, e2819, e2820⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp2822, xb, v1, e2823, e2824⟩ := decode_Apply_inv hI e2819
-  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvashr)) (d := σ.decode) hI rfl e2823
+  obtain ⟨kp2830, yb, v0, e2831, e2832⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp2834, xb, v1, e2835, e2836⟩ := decode_Apply_inv hI e2831
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.bvashr)) (d := σ.decode) hI rfl e2835
   simp [m__run_evaluate_71, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
 
 theorem m__run_evaluate_72_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n : Id} {r_xb : Id}
@@ -4435,22 +5059,22 @@ theorem m__run_evaluate_72_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n 
     (h : m__run_evaluate_72 σ arg1 = some (r_n, r_xb)) :
     r_n < σ.size ∧ r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.repeat (σ.decode r_n)) (σ.decode r_xb)) := by
   unfold m__run_evaluate_72 at h
-  obtain ⟨kp2964, xb, v0, h⟩ := m_Apply_some h
-  have w2967 := valid_of_view (j := kp2964) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko2968, n, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g2969, h⟩ := kguard_some h
-  have w2971 := valid_of_view (j := n) hI w2967 v1 (by simp [Node.children])
-  have w2972 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp2976, xb, v0, h⟩ := m_Apply_some h
+  have w2979 := valid_of_view (j := kp2976) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko2980, n, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g2981, h⟩ := kguard_some h
+  have w2983 := valid_of_view (j := n) hI w2979 v1 (by simp [Node.children])
+  have w2984 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2971, w2972, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2969, Node.toTerm]
+  refine ⟨w2983, w2984, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g2981, Node.toTerm]
 
 theorem m__run_evaluate_72_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_72 σ arg1 = none) :
     ∀ (n : Term) (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.repeat n) xb) → False := by
   intro n xb eq1
-  obtain ⟨kp2964, xb, v0, e2965, e2966⟩ := decode_Apply_inv hI eq1
-  obtain ⟨n, v1, e2970⟩ := decode_UOp1_inv hI e2965
+  obtain ⟨kp2976, xb, v0, e2977, e2978⟩ := decode_Apply_inv hI eq1
+  obtain ⟨n, v1, e2982⟩ := decode_UOp1_inv hI e2977
   simp [m__run_evaluate_72, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__run_evaluate_73_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n : Id} {r_xb : Id}
@@ -4458,22 +5082,22 @@ theorem m__run_evaluate_73_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n 
     (h : m__run_evaluate_73 σ arg1 = some (r_n, r_xb)) :
     r_n < σ.size ∧ r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.sign_extend (σ.decode r_n)) (σ.decode r_xb)) := by
   unfold m__run_evaluate_73 at h
-  obtain ⟨kp3013, xb, v0, h⟩ := m_Apply_some h
-  have w3016 := valid_of_view (j := kp3013) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko3017, n, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g3018, h⟩ := kguard_some h
-  have w3020 := valid_of_view (j := n) hI w3016 v1 (by simp [Node.children])
-  have w3021 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp3025, xb, v0, h⟩ := m_Apply_some h
+  have w3028 := valid_of_view (j := kp3025) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko3029, n, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g3030, h⟩ := kguard_some h
+  have w3032 := valid_of_view (j := n) hI w3028 v1 (by simp [Node.children])
+  have w3033 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w3020, w3021, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g3018, Node.toTerm]
+  refine ⟨w3032, w3033, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g3030, Node.toTerm]
 
 theorem m__run_evaluate_73_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_73 σ arg1 = none) :
     ∀ (n : Term) (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.sign_extend n) xb) → False := by
   intro n xb eq1
-  obtain ⟨kp3013, xb, v0, e3014, e3015⟩ := decode_Apply_inv hI eq1
-  obtain ⟨n, v1, e3019⟩ := decode_UOp1_inv hI e3014
+  obtain ⟨kp3025, xb, v0, e3026, e3027⟩ := decode_Apply_inv hI eq1
+  obtain ⟨n, v1, e3031⟩ := decode_UOp1_inv hI e3026
   simp [m__run_evaluate_73, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__run_evaluate_74_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n : Id} {r_xb : Id}
@@ -4481,22 +5105,22 @@ theorem m__run_evaluate_74_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n 
     (h : m__run_evaluate_74 σ arg1 = some (r_n, r_xb)) :
     r_n < σ.size ∧ r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.zero_extend (σ.decode r_n)) (σ.decode r_xb)) := by
   unfold m__run_evaluate_74 at h
-  obtain ⟨kp3126, xb, v0, h⟩ := m_Apply_some h
-  have w3129 := valid_of_view (j := kp3126) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko3130, n, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g3131, h⟩ := kguard_some h
-  have w3133 := valid_of_view (j := n) hI w3129 v1 (by simp [Node.children])
-  have w3134 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp3138, xb, v0, h⟩ := m_Apply_some h
+  have w3141 := valid_of_view (j := kp3138) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko3142, n, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g3143, h⟩ := kguard_some h
+  have w3145 := valid_of_view (j := n) hI w3141 v1 (by simp [Node.children])
+  have w3146 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w3133, w3134, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g3131, Node.toTerm]
+  refine ⟨w3145, w3146, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g3143, Node.toTerm]
 
 theorem m__run_evaluate_74_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_74 σ arg1 = none) :
     ∀ (n : Term) (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.zero_extend n) xb) → False := by
   intro n xb eq1
-  obtain ⟨kp3126, xb, v0, e3127, e3128⟩ := decode_Apply_inv hI eq1
-  obtain ⟨n, v1, e3132⟩ := decode_UOp1_inv hI e3127
+  obtain ⟨kp3138, xb, v0, e3139, e3140⟩ := decode_Apply_inv hI eq1
+  obtain ⟨n, v1, e3144⟩ := decode_UOp1_inv hI e3139
   simp [m__run_evaluate_74, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__run_evaluate_75_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id}
@@ -4504,20 +5128,20 @@ theorem m__run_evaluate_75_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_75 σ arg1 = some r_xb) :
     r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_bvsize) (σ.decode r_xb)) := by
   unfold m__run_evaluate_75 at h
-  obtain ⟨kp3159, xb, v0, h⟩ := m_Apply_some h
-  have w3162 := valid_of_view (j := kp3159) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp3171, xb, v0, h⟩ := m_Apply_some h
+  have w3174 := valid_of_view (j := kp3171) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w3163 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  have w3175 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w3163, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w3175, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_75_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_75 σ arg1 = none) :
     ∀ (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp._at_bvsize) xb) → False := by
   intro xb eq1
-  obtain ⟨kp3159, xb, v0, e3160, e3161⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_bvsize)) (d := σ.decode) hI rfl e3160
+  obtain ⟨kp3171, xb, v0, e3172, e3173⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp._at_bvsize)) (d := σ.decode) hI rfl e3172
   simp [m__run_evaluate_75, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_76_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n : Id} {r_m : Id}
@@ -4525,22 +5149,22 @@ theorem m__run_evaluate_76_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_n 
     (h : m__run_evaluate_76 σ arg1 = some (r_n, r_m)) :
     r_n < σ.size ∧ r_m < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.int_to_bv (σ.decode r_n)) (σ.decode r_m)) := by
   unfold m__run_evaluate_76 at h
-  obtain ⟨kp3168, m, v0, h⟩ := m_Apply_some h
-  have w3171 := valid_of_view (j := kp3168) hI h1 v0 (by simp [Node.children])
-  obtain ⟨ko3172, n, v1, h⟩ := m_UOp1_some h
-  obtain ⟨g3173, h⟩ := kguard_some h
-  have w3175 := valid_of_view (j := n) hI w3171 v1 (by simp [Node.children])
-  have w3176 := valid_of_view (j := m) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp3180, m, v0, h⟩ := m_Apply_some h
+  have w3183 := valid_of_view (j := kp3180) hI h1 v0 (by simp [Node.children])
+  obtain ⟨ko3184, n, v1, h⟩ := m_UOp1_some h
+  obtain ⟨g3185, h⟩ := kguard_some h
+  have w3187 := valid_of_view (j := n) hI w3183 v1 (by simp [Node.children])
+  have w3188 := valid_of_view (j := m) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w3175, w3176, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g3173, Node.toTerm]
+  refine ⟨w3187, w3188, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, g3185, Node.toTerm]
 
 theorem m__run_evaluate_76_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_76 σ arg1 = none) :
     ∀ (n : Term) (m : Term), σ.decode arg1 = (Term.Apply (Term.UOp1 UserOp1.int_to_bv n) m) → False := by
   intro n m eq1
-  obtain ⟨kp3168, m, v0, e3169, e3170⟩ := decode_Apply_inv hI eq1
-  obtain ⟨n, v1, e3174⟩ := decode_UOp1_inv hI e3169
+  obtain ⟨kp3180, m, v0, e3181, e3182⟩ := decode_Apply_inv hI eq1
+  obtain ⟨n, v1, e3186⟩ := decode_UOp1_inv hI e3181
   simp [m__run_evaluate_76, kguard, m_Apply_of_view v0, m_UOp1_of_view v1] at h
 
 theorem m__run_evaluate_77_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id}
@@ -4548,20 +5172,20 @@ theorem m__run_evaluate_77_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_77 σ arg1 = some r_xb) :
     r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.ubv_to_int) (σ.decode r_xb)) := by
   unfold m__run_evaluate_77 at h
-  obtain ⟨kp3185, xb, v0, h⟩ := m_Apply_some h
-  have w3188 := valid_of_view (j := kp3185) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp3197, xb, v0, h⟩ := m_Apply_some h
+  have w3200 := valid_of_view (j := kp3197) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w3189 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  have w3201 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w3189, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w3201, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_77_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_77 σ arg1 = none) :
     ∀ (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.ubv_to_int) xb) → False := by
   intro xb eq1
-  obtain ⟨kp3185, xb, v0, e3186, e3187⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.ubv_to_int)) (d := σ.decode) hI rfl e3186
+  obtain ⟨kp3197, xb, v0, e3198, e3199⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.ubv_to_int)) (d := σ.decode) hI rfl e3198
   simp [m__run_evaluate_77, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__run_evaluate_78_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb : Id}
@@ -4569,20 +5193,20 @@ theorem m__run_evaluate_78_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_xb
     (h : m__run_evaluate_78 σ arg1 = some r_xb) :
     r_xb < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.UOp UserOp.sbv_to_int) (σ.decode r_xb)) := by
   unfold m__run_evaluate_78 at h
-  obtain ⟨kp3194, xb, v0, h⟩ := m_Apply_some h
-  have w3197 := valid_of_view (j := kp3194) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp3206, xb, v0, h⟩ := m_Apply_some h
+  have w3209 := valid_of_view (j := kp3206) hI h1 v0 (by simp [Node.children])
   obtain ⟨v1, h⟩ := leaf_some h
-  have w3198 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
+  have w3210 := valid_of_view (j := xb) hI h1 v0 (by simp [Node.children])
   simp only [Option.some.injEq] at h
   subst h
-  refine ⟨w3198, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
+  refine ⟨w3210, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, Node.toTerm]
 
 theorem m__run_evaluate_78_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h : m__run_evaluate_78 σ arg1 = none) :
     ∀ (xb : Term), σ.decode arg1 = (Term.Apply (Term.UOp UserOp.sbv_to_int) xb) → False := by
   intro xb eq1
-  obtain ⟨kp3194, xb, v0, e3195, e3196⟩ := decode_Apply_inv hI eq1
-  have v1 := decode_leaf_inv (n := (.UOp UserOp.sbv_to_int)) (d := σ.decode) hI rfl e3195
+  obtain ⟨kp3206, xb, v0, e3207, e3208⟩ := decode_Apply_inv hI eq1
+  have v1 := decode_leaf_inv (n := (.UOp UserOp.sbv_to_int)) (d := σ.decode) hI rfl e3207
   simp [m__run_evaluate_78, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
 theorem m__evaluate_list_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_t : Id} {r_ts : Id}

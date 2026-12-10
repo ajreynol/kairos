@@ -6,7 +6,7 @@ the goals, the correctness argument, and how it is compared with
 [Pathos](https://github.com/daniel-larraz/pathos).
 
 **Status: full CPC.** Kairos checks proofs in the CPC calculus of the pinned
-Logos (all 630 rules), and is proven to accept only what Logos accepts:
+Logos (all 634 rules), and is proven to accept only what Logos accepts:
 
 ```lean
 theorem kairos_refines_logos (F : CArgList) (C : CCmdList) :
@@ -38,7 +38,7 @@ proofs all three checkers decided, against 677 s for Logos and 99 s for Ethos.
 It agrees with Logos on every proof Logos decides, and checks 61 that Logos
 times out on.
 
-`kairos-eoc` generates the term programs (1135 of 1178; none lifted, i.e.
+`kairos-eoc` generates the term programs (1139 of 1182; none lifted, i.e.
 computed by Logos on decoded arguments, and 24 native, i.e. Eunoia builtins
 and datatype helpers hand-written in `Kairos/Runtime/Lists.lean` and
 `Kairos/Runtime/Datatypes.lean` with their proofs; the generated file lists
@@ -173,7 +173,7 @@ last 30 days, and those whose notes have a line starting with `pinned` (e.g.
 | `Kairos/Gen/` | Generated code, committed, never edited by hand |
 | `verification/KairosVerification/` | The proofs: the same layout, `Gen/` generated (the two large proof files split into `Gen/Programs/` and `Gen/Dispatch/` by `install/split-gen.py`, so they build in parallel); `Soundness.lean`, the composition with Logos's soundness theorem |
 | `install/` | Regeneration, laid out like Logos's: `get-eo-compiler.sh`, `install-cpc.sh` |
-| `scripts/` | `bench.py` (run `kairos` over a corpus, one row per proof), `bench-compare.py` (compare two runs), `bench-summary.py` (several checkers on one corpus), `gen-corpus.py` (CPC proofs from cvc5); `compare-logos.sh`, `test-kairos.sh` (CI's tests of the executable); `doc-counts.py` (the counts these documents quote, from the generated manifest); `get-logos-proofs.sh`; `kairos-loc-summary.py` (lines of code, specification and proof; `--files` for every file), `fork-drift.sh`, `logos-rev.sh` |
+| `scripts/` | `bench.py` (run `kairos` over a corpus, one row per proof), `bench-compare.py` (compare two runs), `bench-summary.py` (several checkers on one corpus), `gen-corpus.py` (CPC proofs from cvc5); `compare-logos.sh`, `test-kairos.sh` (CI's tests of the executable); `bump-logos.sh` (move the Logos pin and regenerate, [below](#keeping-up-with-logos)); `doc-counts.py` (the counts these documents quote, from the generated manifest); `get-logos-proofs.sh`; `kairos-loc-summary.py` (lines of code, specification and proof; `--files` for every file), `fork-drift.sh`, `logos-rev.sh` |
 | `docs/bench/<date>/` | Dated measurements: the corpus list, the revisions and machine, `bench.py`'s rows and the summary |
 | [`docs/design.md`](docs/design.md) | The design of the core and of the generated proofs, and the prototype's measurements |
 
@@ -196,8 +196,30 @@ need about 11 GB with 4 at once; on a
 machine with less than about 2.5 GB of memory per processor, cap the build
 with `LEAN_NUM_THREADS=<n> lake build`.
 
-See [install/README.md](install/README.md) for what these do and how to move
-the Logos pin.
+See [install/README.md](install/README.md) for what the `install/` scripts do.
+
+## Keeping up with Logos
+
+Kairos is maintained by moving its Logos pin, with one script:
+
+```sh
+scripts/bump-logos.sh        # the newest Logos with published proofs; or name a commit
+```
+
+It moves the pin and regenerates everything that follows from it: `Kairos/Gen/`,
+its proofs, and the counts quoted here. It updates the code only, and prints how
+to build and test the result, which CI does on every push (`--build` builds the
+checker too). Review the diff, then commit it. Generated files are never edited
+by hand; where CI fails after a bump, the hand-written code or proofs must
+follow a change in Logos
+([install/README.md](install/README.md#moving-the-logos-pin)).
+
+**The Logos pin is the only pin.** In particular, Kairos does not choose an
+Ethos version: `ethos-eoc`, and the Ethos tree `kairos-eoc` is built against,
+are at the commit that the pinned Logos itself pins (`ETHOS_VERSION` in its
+`install/get-eo-compiler.sh`), so Kairos is generated with the same compiler as
+the Logos it refines. To use a newer Ethos, move it in Logos first, then bump
+Logos here.
 
 ## The name
 

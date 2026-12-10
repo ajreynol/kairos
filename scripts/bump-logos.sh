@@ -1,35 +1,43 @@
 #!/usr/bin/env bash
-#
-# Move the Logos pin to a new revision and redo everything that depends on it,
-# the steps CI checks, in order:
-#
-#   1. pick the revision: the argument, or by default the newest commit of
-#      Logos's main for which Logos's CI published its proofs (build-<commit>,
-#      which scripts/get-logos-proofs.sh downloads); --head takes main's head
-#      whether or not it has one;
-#   2. write it into the four pins (lakefile.toml, verification/lakefile.toml
-#      and their lake-manifest.json, through `lake update`), and copy Logos's
-#      lean-toolchain if it moved;
-#   3. install/get-eo-compiler.sh: the pinned Logos, its Ethos, kairos-eoc;
-#   4. install/install-cpc.sh: regenerate Kairos/Gen/ and its proofs;
-#   5. lake build; lake build kairos Cpc/logos; scripts/compare-logos.sh;
-#      scripts/test-kairos.sh;
-#   6. unless --skip-verification: scripts/get-logos-proofs.sh, lake build in
-#      verification/, and the axioms of the soundness theorems.
-#
-# It stops at the first step that fails, leaving the tree as that step left it
-# (`git checkout -- . && git clean -fd Kairos/Gen verification/KairosVerification/Gen`
-# undoes it). A failure after step 4 usually means Logos made a change that
-# Kairos's hand-written code or proofs must follow.
-#
-#   scripts/bump-logos.sh [REV] [--head] [--skip-verification] [--commit]
-#
-#   REV                  a commit (or branch/tag) of cvc5/logos
-#   --head               without REV: main's head, not the newest published build
-#   --skip-verification  stop after step 5 (no Mathlib, no proofs)
-#   --commit             commit the result: "Bump Logos to <short rev>"
 
 set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: scripts/bump-logos.sh [OPTION]... [REV]
+
+Move the Logos pin to a new revision and regenerate the code that depends on it:
+
+  scripts/bump-logos.sh             # the newest Logos with published proofs
+  scripts/bump-logos.sh REV         # a commit, branch or tag of cvc5/logos
+
+This updates the code only. It compiles the Eunoia compilers, which generate
+that code, but no Lean: what to build next is printed at the end, and CI builds
+and tests all of it. The run:
+
+  1. picks the revision: REV, or by default the newest commit of Logos's main
+     for which Logos's CI published its proofs (build-<commit>, which CI's
+     verification job downloads);
+  2. writes it into the four pins (lakefile.toml, verification/lakefile.toml
+     and their lake-manifest.json, through `lake update`), and copies Logos's
+     lean-toolchain if it moved;
+  3. runs install/get-eo-compiler.sh: the pinned Logos, the Ethos that Logos
+     pins (there is no separate Ethos pin), and kairos-eoc;
+  4. runs install/install-cpc.sh: Kairos/Gen/, its proofs, and the counts the
+     documents quote; and checks the forked files (scripts/fork-drift.sh).
+
+Options:
+  --head       without REV: main's head, whether or not it has published proofs
+  --build      then build the checker (lake build; lake build kairos)
+  --commit     then commit the result: "Bump Logos to <short rev>"
+  -h, --help   show this message
+
+It stops at the first step that fails, leaving the tree as that step left it.
+To undo a run:
+
+  git checkout -- . && git clean -fd Kairos/Gen verification/KairosVerification/Gen
+USAGE
+}
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${root}"
@@ -38,14 +46,14 @@ url="https://github.com/${repo}"
 
 target=""
 head=false
-verify=true
+build=false
 commit=false
 while [ $# -gt 0 ]; do
   case "$1" in
     --head) head=true ;;
-    --skip-verification) verify=false ;;
+    --build) build=true ;;
     --commit) commit=true ;;
-    -h|--help) sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) usage; exit 0 ;;
     -*) echo "unknown option: $1" >&2; exit 2 ;;
     *) [ -z "${target}" ] || { echo "one revision only" >&2; exit 2; }; target="$1" ;;
   esac
@@ -65,7 +73,7 @@ if ! git diff --quiet HEAD -- "${pinned_files[@]}"; then
 fi
 
 # --- 1. the revision -------------------------------------------------------
-step "[1/6] Choosing the Logos revision"
+step "[1/4] Choosing the Logos revision"
 if [ -n "${target}" ]; then
   rev="$(git ls-remote "${url}" "${target}" | awk 'NR==1{print $1}')"
   # Not a ref: take it as a commit hash.
@@ -91,14 +99,14 @@ if [ "${old}" = "${rev}" ]; then
   echo "Already pinned to ${rev}; nothing to do."
   exit 0
 fi
-if [ "${verify}" = true ] && ! curl -sfI -o /dev/null \
+if ! curl -sfI -o /dev/null \
     "${url}/releases/download/build-${rev}/SHA256SUMS"; then
   echo "warning: ${rev:0:8} has no published build of Logos's proofs;" >&2
-  echo "         step 6 will fail (use --skip-verification, or another revision)." >&2
+  echo "         CI's verification job fails until Logos's CI publishes one." >&2
 fi
 
 # --- 2. the pins -----------------------------------------------------------
-step "[2/6] Writing the pins"
+step "[2/4] Writing the pins"
 for f in lakefile.toml verification/lakefile.toml; do
   n="$(grep -c "^rev = \"${old}\"" "${f}")"
   [ "${n}" = 1 ] || { echo "error: ${f} does not pin ${old} exactly once" >&2; exit 1; }
@@ -112,60 +120,62 @@ if [ "${logos_tc}" != "$(cat lean-toolchain)" ]; then
   echo "${logos_tc}" > verification/lean-toolchain
 fi
 lake update Cpc
-# LogosVerification brings Mathlib and the rest at the revisions Logos pins.
-(cd verification && lake update LogosVerification)
+# LogosVerification brings Mathlib and the rest at the revisions Logos pins; the
+# variable keeps Mathlib's post-update hook from fetching its oleans.
+(cd verification && MATHLIB_NO_CACHE_ON_UPDATE=1 lake update LogosVerification)
 [ "$(scripts/logos-rev.sh)" = "${rev}" ] || { echo "error: lake-manifest.json not updated" >&2; exit 1; }
 [ "$(jq -r '.packages[] | select(.name=="LogosVerification") | .rev' verification/lake-manifest.json)" = "${rev}" ] \
   || { echo "error: verification/lake-manifest.json not updated" >&2; exit 1; }
+# The published build of Logos's proofs is unpacked into LogosVerification's
+# checkout, so Cpc must be that checkout (see verification/lakefile.toml).
+[ "$(jq -r '.packages[] | select(.name=="Cpc") | .dir' verification/lake-manifest.json)" \
+    = ".lake/packages/LogosVerification/verification/.." ] \
+  || { echo "error: verification/lake-manifest.json: Cpc is not LogosVerification's checkout" >&2; exit 1; }
 
 # --- 3, 4. the compilers and Kairos/Gen/ -----------------------------------
-step "[3/6] install/get-eo-compiler.sh"
+step "[3/4] install/get-eo-compiler.sh"
 bash install/get-eo-compiler.sh
-step "[4/6] install/install-cpc.sh"
+step "[4/4] install/install-cpc.sh"
 bash install/install-cpc.sh
-python3 scripts/doc-counts.py --check
-bash scripts/fork-drift.sh
+bash scripts/fork-drift.sh || {
+  echo "error: the Ethos files eoc/ is forked from are not as recorded in eoc/FORK_BASE" >&2
+  echo "(above). Port the changes to eoc/, update eoc/FORK_BASE, then run" >&2
+  echo "  install/get-eo-compiler.sh --skip-ethos && install/install-cpc.sh" >&2
+  exit 1; }
 
-# --- 5. the checker --------------------------------------------------------
-step "[5/6] Building and testing the checker"
-lake build
-lake build kairos Cpc/logos
-# Memory and time caps on running kairos and logos on proofs.
-( ulimit -v 16000000; timeout 3600 scripts/compare-logos.sh )
-scripts/test-kairos.sh
-
-# --- 6. the proofs ---------------------------------------------------------
-if [ "${verify}" = true ]; then
-  step "[6/6] Building the proofs"
-  bash scripts/get-logos-proofs.sh
-  (
-    cd verification
-    lake build
-    tmp="$(mktemp --suffix=.lean -p . BumpAxioms.XXXXXX)"
-    trap 'rm -f "${tmp}"' EXIT
-    cat > "${tmp}" <<'EOF'
-import KairosVerification.Soundness
-#print axioms Kairos.Soundness.correct___kairos_is_refutation
-#print axioms Kairos.Soundness.correct___kairos_check
-#print axioms Kairos.Soundness.correct___kairos_check_reference
-EOF
-    axioms="$(lake lean "${tmp}" 2>&1 | grep "depends on axioms")"
-    echo "${axioms}"
-    [ "$(echo "${axioms}" | wc -l)" -eq 3 ] \
-      && ! echo "${axioms}" | grep -qv 'depends on axioms: \[propext, Classical.choice, Quot.sound\]$' \
-      || { echo "error: a soundness theorem depends on a nonstandard axiom" >&2; exit 1; }
-  )
-else
-  step "[6/6] Skipped the proofs (--skip-verification)"
+# --- the options -----------------------------------------------------------
+if [ "${build}" = true ]; then
+  step "Building the checker"
+  lake build
+  lake build kairos
 fi
-
-# --- done ------------------------------------------------------------------
 if [ "${commit}" = true ]; then
   git add -A -- "${pinned_files[@]}"
   git commit -q -m "Bump Logos to ${rev:0:8}" -m "${url}/compare/${old}...${rev}"
+fi
+
+# --- done ------------------------------------------------------------------
+step "Done. Logos bumped ${old:0:8} -> ${rev:0:8}."
+if [ "${commit}" = true ]; then
   echo "Committed: $(git log --oneline -1)"
 else
-  echo
   git status --short -- "${pinned_files[@]}"
 fi
-echo "Logos bumped ${old:0:8} -> ${rev:0:8}."
+cat <<'DONE'
+
+Build the checker with:
+
+  lake build && lake build kairos
+
+Test it, against Logos's regressions and its own, with:
+
+  lake build Cpc/logos && scripts/compare-logos.sh && scripts/test-kairos.sh
+
+Build the proofs, on top of the ones Logos's CI published, with:
+
+  scripts/get-logos-proofs.sh && (cd verification && lake build)
+
+CI does all three. Where one fails, Logos usually made a change that Kairos's
+hand-written code or proofs must follow.
+DONE
+[ "${commit}" = true ] || echo "Review with git diff before committing."

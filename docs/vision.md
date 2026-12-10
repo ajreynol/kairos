@@ -203,7 +203,7 @@ on 553 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
    Pathos's row, in its harness.)*
    Generate the whole checker, plus the parser and the CLI.
 4. **All of CPC, proven.** *(done for the checker: `kairos_refines_logos`
-   for all 630 rules, with Lean's standard axioms only.)* Every simulation
+   for all 634 rules, with Lean's standard axioms only.)* Every simulation
    lemma generated and closed, and the top theorem with Logos's axioms only.
 5. **Telos oracle.** The library API and the interning boundary for Telos
    nodes, measured on Telos workloads.

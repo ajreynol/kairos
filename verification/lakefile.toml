@@ -25,19 +25,21 @@ weakLeanArgs = [
 # Mathlib's cache. Only Soundness.lean imports them; the rest of this project
 # needs Logos's definitions only.
 #
-# LogosVerification comes first, so that Cpc resolves to its checkout (as in
-# the published build) rather than to a second clone through Kairos.
+# LogosVerification comes last: Lake resolves the requires in reverse order, and
+# the first one resolved decides where Cpc comes from. It must be
+# LogosVerification's own checkout, which the published build is unpacked into,
+# not a second clone through Kairos, which has no build.
+[[require]]
+name = "Kairos"
+path = ".."
+
 [[require]]
 name = "LogosVerification"
 git = "https://github.com/cvc5/logos"
 # The revision the root lakefile.toml pins; keep the two equal
 # (scripts/get-logos-proofs.sh checks).
-rev = "1400f582080044a1807380422c6c03e6ebfd01c3"
+rev = "d870c3c6ff8e87dd7700792b0aa1402ded311555"
 subDir = "verification"
-
-[[require]]
-name = "Kairos"
-path = ".."
 
 [[lean_lib]]
 name = "KairosVerification"
