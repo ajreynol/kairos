@@ -4,7 +4,9 @@ Interning that sees sharing.
 Logos's parser shares the term of a `define` wherever it is used, so a proof's
 terms are a DAG in memory, which a plain walk visits as a tree; on real proofs
 that tree can be many orders of magnitude larger. `internShared` visits each
-shared object once: it remembers the ids of applications by their address.
+shared object once: it remembers the ids of applications, constants and datatype
+terms by their address. (A datatype term holds its whole declaration, which is
+walked, and compared in the interning table, each time it is interned.)
 
 Addresses are read with Lean's `withPtrAddr`, which asks for a proof that the
 result does not depend on the address. It does not, because the result is
@@ -118,7 +120,11 @@ theorem internTerm_apply (f x : Term) :
       (internTerm f >>= fun a => internTerm x >>= fun b => intern (.Apply a b)) := by
   simp only [internTerm]
 
-/-- Look an application up by its address, or run `miss` and remember it. -/
+theorem internTerm_UConst (n : SmtEval.native_Nat) (T : Term) :
+    internTerm (.UConst n T) = (internTerm T >>= fun a => intern (.UConst n a)) := by
+  simp only [internTerm]
+
+/-- Look a term up by its address, or run `miss` and remember it. -/
 @[inline] def memoized (t : Term) (σ : Store) (hI : TInv σ) (mm : Squash (Memo σ))
     (miss : Unit → Squash (Memo σ) → Shared (internTerm t) σ) : Shared (internTerm t) σ :=
   withPtrAddr t (fun u =>
@@ -143,7 +149,8 @@ theorem internTerm_apply (f x : Term) :
   | .Apply _ _ => true
   | _ => false
 
-/-- `internTerm`, visiting each shared application once. -/
+/-- `internTerm`, visiting each shared application, constant and datatype term
+once. -/
 def internShared : (t : Term) → (σ : Store) → TInv σ → Squash (Memo σ) → Shared (internTerm t) σ
   | .Apply f x, σ, hI, mm =>
     -- a partial application, the head of a list cell, is cheap: its operator and
@@ -169,6 +176,21 @@ def internShared : (t : Term) → (σ : Store) → TInv σ → Squash (Memo σ) 
         Shared.bind (internTerm_stable y) hI1 (internShared y σ1 hI1 mm1) fun b σ2 hI2 mm2 =>
           Shared.bind (internTerm_stable z) hI2 (internShared z σ2 hI2 mm2) fun c σ3 hI3 mm3 =>
             Shared.run (Stable.intern (.UOp3 o a b c)) σ3 hI3 mm3
+  | .UConst n T, σ, hI, mm =>
+    memoized (.UConst n T) σ hI mm fun _ mm =>
+      internTerm_UConst n T ▸
+        Shared.bind (internTerm_stable T) hI (internShared T σ hI mm) fun a σ1 hI1 mm1 =>
+          Shared.run (Stable.intern (.UConst n a)) σ1 hI1 mm1
+  -- a declaration is walked as a tree, so the terms that hold one are remembered
+  | .DatatypeType s dd, σ, hI, mm =>
+    memoized (.DatatypeType s dd) σ hI mm fun _ mm =>
+      Shared.run (internTerm_stable (.DatatypeType s dd)) σ hI mm
+  | .DtCons s dd i, σ, hI, mm =>
+    memoized (.DtCons s dd i) σ hI mm fun _ mm =>
+      Shared.run (internTerm_stable (.DtCons s dd i)) σ hI mm
+  | .DtSel s dd i j, σ, hI, mm =>
+    memoized (.DtSel s dd i j) σ hI mm fun _ mm =>
+      Shared.run (internTerm_stable (.DtSel s dd i j)) σ hI mm
   | t, σ, hI, mm => Shared.run (internTerm_stable t) σ hI mm
 
 end Kairos
