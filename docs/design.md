@@ -32,7 +32,7 @@ by the generated code and is no longer in the tree.
 | Known lists | `Store.lists[l] = f + 1` records that `__eo_is_list f l` is true. `isListR` stops at a cell recorded so, and records every cell of a list it finds to be one; the invariant (`Inv.lists`) says each entry is right | `__eo_cons`, `__eo_list_concat` and `__eo_list_diff` check `__eo_is_list` on lists that mostly share their tails with lists already checked; walking each anew was quadratic (17% of a bit-vector proof) |
 | Not cached | Eunoia's list walkers (`__eo_list_*`, `__eo_get_elements_rec`) are not cached | Their hit rate is low and every miss costs a lookup and an insert |
 | Compaction | Between commands, once the store has more than twice its live size plus 4M ids, the checker keeps the input's ids (every command argument is one of them, so the commands are not renamed) and what the checker state refers to, interning it again above them and renaming the state; cache entries on input ids survive (`Kairos/Runtime/Compact.lean`, `k_compact`) | The store forgets nothing, and long proofs build hundreds of millions of intermediate nodes that are never used again; Logos frees its by reference counting. What is copied is interned like any node, so it reads as it did (`compact_spec`); nothing is proven of the marking, since an id it misses is not renamed and the checker gives up |
-| Translation side conditions | `__eo_to_smt` and `__smtx_typeof` run on the parser's terms (not on ids), memoized by address like `internShared`: an application by the addresses of its two sides, so the applications `__eo_to_smt`'s patterns rebuild are found. Each step is one level of Logos's own function, a copy made from its unfolding equation by `derive_open` (`Kairos/Translate/`), whose recursive calls go back to the memo | No restatement of Logos's 183 translation and 148 typing cases, so nothing to keep in sync; `derive_open` proves each copy and checks that no tree walk is left in it. The answer is Logos's by construction (`kairos_check_translation_eq`) |
+| Translation side conditions | `__eo_to_smt` and `__smtx_typeof` run on the parser's terms (not on ids), memoized by address like `internShared`: an application by the addresses of its two sides, so the applications `__eo_to_smt`'s patterns rebuild are found. Each step is one level of Logos's own function, a copy made from its unfolding equation by `derive_open` (`Kairos/Translate/`), whose recursive calls go back to the memo. A `distinct` asked about directly is typed from its elements (`typeof_toSmt_distinct`) and not translated | No restatement of Logos's 183 translation and 148 typing cases, so nothing to keep in sync; `derive_open` proves each copy and checks that no tree walk is left in it. The answer is Logos's by construction (`kairos_check_translation_eq`). Logos translates a `distinct` of `n` terms to its `n(n-1)/2` disequalities; Verus problems assert one of thousands of terms |
 
 ## How a generated proof goes
 
@@ -97,5 +97,7 @@ distinct node.
   until the step ends: on the Sturm-MBO proofs one `arith_poly_norm` step
   builds up to ~40M nodes, and as many cache entries.
 - The translation check does not memoize `__eo_to_smt_type` (on type terms,
-  which are small) or the comparison of `SmtType`s. Both are trees, not DAGs,
-  in practice; if large shared types appear, they should go through the memo too.
+  which are small on SMT-LIB) or the comparison of `SmtType`s. On Verus problems
+  with many nested datatypes a type holds a large declaration, and checking that
+  types are well formed and comparing them is most of the translation check:
+  they should go through the memo too.

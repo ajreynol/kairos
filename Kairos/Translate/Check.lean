@@ -28,6 +28,9 @@ Here the same values are computed once per shared object:
 * `fill` enters every node of a term, children first, each shared object
   once, and adds its translation and type to the memo: by then the nodes that
   one level of `__eo_to_smt` looks at are all in it.
+* A `distinct` that is asked about directly (an assumption, say) is not
+  translated: its type is read off its elements' (`typeof_toSmt_distinct`,
+  `fillTop`), since its translation is quadratic in their number.
 * The checks of `Cpc/CmdTranslation.lean` are run with each check of an
   argument decided from the memo: a step's runs Logos's per-rule table
   `__eo_translatable_rule_args` through its copy `ruleArgsOpen` (`cmdB`). Each
@@ -43,10 +46,59 @@ import Kairos.Translate.Kids
 import Cpc.Api
 
 namespace Kairos.Translate
-open Eo Smtm
+open Eo Smtm SmtEval
 
 instance {α : Sort _} {a : α} : Subsingleton {x : α // x = a} :=
   ⟨fun ⟨_, h1⟩ ⟨_, h2⟩ => Subtype.ext (h1.trans h2.symm)⟩
+
+/-! ## The type of a `distinct`
+
+Logos translates `distinct` over `n` terms to the conjunction of its
+`n * (n - 1) / 2` disequalities. Its type depends only on the type of the
+elements, so it is read off that: each Verus problem asserts one `distinct` of
+all its fuel constants, up to thousands of them. -/
+
+theorem typeof_pairs {s : SmtTerm} {T : SmtType} (hs : __smtx_typeof s = T) (hT : T ≠ .None)
+    (xs : Term) (h : __eo_to_smt_typed_list_elem_type xs = T) :
+    __smtx_typeof (__eo_to_smt_distinct_pairs s xs) = .Bool := by
+  unfold __eo_to_smt_typed_list_elem_type at h
+  split at h
+  · simp [__eo_to_smt_distinct_pairs, __smtx_typeof]
+  · rename_i x xs
+    by_cases he : __smtx_typeof (__eo_to_smt x) = __eo_to_smt_typed_list_elem_type xs
+    · replace h := by simpa only [native_ite, native_Teq, decide_eq_true he, ite_true] using h
+      have ih := typeof_pairs hs hT xs (he.symm.trans h)
+      simp [__eo_to_smt_distinct_pairs, __smtx_typeof, __smtx_typeof_eq, __smtx_typeof_guard,
+        native_ite, native_Teq, hs, h, hT, ih]
+    · replace h := by simpa only [native_ite, native_Teq, decide_eq_false he] using h
+      exact absurd h.symm hT
+  · exact absurd h.symm hT
+termination_by sizeOf xs
+
+theorem typeof_distinct (xs : Term) (h : __eo_to_smt_typed_list_elem_type xs ≠ .None) :
+    __smtx_typeof (__eo_to_smt_distinct xs) = .Bool := by
+  unfold __eo_to_smt_typed_list_elem_type at h
+  split at h
+  · simp [__eo_to_smt_distinct, __smtx_typeof]
+  · rename_i x xs
+    by_cases he : __smtx_typeof (__eo_to_smt x) = __eo_to_smt_typed_list_elem_type xs
+    · replace h := by simpa only [native_ite, native_Teq, decide_eq_true he, ite_true] using h
+      simp [__eo_to_smt_distinct, __smtx_typeof, native_ite, native_Teq,
+        typeof_pairs rfl h xs he.symm, typeof_distinct xs (he ▸ h)]
+    · replace h := by simpa only [native_ite, native_Teq, decide_eq_false he] using h
+      exact absurd rfl h
+  · exact absurd rfl h
+termination_by sizeOf xs
+
+/-- The type of a `distinct`, from the type of its elements. -/
+theorem typeof_toSmt_distinct (xs : Term) :
+    native_ite (native_Teq (__eo_to_smt_typed_list_elem_type xs) .None) SmtType.None SmtType.Bool =
+      __smtx_typeof (__eo_to_smt (.Apply (.UOp .distinct) xs)) := by
+  show _ = __smtx_typeof (native_ite (native_Teq (__eo_to_smt_typed_list_elem_type xs) .None)
+    SmtTerm.None (__eo_to_smt_distinct xs))
+  by_cases h : __eo_to_smt_typed_list_elem_type xs = SmtType.None
+  · simp [h, native_ite, native_Teq, __smtx_typeof]
+  · simp [h, native_ite, native_Teq, typeof_distinct xs h]
 
 /-! ## The memo -/
 
@@ -70,6 +122,8 @@ its type, each with the proof that it is Logos's. -/
 inductive Entry where
   | term (t : Term) (r : SmtTerm) (h : r = __eo_to_smt t)
   | smt (s : SmtTerm) (T : SmtType) (h : T = __smtx_typeof s)
+  /-- A term and the type of its translation, which has not been built. -/
+  | typed (t : Term) (T : SmtType) (h : T = __smtx_typeof (__eo_to_smt t))
   /-- A term whose children are being filled. -/
   | pending
 
@@ -110,6 +164,17 @@ theorem sameTerm_eq {u t : Term} (h : sameTerm u t = true) : u = t := by
   withKey t fun k =>
     match m[k]? with
     | some (.term u r h) => if hu : sameTerm u t then ⟨r, by rw [h, sameTerm_eq hu]⟩ else miss ()
+    | _ => miss ()
+
+/-- The type of the translation of `t`, if the memo has it without the
+translation, or `miss`. -/
+@[inline] def findTy (m : @& Memo) (t : Term)
+    (miss : Unit → {T // T = __smtx_typeof (__eo_to_smt t)}) :
+    {T // T = __smtx_typeof (__eo_to_smt t)} :=
+  withKey t fun k =>
+    match m[k]? with
+    | some (.typed u T h) =>
+      if hu : sameTerm u t then ⟨T, by rw [h, sameTerm_eq hu]⟩ else miss ()
     | _ => miss ()
 
 /-- The type of `s` from the memo, or `miss`. -/
@@ -205,11 +270,34 @@ end
 -- not inlined: the literal is a bignum to the compiler, built again from its digits at each use
 @[noinline] def fuel : Nat := 2 ^ 62
 
+/-- Whether a term is a `distinct`, whose type `distinctTy` gives. -/
+@[inline] def isDistinct : Term → Bool
+  | .Apply (.UOp .distinct) _ => true
+  | _ => false
+
+/-- The type of the translation of `distinct xs`, from the memo of its
+elements, without building the translation. -/
+def distinctTy (m : @& Memo) (xs : Term) :
+    {T // T = __smtx_typeof (__eo_to_smt (.Apply (.UOp .distinct) xs))} :=
+  let E := elemTypeF m fuel xs
+  ⟨native_ite (native_Teq E.1 .None) .None .Bool, by rw [E.2]; exact typeof_toSmt_distinct xs⟩
+
+/-- The type of the translation `r` of `t`. -/
+@[inline] def typeOfTrans (m : @& Memo) (t : Term) (r : {r // r = __eo_to_smt t}) :
+    {T // T = __smtx_typeof r.1} :=
+  match t, r with
+  | .Apply (.UOp .distinct) xs, r =>
+    let T := distinctTy m xs
+    ⟨T.1, by rw [T.2, r.2]⟩
+  | _, r => typeofF m fuel r.1
+
 /-- The type of the translation of `t`. -/
 @[inline] def tyOf (m : @& Memo) (t : Term) : {T // T = __smtx_typeof (__eo_to_smt t)} :=
-  let r := toSmtF m fuel t
-  let T := typeofF m fuel r.1
-  ⟨T.1, by rw [T.2, r.2]⟩
+  let full := fun (_ : Unit) =>
+    let r := toSmtF m fuel t
+    let T := typeofF m fuel r.1
+    (⟨T.1, by rw [T.2, r.2]⟩ : {T // T = __smtx_typeof (__eo_to_smt t)})
+  if isDistinct t then findTy m t full else full ()
 
 /-! ## Filling the memo -/
 
@@ -351,13 +439,20 @@ end
 /-- Add the translation of `t` and its type, computed from `m`. -/
 @[inline] def add (m : Memo) (t : Term) : Squash Memo :=
   let r := toSmtF m fuel t
-  (worthFilling m r.1).lift fun fill =>
+  (if isDistinct t then Squash.mk false else worthFilling m r.1).lift fun fill =>
   (if fill then fillY fuel r.1 (Squash.mk m) else Squash.mk m).lift fun m =>
-    let T := typeofF m fuel r.1
+    let T := typeOfTrans m t r
     withKey t fun k =>
       withPtrAddr r.1 (fun a =>
         Squash.mk ((m.insert k (.term t r.1 r.2)).insert ⟨a, a, true⟩ (.smt r.1 T.1 T.2)))
         (fun _ _ => Subsingleton.elim _ _)
+
+/-- Whether the translation of the term with key `k` is in the memo, or on its
+way there. -/
+@[inline] def translated (m : @& Memo) (k : PKey) : Bool :=
+  match m[k]? with
+  | none | some (.typed ..) => false
+  | _ => true
 
 /-- Unless `t` is in the memo already, mark it, fill its children (`kids`) and
 add it. (Marking it first also makes the memo flow into `insert`, so that Lean
@@ -366,7 +461,7 @@ takes it as owned, not borrowed, and every insert is in place.) -/
     Squash Memo :=
   M.lift fun m =>
     withKey t fun k =>
-      if m.contains k then Squash.mk m
+      if translated m k then Squash.mk m
       else (kids (Squash.mk (m.insert k .pending))).lift fun m' => add m' t
 
 /-- Enter every node of `t` with term children, children first, each shared
@@ -381,13 +476,30 @@ def fill : Term → Squash Memo → Squash Memo
   | t@(.UConst _ x), M => node t (fill x) M
   | _, M => M
 
+/-- `fill` on the elements of a typed list, and not on its cells. -/
+def fillElems : Term → Squash Memo → Squash Memo
+  | .Apply (.Apply (.UOp ._at__at_TypedList_cons) x) xs, M => fillElems xs (fill x M)
+  | _, M => M
+
+/-- `fill` on a term of which only the type is asked. Of a `distinct`, the
+translation is not built, unless a term it occurs in needs it (`node`). -/
+def fillTop (t : Term) (M : Squash Memo) : Squash Memo :=
+  match t with
+  | .Apply (.UOp .distinct) xs =>
+    M.lift fun m => withKey t fun k =>
+      if m.contains k then Squash.mk m
+      else (fillElems xs (Squash.mk (m.insert k .pending))).lift fun m =>
+        let T := distinctTy m xs
+        Squash.mk (m.insert k (.typed (.Apply (.UOp .distinct) xs) T.1 T.2))
+  | t => fill t M
+
 def fillArgs : CArgList → Squash Memo → Squash Memo
   | .nil, M => M
-  | .cons a as, M => fillArgs as (fill a M)
+  | .cons a as, M => fillArgs as (fillTop a M)
 
 /-- The terms whose translation `cmdTranslationOk` asks about. -/
 def fillCmd : CCmd → Squash Memo → Squash Memo
-  | .assume_push A, M => fill A M
+  | .assume_push A, M => fillTop A M
   | .step _ args _, M => fillArgs args M
   | _, M => M
 
@@ -397,7 +509,7 @@ def fillCmds : CCmdList → Squash Memo → Squash Memo
 
 def fillList : List Term → Squash Memo → Squash Memo
   | [], M => M
-  | t :: ts, M => fillList ts (fill t M)
+  | t :: ts, M => fillList ts (fillTop t M)
 
 /-! ## Deciding the side conditions from the memo -/
 
