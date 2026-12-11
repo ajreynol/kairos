@@ -2,8 +2,12 @@
 The checker, above the rule dispatch: commands, command lists, assumption
 lists, and the end-to-end theorem.
 -/
-import Kairos.Gen.Dispatch
-import Kairos.Runtime.Compact
+module
+
+public import Kairos.Gen.Dispatch
+public import Kairos.Runtime.Compact
+
+@[expose] public section
 
 set_option linter.unusedVariables false
 

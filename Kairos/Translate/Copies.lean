@@ -12,8 +12,12 @@ versions for the parameters, never walks a term as a tree.
 Unfolding `__eo_to_smt` takes Lean a while, beyond the default heartbeat limit;
 the lakefile raises it.
 -/
-import Kairos.Translate.Open
-import Cpc.CmdTranslation
+module
+
+public meta import Kairos.Translate.Open
+public import Cpc.CmdTranslation
+
+@[expose] public section
 
 namespace Kairos.Translate
 open Eo Smtm

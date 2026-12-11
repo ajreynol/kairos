@@ -8,8 +8,12 @@ functions needs fuel of its own: each recurses structurally on a checker
 list, and calls generated programs, which are proven at every fuel
 (`Gen.spec`).
 -/
-import Kairos.Checker.Types
-import Kairos.Gen.Programs
+module
+
+public import Kairos.Checker.Types
+public import Kairos.Gen.Programs
+
+@[expose] public section
 
 set_option linter.unusedVariables false
 

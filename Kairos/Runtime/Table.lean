@@ -8,7 +8,11 @@ by them.
 * `Stable m`: `m` returns, and returns the same id, changing nothing, in any
   later store. `intern` is stable, so `internTerm` is.
 -/
-import Kairos.Gen.Intern
+module
+
+public import Kairos.Gen.Intern
+
+@[expose] public section
 
 namespace Kairos
 open Eo Store

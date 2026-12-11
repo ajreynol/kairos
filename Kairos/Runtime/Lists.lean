@@ -9,8 +9,13 @@ a walk that changes nothing answers `none`, so that the caller returns the list
 it was given (the same id: equal terms have equal ids). Elements are compared
 by id. Each takes a fuel bound and gives up (`.fuel`) when it runs out.
 -/
-import Kairos.Runtime.Prog
-import Kairos.Gen.Intern
+module
+
+public import Std.Data.HashSet
+public import Kairos.Runtime.Prog
+public import Kairos.Gen.Intern
+
+@[expose] public section
 
 namespace Kairos.Native
 open Eo Kairos Store

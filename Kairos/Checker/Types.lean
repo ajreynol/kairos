@@ -4,7 +4,11 @@ and CCmdList with term ids in place of terms. They are fixed by lean-meta's
 checker template, as Logos's are; CRule and CIndexList hold no terms and are
 used as they are.
 -/
-import Kairos.Gen.Intern
+module
+
+public import Kairos.Gen.Intern
+
+@[expose] public section
 
 namespace Kairos
 open Eo Store

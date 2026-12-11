@@ -9,7 +9,11 @@ equal exactly for equal terms. `kairos_in_reference_sound`
 (verification/KairosVerification/Checker/Reference.lean) proves that an
 accepted assumption is an assertion.
 -/
-import Kairos.Checker.Api
+module
+
+public import Kairos.Checker.Api
+
+@[expose] public section
 
 namespace Kairos.Checker
 open Eo Kairos

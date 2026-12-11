@@ -212,6 +212,11 @@ void writeFile(const std::string& path, const std::string& text)
 const std::string kCodeDir = "kairos/Kairos/Gen/";
 const std::string kProofDir = "kairos/verification/KairosVerification/Gen/";
 
+/** Opens the body of a generated code file, which is a Lean `module`:
+ * everything in it is public, definitions with their bodies, for the proofs.
+ * (The proof files are not modules.) */
+const std::string kModuleSection = "@[expose] public section\n\n";
+
 /** A Lean guard on a native field fixed by a pattern. */
 std::string guardFor(const std::string& var, const std::string& val)
 {
@@ -3327,8 +3332,8 @@ void KairosMetaReduce::emitTermModules()
   // --- Gen/Term.lean ---
   {
     std::stringstream o;
-    o << hdr << "import Kairos.Runtime.Decl\nimport Std.Data.HashMap\n\n"
-      << "namespace Kairos\nopen Eo SmtEval\n\n";
+    o << hdr << "module\n\npublic import Kairos.Runtime.Decl\npublic import Std.Data.HashMap\n\n"
+      << kModuleSection << "namespace Kairos\nopen Eo SmtEval\n\n";
     o << "deriving instance Hashable for UserOp\n";
     for (const auto& [ar, ops] : d_userOps)
     {
@@ -3445,7 +3450,8 @@ void KairosMetaReduce::emitTermModules()
   // --- Gen/Prims.lean: one matcher primitive per constructor with fields ---
   {
     std::stringstream c, o;
-    c << hdr << "import Kairos.Runtime.Match\n\nset_option linter.unusedVariables false\n\n"
+    c << hdr << "module\n\npublic import Kairos.Runtime.Match\n\n" << kModuleSection
+      << "set_option linter.unusedVariables false\n\n"
       << "namespace Kairos\nopen Eo Store SmtEval\n\n";
     o << hdr << "import Kairos.Gen.Prims\nimport KairosVerification.Runtime.Decl\n\n"
       << "set_option linter.unusedVariables false\n\n"
@@ -3671,7 +3677,8 @@ void KairosMetaReduce::emitTermModules()
   // --- Gen/Intern.lean: interning a Logos term ---
   {
     std::stringstream o;
-    o << hdr << "import Kairos.Runtime.Prog\n\nset_option linter.unusedVariables false\n\n"
+    o << hdr << "module\n\npublic import Kairos.Runtime.Prog\n\n" << kModuleSection
+      << "set_option linter.unusedVariables false\n\n"
       << "namespace Kairos\nopen Eo Store SmtEval\n\nmutual\n\n"
       << "/-- Intern a Logos term, bottom up. -/\ndef internTerm : Term → K Id\n";
     std::stringstream prf;
@@ -4395,7 +4402,8 @@ void KairosMetaReduce::finalize()
           << " proofs):\n"
           << natived.str() << "-/\n\n";
   std::stringstream outText, proofText;
-  outText << hdr << "import Kairos.Gen.Intern\nimport Kairos.Runtime.Datatypes\n\n" << opts
+  outText << hdr << "module\n\npublic import Kairos.Gen.Intern\n"
+          << "public import Kairos.Runtime.Datatypes\n\n" << kModuleSection << opts
           << "namespace Kairos.Gen\nopen Eo Kairos Store SmtEval\n\n" << summary.str()
           << "/-! ## Matchers -/\n\n" << matchers.str()
           << "/-! ## Programs, by component of the call graph (" << nmutual
@@ -4432,7 +4440,7 @@ void KairosMetaReduce::finalize()
   writeFile(getOutputPath(kProofDir + "Programs.lean"), proofText.str());
   std::stringstream ds, dp;
   ds << hdr << "-- The rule dispatch: " << ndispatch << " programs.\n"
-     << "import Kairos.Checker.Base\n\n" << opts
+     << "module\n\npublic import Kairos.Checker.Base\n\n" << kModuleSection << opts
      << "namespace Kairos.Checker\nopen Eo Kairos Store SmtEval Kairos.Gen\n\n"
      << dispatch.str() << "end Kairos.Checker\n";
   dp << hdr << "import Kairos.Gen.Dispatch\nimport KairosVerification.Checker.Base\n\n" << opts

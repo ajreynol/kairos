@@ -9,7 +9,11 @@ The Kairos monad and its program logic.
   computation started in `σ`: the invariant holds in `σ'`, `σ'` extends `σ`,
   and `r` is a valid id that reads as the Logos term `t`.
 -/
-import Kairos.Runtime.Core
+module
+
+public import Kairos.Runtime.Core
+
+@[expose] public section
 
 namespace Kairos
 open Eo Store

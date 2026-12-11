@@ -10,7 +10,11 @@ invariant.
 * `Inv` is the store invariant: id 0 is `Stuck`, children precede parents, and
   the interning table is exact (so equal ids ⇔ equal terms).
 -/
-import Kairos.Gen.Term
+module
+
+public import Kairos.Gen.Term
+
+@[expose] public section
 
 namespace Kairos
 open Eo

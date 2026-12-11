@@ -1,4 +1,11 @@
-import Cpc.Parser
+module
+
+-- the compiler specializes `parseProof` through private definitions of the parser
+import all Logos.Parser.Core
+public import Std.Data.TreeMap
+public import Cpc.Parser
+
+@[expose] public section
 
 /-!
 # Reading a reference input

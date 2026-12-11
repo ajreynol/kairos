@@ -22,8 +22,17 @@ constants of Logos (modules `Cpc.*`), transitively, and fails if one of the
 `cᵢ` is reached. So, once the `cᵢ` are instantiated with memoized versions, a
 call of `N` does a bounded amount of work beside the calls it makes through
 them: it cannot walk a term as a tree behind their back.
+
+This module and `Kids.lean` need Lean itself, but only while Kairos is being
+compiled, so they import it, and are imported, with `meta import`. Imported
+plainly, Lean would be linked into the `kairos` executable and initialized on
+every run (30 ms, where a small proof is checked in a few).
 -/
-import Lean
+module
+
+public meta import Lean
+
+public meta section
 
 namespace Kairos.Translate
 open Lean Meta Elab Command

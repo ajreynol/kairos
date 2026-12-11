@@ -26,7 +26,11 @@ Nothing here has to be right for the checker to be: a child or a root that was
 not copied makes `copyLive` or the caller fail (`Err.fuel`: Kairos gives up),
 and what is copied is interned like any node, so it reads as the term it was.
 -/
-import Kairos.Runtime.Table
+module
+
+public import Kairos.Runtime.Table
+
+@[expose] public section
 
 namespace Kairos
 open Eo Store

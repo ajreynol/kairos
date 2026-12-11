@@ -1,8 +1,10 @@
-import Kairos.Checker.Api
-import Kairos.Checker.Reference
-import Kairos.Translate.Check
-import Kairos.Reference
-import Cpc.Api
+module
+
+public import Kairos.Checker.Api
+public import Kairos.Checker.Reference
+public import Kairos.Translate.Check
+public import Kairos.Reference
+public import Cpc.Api
 
 /-!
 The `kairos` executable: read a CPC proof in s-expression syntax and report a
@@ -198,7 +200,7 @@ def parseArgs : List String → Opts → Option (Opts × String)
       | _ => none
   | [], _ => none
 
-def main (args : List String) : IO UInt32 := do
+public def main (args : List String) : IO UInt32 := do
   let some (o, path) := parseArgs args {}
     | IO.eprintln "usage: kairos [--time] [--no-translation] [--reference=<file.smt2>] <path-to-proof-file>"
       return 1

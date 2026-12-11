@@ -14,7 +14,11 @@ children first. Nothing is proven about it, and nothing needs to be: `fillY`
 only decides which nodes are typed in advance, and each memo entry carries
 its own proof. A missing child would cost time, not soundness.
 -/
-import Lean
+module
+
+public meta import Lean
+
+public meta section
 
 namespace Kairos.Translate
 open Lean Meta Elab Command

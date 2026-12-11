@@ -8,7 +8,11 @@ step at a time with the `_some` lemmas, run it on a known shape with the
 `_of_view` lemmas, and invert a decoded shape with the `_inv` lemmas. Under the invariant, none of these needs the id to be
 valid: an id outside the store reads as `Stuck` and views as `stuck`.
 -/
-import Kairos.Runtime.Monad
+module
+
+public import Kairos.Runtime.Monad
+
+@[expose] public section
 
 namespace Kairos
 open Eo Store

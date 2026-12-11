@@ -3,7 +3,11 @@ What generated programs are built from, beyond interning and matching: reading
 the store, Logos's builtin `__eo_ite` and `native_ite` (lazy in Kairos),
 natives over terms, and the call-site lemmas.
 -/
-import Kairos.Gen.Prims
+module
+
+public import Kairos.Gen.Prims
+
+@[expose] public section
 
 namespace Kairos
 open Eo Store SmtEval

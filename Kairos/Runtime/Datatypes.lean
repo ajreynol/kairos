@@ -6,7 +6,11 @@ resolved where the datatype is (`fieldType`, `__eo_dtc_resolve`). Their proofs
 against Logos's definitions are in
 `verification/KairosVerification/Runtime/Datatypes.lean`.
 -/
-import Kairos.Runtime.Lists
+module
+
+public import Kairos.Runtime.Lists
+
+@[expose] public section
 
 namespace Kairos.Native
 open Eo SmtEval

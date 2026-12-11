@@ -40,10 +40,21 @@ Here the same values are computed once per shared object:
 Addresses are read with `withPtrAddr`, whose results here are all
 subsingletons (a value with its proof, or a memo behind a `Squash`), as in
 `Kairos/Runtime/Share.lean`.
+
+`import all` gives the proofs here the bodies of Logos's definitions that its
+modules do not expose, such as `native_ite`.
 -/
-import Kairos.Translate.Copies
-import Kairos.Translate.Kids
-import Cpc.Api
+module
+
+public import Kairos.Translate.Copies
+public meta import Kairos.Translate.Kids
+public import Cpc.Api
+import all Cpc.SmtEval
+import all Cpc.SmtSyntax
+import all Cpc.SmtTyping
+import all Cpc.SmtTranslate
+
+@[expose] public section
 
 namespace Kairos.Translate
 open Eo Smtm SmtEval

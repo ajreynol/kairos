@@ -17,7 +17,11 @@ and nothing in the checker holds a Logos term:
 `KDecl.toDecl d` and `KDt.toDt d` read them as Logos's values, given how to
 read an id (`d`); they are specifications, never run.
 -/
-import Cpc.Logos
+module
+
+public import Cpc.Logos
+
+@[expose] public section
 
 namespace Kairos
 open Eo SmtEval

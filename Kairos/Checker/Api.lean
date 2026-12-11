@@ -8,8 +8,12 @@ is `sharedArgs` and the others, which visit a shared term once
 (`Kairos/Runtime/Share.lean`) and compute the same. Running out of fuel makes it answer `false`: Kairos may give up,
 it may not be wrong.
 -/
-import Kairos.Checker.Main
-import Kairos.Runtime.Share
+module
+
+public import Kairos.Checker.Main
+public import Kairos.Runtime.Share
+
+@[expose] public section
 
 namespace Kairos.Checker
 open Eo Kairos

@@ -15,7 +15,11 @@ hidden behind a `Squash`. An entry of the memo holds its term, so the address
 cannot be reused, and is used only if its term is the one looked up (`withPtrEq`,
 which answers at once for one object).
 -/
-import Kairos.Runtime.Table
+module
+
+public import Kairos.Runtime.Table
+
+@[expose] public section
 
 namespace Kairos
 open Eo Store
