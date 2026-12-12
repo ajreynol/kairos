@@ -2,10 +2,35 @@
 
 Kairos is a fast checker for cvc5 proofs in the Cooperating Proof Calculus
 (CPC). Written in Lean and generated from CPC, it supports all 634 CPC rules
-in the pinned version of [Logos](https://github.com/cvc5/logos). Lean proves
-that every refutation Kairos accepts is also accepted by Logos, whose soundness
-theorem establishes that the assumptions are unsatisfiable when the translation
-checks pass.
+in the pinned version of [Logos](https://github.com/cvc5/logos).
+
+## Correctness and trust
+
+**Kairos adds nothing to what needs to be trusted for checker soundness.** The
+theorem statements refer to Logos's definitions and the checker code that
+actually runs. Lean checks the proofs about that code, including the generated
+parts, so the generator and verification machinery stay outside the trusted base.
+
+The refinement theorem uses only Lean's standard axioms. It shows that Logos
+accepts every refutation Kairos accepts.
+[Refinement proof](verification/KairosVerification/Checker/Api.lean).
+
+```lean
+theorem kairos_refines_logos (F : CArgList) (C : CCmdList) :
+    kairos_checker_is_refutation F C = true → __eo_checker_is_refutation F C = true
+```
+
+Combining refinement with Logos's soundness theorem shows that the assumptions
+are unsatisfiable when Kairos accepts the refutation and the SMT-LIB translation
+conditions hold. [Soundness proof](verification/KairosVerification/Soundness.lean).
+
+```lean
+theorem correct___kairos_is_refutation (F : CArgList) (C : CCmdList) :
+    TranslatableAssumptionList F ->
+    CmdListTranslationOk C ->
+    kairos_checker_is_refutation F C = true ->
+    eo_satisfiability (argListAssumes F) false
+```
 
 ## Check a proof
 
@@ -30,6 +55,7 @@ lake exe kairos --reference=problem.smt2 proof.cpc
 The reference must contain exactly one `check-sat` or `check-sat-assuming`
 query. In this mode, `correct` means the assertions in scope at that query,
 including any `check-sat-assuming` formulas, are unsatisfiable.
+[Parsing and trust](docs/internal.md#checking-against-the-input-problem).
 
 ## Performance
 

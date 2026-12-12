@@ -2,32 +2,11 @@
 
 ## Correctness and code generation
 
-Kairos checks the full CPC calculus of the pinned Logos. Lean proves refinement
-using only its standard axioms.
-
-```lean
-theorem kairos_refines_logos (F : CArgList) (C : CCmdList) :
-    kairos_checker_is_refutation F C = true → __eo_checker_is_refutation F C = true
-```
-
-[Soundness.lean](../verification/KairosVerification/Soundness.lean) composes
-refinement with Logos's soundness theorem. If the translation side conditions
-hold, the assumptions are unsatisfiable.
-
-```lean
-theorem correct___kairos_is_refutation (F : CArgList) (C : CCmdList) :
-    TranslatableAssumptionList F -> CmdListTranslationOk C ->
-    kairos_checker_is_refutation F C = true ->
-    eo_satisfiability (argListAssumes F) false
-```
-
-The statements refer to Logos's definitions and the checker code that runs
-(`kairos_checker_is_refutation`). Lean checks the proofs for the store
-invariant, decodings, program logic, and generated code. Checking the generated
-proofs keeps the generator outside the trusted base.
-[Statement.lean](../verification/KairosVerification/Statement.lean) checks
-during the build that the refinement statement uses only definitions from the
-checker and its dependencies.
+The [README](../README.md#correctness-and-trust) states the refinement and
+soundness theorems. Lean checks the supporting proofs for the store invariant,
+decodings, program logic, and generated code. During the build, `Statement.lean`
+checks that the refinement statement uses only definitions from the checker
+and its dependencies. [Statement checks](../verification/KairosVerification/Statement.lean).
 
 `kairos-eoc` generates 1139 of 1182 term programs, the rule dispatch, and their
 proofs. It lists 0 lifted and 24 native programs in
