@@ -39,17 +39,14 @@ def counts():
     return c
 
 
-def lifted_word(n):
-    return "none" if n == 0 else str(n)
-
-
 # (file, pattern, replacement); each pattern's groups are the counts it quotes.
 def edits(c):
     return [
-        ("README.md", r"Logos \(all (\d+) rules\)", f"Logos (all {c['rules']} rules)"),
-        ("README.md", r"term programs \((\d+) of (\d+); (\w+) lifted",
-         f"term programs ({c['generated']} of {c['total']}; {lifted_word(c['lifted'])} lifted"),
-        ("README.md", r"and (\d+) native, i\.e\.", f"and {c['native']} native, i.e."),
+        ("README.md", r"all (\d+) CPC rules", f"all {c['rules']} CPC rules"),
+        ("docs/internal.md", r"generates (\d+) of (\d+) term programs",
+         f"generates {c['generated']} of {c['total']} term programs"),
+        ("docs/internal.md", r"(\d+) lifted and (\d+) native programs",
+         f"{c['lifted']} lifted and {c['native']} native programs"),
         ("docs/vision.md", r"for all (\d+) rules", f"for all {c['rules']} rules"),
     ]
 
