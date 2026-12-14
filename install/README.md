@@ -53,7 +53,7 @@ and records the paths in `install/deps/eoc-env.sh`.
    each piece declares and uses, so the same for any signature); and installs
    (or, under `--check`, compares) `Kairos/Gen/` and
    `verification/KairosVerification/Gen/`; on install, it then updates the rule
-   and program counts `README.md` and `docs/vision.md` quote
+   and program counts quoted in the documentation
    (`scripts/doc-counts.py`, which CI runs with `--check`).
 
 It exits 0 when it did what it was asked (under `--check`: when `Kairos/Gen/`
