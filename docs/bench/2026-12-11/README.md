@@ -4,9 +4,9 @@ Pathos is not in it: it was not built on this machine. Its row belongs in
 pathos's `scripts/compare-logos` harness, which runs on its own corpora (kanon's
 board, `B57`).
 
-This run replaces the one of 2026-12-06, on the same benchmarks with proofs
-from an older cvc5. That report is still in git:
-`git show 887d9e2:docs/bench/2026-12-06/README.md`.
+This run replaces the
+[2026-12-06 run](https://github.com/ajreynol/kairos/blob/887d9e24f7b63cdc34178f225321aebca9178c67/docs/bench/2026-12-06/README.md),
+which used the same benchmarks with proofs from an older cvc5.
 
 ## What changed since 2026-12-06
 
