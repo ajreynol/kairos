@@ -20,6 +20,15 @@ theorem kairos_refines_logos (F : CArgList) (C : CCmdList) :
     kairos_checker_is_refutation F C = true → __eo_checker_is_refutation F C = true
 ```
 
+Kairos may give up on a proof, for example when it runs out of fuel. Its
+verdict is then `none`. Otherwise, Logos's checker gives the same answer, so
+when Kairos rejects a proof, Logos rejects it too.
+
+```lean
+theorem kairos_agrees_with_logos (F : CArgList) (C : CCmdList) (b : Bool) :
+    kairos_checker_verdict F C = some b → __eo_checker_is_refutation F C = b
+```
+
 Combining refinement with Logos's soundness theorem shows that the assumptions
 are unsatisfiable when Kairos accepts the refutation and the SMT-LIB translation
 conditions hold. [Soundness proof](verification/KairosVerification/Soundness.lean).
@@ -44,7 +53,9 @@ lake exe kairos proof.cpc
 
 Kairos uses the same verdicts and exit codes as Logos. `correct` exits with 0,
 `incorrect` with 1, and `incomplete` with 2. A `correct` verdict establishes
-that the assumptions read from the proof are unsatisfiable.
+that the assumptions read from the proof are unsatisfiable, and an `incorrect`
+verdict that Logos rejects the proof too. Kairos also answers `incomplete` when
+it gives up.
 
 To check the proof against its original SMT-LIB problem, use `--reference`.
 

@@ -80,9 +80,25 @@ theorem kairos_refines_logos (F : CArgList) (C : CCmdList) :
 Combined with Logos's `correct___eo_is_refutation`, this gives soundness of
 Kairos (`correct___kairos_is_refutation`, in
 `verification/KairosVerification/Soundness.lean`). Refinement is all
-soundness needs. It lets Kairos answer "incomplete" where Logos would decide,
-for example when Kairos runs out of a resource. Full equivalence, the converse
-included, is a later completeness goal.
+soundness needs. It lets Kairos give up where Logos would decide, when it runs
+out of fuel or compaction fails, and the executable then answers
+"incomplete". Whenever Kairos does answer, Logos answers the same:
+
+```lean
+theorem kairos_agrees_with_logos (F : CArgList) (C : CCmdList) (b : Bool) :
+    kairos_checker_verdict F C = some b → __eo_checker_is_refutation F C = b
+```
+
+So an "incorrect" from Kairos is a rejection by Logos too. What is left for
+full equivalence is a completeness goal: that Kairos never gives up given
+enough fuel. Kairos's fuel counts call depth, so that means a second generated
+lemma per program, showing that it returns at some fuel, by induction on
+Logos's termination measure. It also needs proofs that the natives and
+compaction never give up. Assuming only that `defaultFuel` (2^62) is enough
+cannot be avoided, since Logos is total on terms of any size. That costs
+nothing in practice: call depth is bounded by the call graph's height times
+the depth of the terms built, and every level of a term's depth is a node in
+the store.
 
 There is no parser yet. Once there is, a theorem about the text of a proof
 file needs a parser-agreement statement against Logos's parser if Kairos

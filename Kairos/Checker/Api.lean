@@ -5,8 +5,12 @@ Kairos's checker, on Logos's values: the counterpart of Logos's
 It interns Logos's argument and command lists into an empty store and runs
 the checker. `internArgs` and the others say what interning computes; what runs
 is `sharedArgs` and the others, which visit a shared term once
-(`Kairos/Runtime/Share.lean`) and compute the same. Running out of fuel makes it answer `false`: Kairos may give up,
-it may not be wrong.
+(`Kairos/Runtime/Share.lean`) and compute the same.
+
+Kairos may give up, when it runs out of fuel or compaction fails, but it may
+not be wrong. `kairos_checker_verdict` says so: it is `none` when Kairos gives
+up, and the `kairos` executable answers `incomplete`. `kairos_checker_is_refutation`
+reads giving up as `false`.
 -/
 module
 
@@ -127,5 +131,36 @@ theorem kairos_checker_is_refutation_eq (F : CArgList) (C : CCmdList) :
   split
   rename_i as cs σ e _ _
   rw [bind_ok e]
+
+/-- Kairos's verdict on Logos's values, from an empty store: `some b` when its
+checker finishes with the answer `b`, `none` when it gives up. The `kairos`
+executable runs this. -/
+def kairos_checker_verdict (F : CArgList) (C : CCmdList) : Option Bool :=
+  match sharedInput F C with
+  | ⟨(as, cs), σ, _, _⟩ =>
+    match k_checker_is_refutation defaultFuel as cs σ with
+    | .ok b _ => some b
+    | .error _ _ => none
+
+/-- It runs `kairos_check`. -/
+theorem kairos_checker_verdict_eq (F : CArgList) (C : CCmdList) :
+    kairos_checker_verdict F C =
+      match kairos_check defaultFuel F C Store.init with
+      | .ok b _ => some b
+      | .error _ _ => none := by
+  have h : kairos_check defaultFuel F C =
+      internInput F C >>= fun p => k_checker_is_refutation defaultFuel p.1 p.2 := by
+    simp only [kairos_check, internInput, bind_assoc, pure_bind]
+  unfold kairos_checker_verdict
+  rw [h]
+  split
+  rename_i as cs σ e _ _
+  rw [bind_ok e]
+
+/-- The checker accepts exactly when its verdict is `some true`. -/
+theorem kairos_checker_is_refutation_eq_verdict (F : CArgList) (C : CCmdList) :
+    kairos_checker_is_refutation F C = (kairos_checker_verdict F C).getD false := by
+  rw [kairos_checker_is_refutation_eq, kairos_checker_verdict_eq]
+  cases kairos_check defaultFuel F C Store.init <;> rfl
 
 end Kairos.Checker

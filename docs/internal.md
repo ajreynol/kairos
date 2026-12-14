@@ -5,8 +5,8 @@
 The [README](../README.md#correctness-and-trust) states the refinement and
 soundness theorems. Lean checks the supporting proofs for the store invariant,
 decodings, program logic, and generated code. During the build, `Statement.lean`
-checks that the refinement statement uses only definitions from the checker
-and its dependencies. [Statement checks](../verification/KairosVerification/Statement.lean).
+checks that the refinement and agreement statements use only definitions from
+the checker and its dependencies. [Statement checks](../verification/KairosVerification/Statement.lean).
 
 `kairos-eoc` generates 1139 of 1182 term programs, the rule dispatch, and their
 proofs. It lists 0 lifted and 24 native programs in
@@ -28,7 +28,9 @@ lake exe kairos [--time] [--no-translation] [--reference=problem.smt2] proof.cpc
 `kairos` reads a CPC proof in s-expression syntax with Logos's parser, checks
 it with Kairos's checker, and decides Logos's two translation side conditions.
 Its verdicts and exit codes match Logos's `logos` executable. `correct` exits
-with 0, `incorrect` with 1, and `incomplete` with 2.
+with 0, `incorrect` with 1, and `incomplete` with 2. It runs
+`kairos_checker_verdict`, which is `none` when the checker gives up; then the
+verdict is `incomplete`, and stderr says that Kairos gave up.
 
 - `--time` reports each phase on stderr.
 - `--no-translation` skips the side conditions to time the checker alone. If

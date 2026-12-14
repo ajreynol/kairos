@@ -13,8 +13,9 @@ Logos's.
 
 * Parsing is Logos's parser (`Eo.parseProof`, or
   `Logos.Parser.parseProofWithReference` with a reference), unchanged.
-* The refutation check is `kairos_checker_is_refutation`, which
-  `kairos_refines_logos` proves accepts only what Logos's checker accepts.
+* The refutation check is `kairos_checker_verdict`. When it answers, Logos's
+  checker gives the same answer (`kairos_agrees_with_logos`). When it gives up,
+  the verdict is `incomplete`, never `incorrect`.
 * The two translation side conditions of Logos's theorem are decided by
   `kairos_check_translation`, which `kairos_check_translation_eq` proves
   equal to Logos's checks (`logos_check_translatableAssumptionList`,
@@ -56,10 +57,10 @@ namespace Kairos
 inductive Verdict where
   /-- The checker accepts the proof and both translation checks pass. -/
   | correct
-  /-- The checker does not accept the proof. -/
+  /-- The checker rejects the proof. Logos's checker rejects it too. -/
   | incorrect
   /-- The checker accepts the proof, but a translation check fails, so Logos's
-  theorem says nothing about it. -/
+  theorem says nothing about it; or the checker gives up. -/
   | incomplete
 
 def Verdict.word : Verdict → String
@@ -165,16 +166,20 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
           for (name, (k, n, ce, t)) in rows.toList.take 25 do
             err.putStrLn s!"  {name}: {k} steps, {n} nodes, {ce} cache, {t / 1000000} ms"
         | .error _ _ => err.putStrLn "out of fuel in the assumptions"
-    let (ok, tK) ← timed fun _ => kairos_checker_is_refutation F cmds
-    note s!"kairos:      {ms tK}  ({ok})"
-    if ok && !o.translation then
+    let (v, tK) ← timed fun _ => kairos_checker_verdict F cmds
+    note s!"kairos:      {ms tK}  ({v})"
+    if v == some true && !o.translation then
       let out ← IO.getStdout
       out.putStrLn "correct (translation not checked)"
       out.flush
       return 4
     let verdict ←
-      if !ok then pure Kairos.Verdict.incorrect
-      else
+      match v with
+      | none =>
+        IO.eprintln "Kairos gave up before deciding the proof (out of fuel, or compaction failed)"
+        pure Kairos.Verdict.incomplete
+      | some false => pure Kairos.Verdict.incorrect
+      | some true =>
         let (tr, tT) ← timed fun _ =>
           match assertions with
           | none => Kairos.Translate.kairos_check_translation assums cmds

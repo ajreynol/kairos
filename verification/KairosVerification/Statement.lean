@@ -44,6 +44,7 @@ elab "#check_statement_base " id:ident : command => do
   logInfo m!"{n}: its statement depends on {seen.size} constants, none of this project"
 
 #check_statement_base Kairos.Checker.kairos_refines_logos
+#check_statement_base Kairos.Checker.kairos_agrees_with_logos
 #check_statement_base Kairos.Translate.kairos_check_translation_eq
 #check_statement_base Kairos.Checker.kairos_in_reference_sound
 #check_statement_base Kairos.Translate.kairos_check_reference_translation_eq

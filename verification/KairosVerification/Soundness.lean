@@ -37,17 +37,23 @@ theorem correct___kairos_is_refutation (F : CArgList) (C : CCmdList) :
   fun htr hok h =>
     correct___eo_is_refutation F C htr hok (eo_is_refutation.intro F C (kairos_refines_logos F C h))
 
+/-- What the executable runs: Kairos's verdict `some true` is acceptance. -/
+theorem accepts_of_verdict {F : CArgList} {C : CCmdList}
+    (h : kairos_checker_verdict F C = some true) : kairos_checker_is_refutation F C = true := by
+  simp [kairos_checker_is_refutation_eq_verdict, h]
+
 /-- **What the `kairos` executable reports as `correct` is unsatisfiable.** It
-reports `correct` when Kairos's checker accepts the parsed assumptions `assums`
-and commands `cmds`, and Kairos's translation check accepts them
+reports `correct` when Kairos's verdict on the parsed assumptions `assums` and
+commands `cmds` is `some true`, and Kairos's translation check accepts them
 (`KairosMain.lean`); then the assumptions are unsatisfiable. -/
 theorem correct___kairos_check (assums : List Term) (cmds : CCmdList)
-    (hK : kairos_checker_is_refutation (logos_assumption_arglist assums) cmds = true)
+    (hK : kairos_checker_verdict (logos_assumption_arglist assums) cmds = some true)
     (hT : Kairos.Translate.kairos_check_translation assums cmds = true) :
     eo_satisfiability (argListAssumes (logos_assumption_arglist assums)) false := by
   rw [Kairos.Translate.kairos_check_translation_eq, Bool.and_eq_true] at hT
   exact correct___kairos_is_refutation _ _
-    (translatableAssumptionList_of_check _ hT.1) (cmdListTranslationOk_of_check _ hT.2) hK
+    (translatableAssumptionList_of_check _ hT.1) (cmdListTranslationOk_of_check _ hT.2)
+    (accepts_of_verdict hK)
 
 /-! ## Checking against a reference input
 
@@ -133,19 +139,20 @@ theorem conj_false (M : SmtModel) :
 /-- **What the `kairos` executable reports as `correct` against a reference
 input is unsatisfiable.** With `--reference`, it reports `correct` when every
 assumption of the proof is an assertion of the reference
-(`kairos_in_reference`), Kairos's checker accepts the proof, and the
+(`kairos_in_reference`), Kairos's verdict on the proof is `some true`, and the
 translation check accepts it, every assertion translating to a Boolean
 (`KairosMain.lean`); then the reference's assertions are unsatisfiable. -/
 theorem correct___kairos_check_reference (assertions assums : List Term) (cmds : CCmdList)
     (hR : kairos_in_reference assertions assums = true)
-    (hK : kairos_checker_is_refutation (logos_assumption_arglist assums) cmds = true)
+    (hK : kairos_checker_verdict (logos_assumption_arglist assums) cmds = some true)
     (hT : Kairos.Translate.kairos_check_reference_translation assertions assums cmds = true) :
     eo_satisfiability (argListAssumes (logos_assumption_arglist assertions)) false := by
   rw [Kairos.Translate.kairos_check_reference_translation_eq, Bool.and_eq_true,
     Bool.and_eq_true] at hT
   obtain ⟨⟨hA, hF⟩, hC⟩ := hT
   have hUnsat := correct___kairos_is_refutation _ _
-    (translatableAssumptionList_of_check _ hF) (cmdListTranslationOk_of_check _ hC) hK
+    (translatableAssumptionList_of_check _ hF) (cmdListTranslationOk_of_check _ hC)
+    (accepts_of_verdict hK)
   unfold eo_satisfiability at hUnsat ⊢
   cases hUnsat with
   | intro_false hAll =>

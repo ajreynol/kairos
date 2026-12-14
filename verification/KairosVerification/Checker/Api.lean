@@ -90,4 +90,23 @@ theorem kairos_refines_logos (F : CArgList) (C : CCmdList) :
   | error e σ' =>
     simp [hr] at hb
 
+/-- **When Kairos answers, Logos answers the same.** Kairos's verdict is
+`some b` when its checker finishes with the answer `b`, and `none` when it
+gives up. When it is `some b`, Logos's checker answers `b` too. So Kairos
+differs from Logos only by giving up. -/
+theorem kairos_agrees_with_logos (F : CArgList) (C : CCmdList) (b : Bool) :
+    kairos_checker_verdict F C = some b → __eo_checker_is_refutation F C = b := by
+  intro hv
+  have h := kairos_check_sim defaultFuel F C
+  rw [kairos_checker_verdict_eq] at hv
+  unfold SimR Ok at h
+  cases hr : kairos_check defaultFuel F C Store.init with
+  | ok b' σ' =>
+    simp only [hr] at hv h
+    have e : b' = __eo_checker_is_refutation F C := h.dec
+    cases hv
+    exact e.symm
+  | error e σ' =>
+    simp [hr] at hv
+
 end Kairos.Checker
