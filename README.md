@@ -33,10 +33,10 @@ build that the central statement depends on no definition of the verification
 project.
 
 **Speed.** On 553 proofs of SMT-LIB 2026 benchmarks by cvc5 in safe mode
-([docs/bench/2026-12-06](docs/bench/2026-12-06/README.md)), Kairos took 75 s on the 487
-proofs all three checkers decided, against 677 s for Logos and 99 s for Ethos.
-It agrees with Logos on every proof Logos decides, and checks 61 that Logos
-times out on.
+([docs/bench/2026-12-11](docs/bench/2026-12-11/README.md)), Kairos checks all
+553. On the 489 that all three checkers decided, it took 55 s, against 725 s
+for Logos and 64 s for Ethos. It agrees with Logos on every proof Logos
+decides, and checks the 64 that Logos times out on.
 
 `kairos-eoc` generates the term programs (1139 of 1182; none lifted, i.e.
 computed by Logos on decoded arguments, and 24 native, i.e. Eunoia builtins

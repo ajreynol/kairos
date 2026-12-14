@@ -99,7 +99,9 @@ def run(cvc5, out, timeout, mem_gb, path, opts):
         return name, "cached", 0.0, 0
     if overloaded(path):
         return name, "overload", 0.0, 0
-    cmd = [cvc5, "--dump-proofs", "--proof-print-conclusion", "--check-proofs"] + opts + [path]
+    # cvc5 runs in the benchmark's directory, so it is given the absolute path
+    cmd = [cvc5, "--dump-proofs", "--proof-print-conclusion", "--check-proofs"] + opts + [
+        os.path.abspath(path)]
 
     def limit():
         b = mem_gb << 30

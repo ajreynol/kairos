@@ -1,0 +1,6 @@
+non-incremental/QF_LRA/LassoRanker/CooperatingT2/agafp.t2.c_Iteration1_Lasso_4-pieceTemplate.smt2
+non-incremental/QF_UFIDL/mathsat/EufLaArithmetic/vhard/vhard20.smt2
+non-incremental/QF_LIRA/LCTES/fly-by-wire.locals.smt2
+non-incremental/QF_UFBV/2018-Goel-hwbench/QF_UFBV_bv8_bv_telephony.5.prop1_ab_reg_max.smt2
+non-incremental/QF_UFIDL/uclid2/ooo.tag19.smt2
+non-incremental/QF_UFLRA/cpachecker-induction-svcomp14/cpachecker-induction.Problem03_10_true-unreach-call.c.smt2
