@@ -100,11 +100,16 @@ nothing in practice: call depth is bounded by the call graph's height times
 the depth of the terms built, and every level of a term's depth is a node in
 the store.
 
-There is no parser yet. Once there is, a theorem about the text of a proof
-file needs a parser-agreement statement against Logos's parser if Kairos
-reads straight into the store. If proving that turns out to be expensive, the
-fallback is to treat the parser as outside the theorem, as both Logos and
-Pathos do for their front ends.
+Kairos reads proofs with Logos's parser, unchanged, and interns the parsed
+assumptions and commands into its store. The theorems above are stated on
+that parsed input, so the parser is outside them, as in Logos and Pathos.
+With `--reference`, each assumption must also be an assertion of the SMT-LIB
+input, so the trust moves from the proof parser to reading that file
+([internal.md](internal.md#checking-against-the-input-problem)). The next
+milestone brings that reading into the theorem with Noesis, for
+quantifier-free Boolean and integer input with one `check-sat`. A parser of
+Kairos's own, reading straight into the store, would need a parser-agreement
+statement against Logos's parser. It waits until the Noesis link is exercised.
 
 ### How it is proven
 
