@@ -77,21 +77,8 @@ pinned Logos (`ETHOS_VERSION` in Logos's own `install/get-eo-compiler.sh`), so
 `eoc/FORK_BASE` is not a pin: it records the Ethos commit the sources of
 `kairos-eoc` were last brought in line with.
 
-Most bumps need nothing else. What can need work by hand:
-
-* **The Ethos files `kairos-eoc` is forked from changed.** The bump then ends
-  with their diff (`scripts/fork-drift.sh`) and an error. Port the change to
-  `eoc/`, update `eoc/FORK_BASE`, then run
-  `install/get-eo-compiler.sh --skip-ethos` and `install/install-cpc.sh`.
-* **The checker no longer builds** (`lake build`): Logos changed something that
-  the hand-written code in `Kairos/` mirrors.
-* **The proofs no longer build** (`scripts/get-logos-proofs.sh`, then
-  `lake build` in `verification/`). If Ethos changed the definition of one of
-  Eunoia's builtins that Kairos has a native version of (its list operations
-  or the term order, `termCmp`), this is where it shows:
-  `KairosVerification/Runtime/Lists.lean` no longer proves against it. Port the
-  change to `Kairos/Runtime/Lists.lean` and its proof, or drop the operation
-  from the `natives` table of the stage so that it is compiled again.
+Most bumps need nothing else. When a step fails, see
+[`scripts/README.md`](../scripts/README.md).
 
 CI's `verification` job needs the pinned commit to have a `build-<commit>`
 release of cvc5/logos. The default revision has one; `--head`, or a `REV` of

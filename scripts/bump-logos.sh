@@ -32,8 +32,8 @@ Options:
   --commit     then commit the result: "Bump Logos to <short rev>"
   -h, --help   show this message
 
-It stops at the first step that fails, leaving the tree as that step left it.
-To undo a run:
+It stops at the first step that fails, leaving the tree as that step left it;
+scripts/README.md says what to do for each. To undo a run:
 
   git checkout -- . && git clean -fd Kairos/Gen verification/KairosVerification/Gen
 USAGE
@@ -176,6 +176,6 @@ Build the proofs, on top of the ones Logos's CI published, with:
   scripts/get-logos-proofs.sh && (cd verification && lake build)
 
 CI does all three. Where one fails, Logos usually made a change that Kairos's
-hand-written code or proofs must follow.
+hand-written code or proofs must follow: see scripts/README.md.
 DONE
 [ "${commit}" = true ] || echo "Review with git diff before committing."

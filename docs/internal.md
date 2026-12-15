@@ -221,7 +221,8 @@ result, which CI does on every push. Pass `--build` to build the checker as
 part of the bump. Review the diff, then commit it. Regenerate generated files
 from their sources. When a bump breaks CI, update the hand-written code or
 proofs to follow the change in Logos. See the
-[pin update instructions](../install/README.md#moving-the-logos-pin).
+[pin update instructions](../install/README.md#moving-the-logos-pin), and
+[`scripts/README.md`](../scripts/README.md) for what to do when a step fails.
 
 The Logos pin determines the Ethos version too. `ethos-eoc` and the Ethos tree
 `kairos-eoc` builds against both use the commit that the pinned Logos names as
@@ -231,8 +232,7 @@ first, then bump Logos here.
 
 ## Repository maintenance
 
-The `anoieu / policy` CI job checks the repository against Eunoia ecosystem
-policy contract 1. The human maintainer directs and commits the work. Lean's
-proof checks establish the claims about generated code in place of line-by-line
-review of generated code and proofs. CI checks `Soundness.lean` against the
-trusted build of Logos's proofs published by Logos's CI for the pinned commit.
+The human maintainer directs and commits the work. Lean's proof checks
+establish the claims about generated code in place of line-by-line review of
+generated code and proofs. CI checks `Soundness.lean` against the trusted
+build of Logos's proofs published by Logos's CI for the pinned commit.

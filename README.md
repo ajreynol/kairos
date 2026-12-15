@@ -98,6 +98,19 @@ checker it refines.
 
 ## How this repository is maintained
 
-This repository is part of the **Eunoia ecosystem** and follows its shared
-repository policy. AI agents write the work under the direction of one human
-maintainer, who decides what is done and commits it.
+Kairos is determined by the definition of CPC. The rules and programs of its
+checker (`Kairos/Gen/`) and the proofs about them
+(`verification/KairosVerification/Gen/`) are generated from CPC's signature.
+Kairos takes that signature from Logos, using the cached copy
+`install/defs/Cpc.cached.eo` in the Logos revision it pins, and never from cvc5
+directly. The Ethos that compiles it is the one that Logos pins.
+
+Kairos is intended to stay in sync with Logos. It checks the calculus that its
+pinned Logos checks, and its proofs show that it accepts only what that Logos
+accepts.
+
+Maintenance is designed to be trivial: `scripts/bump-logos.sh` should do it. It
+moves the pin to the newest Logos with published proofs and regenerates
+everything that depends on it. CI checks that `Kairos/Gen/` is what the pin
+compiles to. When one of the bump's steps fails, see
+[`scripts/README.md`](scripts/README.md).
