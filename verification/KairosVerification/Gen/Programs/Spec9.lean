@@ -16,6 +16,256 @@ set_option maxRecDepth 100000
 namespace Kairos.Gen
 open Eo Kairos Store SmtEval
 
+/-! ### 1 program: __eo_prog_bool_impl_true1 -/
+
+abbrev S__eo_prog_bool_impl_true1 (n : Nat) : Prop :=
+  ∀ {σ : Store} {arg1 : Id}, Inv sem σ → arg1 < σ.size →
+    Sim sem σ (k__eo_prog_bool_impl_true1 n arg1) (__eo_prog_bool_impl_true1 (σ.decode arg1))
+
+theorem C__eo_prog_bool_impl_true1 {n : Nat} (hf : S__eo_prog_bool_impl_true1 n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term}
+    (p1 : Fact.term arg1 A1 ∈ Γ) :
+    Sim sem σ (k__eo_prog_bool_impl_true1 n arg1) (__eo_prog_bool_impl_true1 A1) :=
+  (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
+
+theorem step__eo_prog_bool_impl_true1 {kn : Nat} : S__eo_prog_bool_impl_true1 (kn + 1) := by
+  intro σ arg1 hI h1
+  have hΓ := Ctx.arg h1 (Ctx.stuck hI)
+  simp only [k__eo_prog_bool_impl_true1]
+  apply Sim.withStore
+  refine kcase_sim (fun _ hm1 => ?_) (fun hm1 => ?_)
+  · have d1 := m__eo_prog_bool_impl_true1_1_some hI h1 hm1
+    try dsimp only
+    rw [d1, __eo_prog_bool_impl_true1.eq_1]; kside
+    exact Sim.stuck hI
+  have kneg1 := m__eo_prog_bool_impl_true1_1_none hI h1 hm1
+  have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [e1])
+  rw [__eo_prog_bool_impl_true1.eq_2]; kside
+  refine Sim.step hΓ (intern_leaf hI rfl) fun kt0 σ1 hI2 hΓ3 => ?_
+  refine Sim.step hΓ3 (intern_leaf hI2 rfl) fun kt4 σ5 hI6 hΓ7 => ?_
+  refine Sim.step hΓ7 (intern_Apply hI6 hΓ7 (.head _) (.tail _ (.tail _ (.head _)))) fun kt8 σ9 hI10 hΓ11 => ?_
+  refine Sim.step hΓ11 (intern_leaf hI10 rfl) fun kt12 σ13 hI14 hΓ15 => ?_
+  refine Sim.step hΓ15 (intern_Apply hI14 hΓ15 (.tail _ (.head _)) (.head _)) fun kt16 σ17 hI18 hΓ19 => ?_
+  refine Sim.step hΓ19 (intern_Apply hI18 hΓ19 (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.head _)) fun kt20 σ21 hI22 hΓ23 => ?_
+  exact intern_Apply hI22 hΓ23 (.head _) (.tail _ (.tail _ (.head _)))
+
+theorem allS__eo_prog_bool_impl_true1 : ∀ n, S__eo_prog_bool_impl_true1 n
+  | 0 => fun _ _ => by simp only [k__eo_prog_bool_impl_true1]; exact Ok.throw
+  | _ + 1 => step__eo_prog_bool_impl_true1
+
+/-! ### 1 program: __eo_prog_bool_impl_true2 -/
+
+abbrev S__eo_prog_bool_impl_true2 (n : Nat) : Prop :=
+  ∀ {σ : Store} {arg1 : Id}, Inv sem σ → arg1 < σ.size →
+    Sim sem σ (k__eo_prog_bool_impl_true2 n arg1) (__eo_prog_bool_impl_true2 (σ.decode arg1))
+
+theorem C__eo_prog_bool_impl_true2 {n : Nat} (hf : S__eo_prog_bool_impl_true2 n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term}
+    (p1 : Fact.term arg1 A1 ∈ Γ) :
+    Sim sem σ (k__eo_prog_bool_impl_true2 n arg1) (__eo_prog_bool_impl_true2 A1) :=
+  (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
+
+theorem step__eo_prog_bool_impl_true2 {kn : Nat} : S__eo_prog_bool_impl_true2 (kn + 1) := by
+  intro σ arg1 hI h1
+  have hΓ := Ctx.arg h1 (Ctx.stuck hI)
+  simp only [k__eo_prog_bool_impl_true2]
+  apply Sim.withStore
+  refine kcase_sim (fun _ hm1 => ?_) (fun hm1 => ?_)
+  · have d1 := m__eo_prog_bool_impl_true2_1_some hI h1 hm1
+    try dsimp only
+    rw [d1, __eo_prog_bool_impl_true2.eq_1]; kside
+    exact Sim.stuck hI
+  have kneg1 := m__eo_prog_bool_impl_true2_1_none hI h1 hm1
+  have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [e1])
+  rw [__eo_prog_bool_impl_true2.eq_2]; kside
+  refine Sim.step hΓ (intern_leaf hI rfl) fun kt0 σ1 hI2 hΓ3 => ?_
+  refine Sim.step hΓ3 (intern_leaf hI2 rfl) fun kt4 σ5 hI6 hΓ7 => ?_
+  refine Sim.step hΓ7 (intern_leaf hI6 rfl) fun kt8 σ9 hI10 hΓ11 => ?_
+  refine Sim.step hΓ11 (intern_Apply hI10 hΓ11 (.tail _ (.head _)) (.head _)) fun kt12 σ13 hI14 hΓ15 => ?_
+  refine Sim.step hΓ15 (intern_Apply hI14 hΓ15 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) fun kt16 σ17 hI18 hΓ19 => ?_
+  refine Sim.step hΓ19 (intern_Apply hI18 hΓ19 (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.head _)) fun kt20 σ21 hI22 hΓ23 => ?_
+  exact intern_Apply hI22 hΓ23 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))
+
+theorem allS__eo_prog_bool_impl_true2 : ∀ n, S__eo_prog_bool_impl_true2 n
+  | 0 => fun _ _ => by simp only [k__eo_prog_bool_impl_true2]; exact Ok.throw
+  | _ + 1 => step__eo_prog_bool_impl_true2
+
+/-! ### 1 program: __eo_prog_bool_impl_elim -/
+
+abbrev S__eo_prog_bool_impl_elim (n : Nat) : Prop :=
+  ∀ {σ : Store} {arg1 : Id} {arg2 : Id}, Inv sem σ → arg1 < σ.size → arg2 < σ.size →
+    Sim sem σ (k__eo_prog_bool_impl_elim n arg1 arg2) (__eo_prog_bool_impl_elim (σ.decode arg1) (σ.decode arg2))
+
+theorem C__eo_prog_bool_impl_elim {n : Nat} (hf : S__eo_prog_bool_impl_elim n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term} {arg2 : Id} {A2 : Term}
+    (p1 : Fact.term arg1 A1 ∈ Γ)
+    (p2 : Fact.term arg2 A2 ∈ Γ) :
+    Sim sem σ (k__eo_prog_bool_impl_elim n arg1 arg2) (__eo_prog_bool_impl_elim A1 A2) :=
+  (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
+
+theorem step__eo_prog_bool_impl_elim {kn : Nat} : S__eo_prog_bool_impl_elim (kn + 1) := by
+  intro σ arg1 arg2 hI h1 h2
+  have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
+  simp only [k__eo_prog_bool_impl_elim]
+  apply Sim.withStore
+  refine kcase_sim (fun _ hm1 => ?_) (fun hm1 => ?_)
+  · have d1 := m__eo_prog_bool_impl_elim_1_some hI h1 h2 hm1
+    try dsimp only
+    rw [d1, __eo_prog_bool_impl_elim.eq_1]; kside
+    exact Sim.stuck hI
+  have kneg1 := m__eo_prog_bool_impl_elim_1_none hI h1 hm1
+  refine kcase_sim (fun _ hm2 => ?_) (fun hm2 => ?_)
+  · have d1 := m__eo_prog_bool_impl_elim_2_some hI h1 h2 hm2
+    try dsimp only
+    have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [d1, e1])
+    rw [d1, __eo_prog_bool_impl_elim.eq_2]; kside
+    exact Sim.stuck hI
+  have kneg2 := m__eo_prog_bool_impl_elim_2_none hI h2 hm2
+  have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [e1])
+  have o2 : (σ.decode arg2) = Term.Stuck → False := fun e1 => kneg2 (by simp only [e1])
+  rw [__eo_prog_bool_impl_elim.eq_3]; kside
+  refine Sim.step hΓ (intern_leaf hI rfl) fun kt0 σ1 hI2 hΓ3 => ?_
+  refine Sim.step hΓ3 (intern_leaf hI2 rfl) fun kt4 σ5 hI6 hΓ7 => ?_
+  refine Sim.step hΓ7 (intern_Apply hI6 hΓ7 (.head _) (.tail _ (.tail _ (.tail _ (.head _))))) fun kt8 σ9 hI10 hΓ11 => ?_
+  refine Sim.step hΓ11 (intern_Apply hI10 hΓ11 (.head _) (.tail _ (.tail _ (.tail _ (.head _))))) fun kt12 σ13 hI14 hΓ15 => ?_
+  refine Sim.step hΓ15 (intern_Apply hI14 hΓ15 (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)) fun kt16 σ17 hI18 hΓ19 => ?_
+  refine Sim.step hΓ19 (intern_leaf hI18 rfl) fun kt20 σ21 hI22 hΓ23 => ?_
+  refine Sim.step hΓ23 (intern_leaf hI22 rfl) fun kt24 σ25 hI26 hΓ27 => ?_
+  refine Sim.step hΓ27 (intern_Apply hI26 hΓ27 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))) fun kt28 σ29 hI30 hΓ31 => ?_
+  refine Sim.step hΓ31 (intern_Apply hI30 hΓ31 (.tail _ (.tail _ (.head _))) (.head _)) fun kt32 σ33 hI34 hΓ35 => ?_
+  refine Sim.step hΓ35 (intern_Apply hI34 hΓ35 (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))))) fun kt36 σ37 hI38 hΓ39 => ?_
+  refine Sim.step hΓ39 (intern_leaf hI38 rfl) fun kt40 σ41 hI42 hΓ43 => ?_
+  refine Sim.step hΓ43 (intern_Apply hI42 hΓ43 (.tail _ (.head _)) (.head _)) fun kt44 σ45 hI46 hΓ47 => ?_
+  refine Sim.step hΓ47 (intern_Apply hI46 hΓ47 (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)) fun kt48 σ49 hI50 hΓ51 => ?_
+  exact intern_Apply hI50 hΓ51 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))) (.head _)
+
+theorem allS__eo_prog_bool_impl_elim : ∀ n, S__eo_prog_bool_impl_elim n
+  | 0 => fun _ _ _ => by simp only [k__eo_prog_bool_impl_elim]; exact Ok.throw
+  | _ + 1 => step__eo_prog_bool_impl_elim
+
+/-! ### 1 program: __eo_prog_bool_dual_impl_eq -/
+
+abbrev S__eo_prog_bool_dual_impl_eq (n : Nat) : Prop :=
+  ∀ {σ : Store} {arg1 : Id} {arg2 : Id}, Inv sem σ → arg1 < σ.size → arg2 < σ.size →
+    Sim sem σ (k__eo_prog_bool_dual_impl_eq n arg1 arg2) (__eo_prog_bool_dual_impl_eq (σ.decode arg1) (σ.decode arg2))
+
+theorem C__eo_prog_bool_dual_impl_eq {n : Nat} (hf : S__eo_prog_bool_dual_impl_eq n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term} {arg2 : Id} {A2 : Term}
+    (p1 : Fact.term arg1 A1 ∈ Γ)
+    (p2 : Fact.term arg2 A2 ∈ Γ) :
+    Sim sem σ (k__eo_prog_bool_dual_impl_eq n arg1 arg2) (__eo_prog_bool_dual_impl_eq A1 A2) :=
+  (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
+
+theorem step__eo_prog_bool_dual_impl_eq {kn : Nat} : S__eo_prog_bool_dual_impl_eq (kn + 1) := by
+  intro σ arg1 arg2 hI h1 h2
+  have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
+  simp only [k__eo_prog_bool_dual_impl_eq]
+  apply Sim.withStore
+  refine kcase_sim (fun _ hm1 => ?_) (fun hm1 => ?_)
+  · have d1 := m__eo_prog_bool_dual_impl_eq_1_some hI h1 h2 hm1
+    try dsimp only
+    rw [d1, __eo_prog_bool_dual_impl_eq.eq_1]; kside
+    exact Sim.stuck hI
+  have kneg1 := m__eo_prog_bool_dual_impl_eq_1_none hI h1 hm1
+  refine kcase_sim (fun _ hm2 => ?_) (fun hm2 => ?_)
+  · have d1 := m__eo_prog_bool_dual_impl_eq_2_some hI h1 h2 hm2
+    try dsimp only
+    have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [d1, e1])
+    rw [d1, __eo_prog_bool_dual_impl_eq.eq_2]; kside
+    exact Sim.stuck hI
+  have kneg2 := m__eo_prog_bool_dual_impl_eq_2_none hI h2 hm2
+  have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [e1])
+  have o2 : (σ.decode arg2) = Term.Stuck → False := fun e1 => kneg2 (by simp only [e1])
+  rw [__eo_prog_bool_dual_impl_eq.eq_3]; kside
+  refine Sim.step hΓ (intern_leaf hI rfl) fun kt0 σ1 hI2 hΓ3 => ?_
+  refine Sim.step hΓ3 (intern_leaf hI2 rfl) fun kt4 σ5 hI6 hΓ7 => ?_
+  refine Sim.step hΓ7 (intern_leaf hI6 rfl) fun kt8 σ9 hI10 hΓ11 => ?_
+  refine Sim.step hΓ11 (intern_Apply hI10 hΓ11 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) fun kt12 σ13 hI14 hΓ15 => ?_
+  refine Sim.step hΓ15 (intern_Apply hI14 hΓ15 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) fun kt16 σ17 hI18 hΓ19 => ?_
+  refine Sim.step hΓ19 (intern_Apply hI18 hΓ19 (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)) fun kt20 σ21 hI22 hΓ23 => ?_
+  refine Sim.step hΓ23 (intern_Apply hI22 hΓ23 (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) fun kt24 σ25 hI26 hΓ27 => ?_
+  refine Sim.step hΓ27 (intern_Apply hI26 hΓ27 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))) fun kt28 σ29 hI30 hΓ31 => ?_
+  refine Sim.step hΓ31 (intern_Apply hI30 hΓ31 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) (.head _)) fun kt32 σ33 hI34 hΓ35 => ?_
+  refine Sim.step hΓ35 (intern_leaf hI34 rfl) fun kt36 σ37 hI38 hΓ39 => ?_
+  refine Sim.step hΓ39 (intern_Apply hI38 hΓ39 (.tail _ (.head _)) (.head _)) fun kt40 σ41 hI42 hΓ43 => ?_
+  refine Sim.step hΓ43 (intern_Apply hI42 hΓ43 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.head _)) fun kt44 σ45 hI46 hΓ47 => ?_
+  refine Sim.step hΓ47 (intern_Apply hI46 hΓ47 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))))) (.head _)) fun kt48 σ49 hI50 hΓ51 => ?_
+  refine Sim.step hΓ51 (intern_Apply hI50 hΓ51 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))))))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))))))))) fun kt52 σ53 hI54 hΓ55 => ?_
+  refine Sim.step hΓ55 (intern_Apply hI54 hΓ55 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))))))))) fun kt56 σ57 hI58 hΓ59 => ?_
+  exact intern_Apply hI58 hΓ59 (.tail _ (.tail _ (.head _))) (.head _)
+
+theorem allS__eo_prog_bool_dual_impl_eq : ∀ n, S__eo_prog_bool_dual_impl_eq n
+  | 0 => fun _ _ _ => by simp only [k__eo_prog_bool_dual_impl_eq]; exact Ok.throw
+  | _ + 1 => step__eo_prog_bool_dual_impl_eq
+
+/-! ### 1 program: __eo_prog_bool_and_conf -/
+
+abbrev S__eo_prog_bool_and_conf (n : Nat) : Prop :=
+  ∀ {σ : Store} {arg1 : Id} {arg2 : Id} {arg3 : Id} {arg4 : Id}, Inv sem σ → arg1 < σ.size → arg2 < σ.size → arg3 < σ.size → arg4 < σ.size →
+    Sim sem σ (k__eo_prog_bool_and_conf n arg1 arg2 arg3 arg4) (__eo_prog_bool_and_conf (σ.decode arg1) (σ.decode arg2) (σ.decode arg3) (σ.decode arg4))
+
+theorem C__eo_prog_bool_and_conf {n : Nat} (hf : S__eo_prog_bool_and_conf n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term} {arg2 : Id} {A2 : Term} {arg3 : Id} {A3 : Term} {arg4 : Id} {A4 : Term}
+    (p1 : Fact.term arg1 A1 ∈ Γ)
+    (p2 : Fact.term arg2 A2 ∈ Γ)
+    (p3 : Fact.term arg3 A3 ∈ Γ)
+    (p4 : Fact.term arg4 A4 ∈ Γ) :
+    Sim sem σ (k__eo_prog_bool_and_conf n arg1 arg2 arg3 arg4) (__eo_prog_bool_and_conf A1 A2 A3 A4) :=
+  (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
+
+theorem step__eo_prog_bool_and_conf {kn : Nat} : S__eo_prog_bool_and_conf (kn + 1) := by
+  intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
+  have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
+  simp only [k__eo_prog_bool_and_conf]
+  apply Sim.withStore
+  refine kcase_sim (fun _ hm1 => ?_) (fun hm1 => ?_)
+  · have d1 := m__eo_prog_bool_and_conf_1_some hI h1 h2 h3 h4 hm1
+    try dsimp only
+    rw [d1, __eo_prog_bool_and_conf.eq_1]; kside
+    exact Sim.stuck hI
+  have kneg1 := m__eo_prog_bool_and_conf_1_none hI h1 hm1
+  refine kcase_sim (fun _ hm2 => ?_) (fun hm2 => ?_)
+  · have d1 := m__eo_prog_bool_and_conf_2_some hI h1 h2 h3 h4 hm2
+    try dsimp only
+    have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [d1, e1])
+    rw [d1, __eo_prog_bool_and_conf.eq_2]; kside
+    exact Sim.stuck hI
+  have kneg2 := m__eo_prog_bool_and_conf_2_none hI h2 hm2
+  refine kcase_sim (fun _ hm3 => ?_) (fun hm3 => ?_)
+  · have d1 := m__eo_prog_bool_and_conf_3_some hI h1 h2 h3 h4 hm3
+    try dsimp only
+    have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [d1, e1])
+    have o2 : (σ.decode arg2) = Term.Stuck → False := fun e1 => kneg2 (by simp only [d1, e1])
+    rw [d1, __eo_prog_bool_and_conf.eq_3]; kside
+    exact Sim.stuck hI
+  have kneg3 := m__eo_prog_bool_and_conf_3_none hI h3 hm3
+  refine kcase_sim (fun _ hm4 => ?_) (fun hm4 => ?_)
+  · have d1 := m__eo_prog_bool_and_conf_4_some hI h1 h2 h3 h4 hm4
+    try dsimp only
+    have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [d1, e1])
+    have o2 : (σ.decode arg2) = Term.Stuck → False := fun e1 => kneg2 (by simp only [d1, e1])
+    have o3 : (σ.decode arg3) = Term.Stuck → False := fun e1 => kneg3 (by simp only [d1, e1])
+    rw [d1, __eo_prog_bool_and_conf.eq_4]; kside
+    exact Sim.stuck hI
+  have kneg4 := m__eo_prog_bool_and_conf_4_none hI h4 hm4
+  have o1 : (σ.decode arg1) = Term.Stuck → False := fun e1 => kneg1 (by simp only [e1])
+  have o2 : (σ.decode arg2) = Term.Stuck → False := fun e1 => kneg2 (by simp only [e1])
+  have o3 : (σ.decode arg3) = Term.Stuck → False := fun e1 => kneg3 (by simp only [e1])
+  have o4 : (σ.decode arg4) = Term.Stuck → False := fun e1 => kneg4 (by simp only [e1])
+  rw [__eo_prog_bool_and_conf.eq_5]; kside
+  refine Sim.step hΓ (intern_leaf hI rfl) fun kt0 σ1 hI2 hΓ3 => ?_
+  refine Sim.step hΓ3 (intern_leaf hI2 rfl) fun kt4 σ5 hI6 hΓ7 => ?_
+  refine Sim.step hΓ7 (intern_Apply hI6 hΓ7 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) fun kt8 σ9 hI10 hΓ11 => ?_
+  refine Sim.step hΓ11 (intern_leaf hI10 rfl) fun kt12 σ13 hI14 hΓ15 => ?_
+  refine Sim.step hΓ15 (intern_Apply hI14 hΓ15 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) fun kt16 σ17 hI18 hΓ19 => ?_
+  refine Sim.step hΓ19 (intern_Apply hI18 hΓ19 (.tail _ (.tail _ (.tail _ (.head _)))) (.head _)) fun kt20 σ21 hI22 hΓ23 => ?_
+  refine Sim.step hΓ23 (intern_Apply hI22 hΓ23 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) fun kt24 σ25 hI26 hΓ27 => ?_
+  refine Sim.step hΓ27 (C__eo_list_concat (allS__eo_list_concat kn) hI26 hΓ27 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))) (.head _)) fun kt28 σ29 hI30 hΓ31 => ?_
+  refine Sim.step hΓ31 (C__eo_mk_apply (allS__eo_mk_apply kn) hI30 hΓ31 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.head _)) fun kt32 σ33 hI34 hΓ35 => ?_
+  refine Sim.step hΓ35 (C__eo_list_concat (allS__eo_list_concat kn) hI34 hΓ35 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))))))) (.head _)) fun kt36 σ37 hI38 hΓ39 => ?_
+  refine Sim.step hΓ39 (C__eo_mk_apply (allS__eo_mk_apply kn) hI38 hΓ39 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))))) (.head _)) fun kt40 σ41 hI42 hΓ43 => ?_
+  refine Sim.step hΓ43 (intern_leaf hI42 rfl) fun kt44 σ45 hI46 hΓ47 => ?_
+  exact C__eo_mk_apply (allS__eo_mk_apply kn) hI46 hΓ47 (.tail _ (.head _)) (.head _)
+
+theorem allS__eo_prog_bool_and_conf : ∀ n, S__eo_prog_bool_and_conf n
+  | 0 => fun _ _ _ _ _ => by simp only [k__eo_prog_bool_and_conf]; exact Ok.throw
+  | _ + 1 => step__eo_prog_bool_and_conf
+
 /-! ### 1 program: __eo_prog_bool_and_conf2 -/
 
 abbrev S__eo_prog_bool_and_conf2 (n : Nat) : Prop :=

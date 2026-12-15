@@ -30,7 +30,6 @@ run_meta Kairos.forceEqns [`Eo, `Kairos, `Store, `SmtEval] [
   "__eo_prog_uf_int2bv_bvule_equiv",
   "__eo_prog_uf_int2bv_bvult_equiv",
   "__eo_prog_uf_sbv_to_int_elim",
-  "__evaluate_list",
   "__get_a_norm",
   "__get_a_norm_rec",
   "__get_aci_normal_form",

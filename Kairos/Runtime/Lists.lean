@@ -425,38 +425,6 @@ def minclude (n : Nat) (y z b : Id) : K Id :=
   else if b = 2 then pure 2
   else pure 0
 
-/-! ## `__eo_list_inter_rec`: multiset intersection -/
-def interR : Nat → Id → Id → K (Option Id)
-  | 0, _, _ => throw .fuel
-  | n + 1, l, b => withStore fun σ =>
-    if b = 0 then pure (some 0) else
-    match σ.view l with
-    | .Apply fx y =>
-      match σ.view fx with
-      | .Apply f x =>
-        if f = 0 ∨ x = 0 then pure (some 0)
-        else do
-          let v ← erase n b x
-          if v = 0 then pure (some 0)
-          else do
-            let r? ← interR n y v
-            let res := r?.getD y
-            if res = 0 then pure (some 0)
-            else if v = b then pure (some res)
-            else
-              match r? with
-              | none => pure none
-              | some r => do
-                let c ← intern (.Apply fx r)
-                pure (some c)
-      | _ => pure (if l = 0 then some 0 else none)
-    | _ => pure (if l = 0 then some 0 else none)
-
-def inter (n : Nat) (l b : Id) : K Id := do
-  match ← interR n l b with
-  | none => pure l
-  | some r => pure r
-
 /-! ## `__eo_list_repeat_rec`: `i` cells of one element -/
 /-- `fa` is the cell's head, and `e` the nil. -/
 def repeatR (fa e : Id) : Nat → K Id

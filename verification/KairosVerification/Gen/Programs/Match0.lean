@@ -1174,25 +1174,6 @@ theorem m__eo_gt_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
   have v1 := decode_Binary_inv hI eq2
   simp [m__eo_gt_3, kguard, m_Binary_of_view v0, m_Binary_of_view v1] at h
 
-theorem m__eo_nameof_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_s : Id} {r_T : Id}
-    (h1 : arg1 < σ.size)
-    (h : m__eo_nameof_1 σ arg1 = some (r_s, r_T)) :
-    r_s < σ.size ∧ r_T < σ.size ∧ σ.decode arg1 = (Term.Var (σ.decode r_s) (σ.decode r_T)) := by
-  unfold m__eo_nameof_1 at h
-  obtain ⟨s, T, v0, h⟩ := m_Var_some h
-  have w2 := valid_of_view (j := s) hI h1 v0 (by simp [Node.children])
-  have w3 := valid_of_view (j := T) hI h1 v0 (by simp [Node.children])
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2, w3, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
-
-theorem m__eo_nameof_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
-    (h : m__eo_nameof_1 σ arg1 = none) :
-    ∀ (s : Term) (T : Term), σ.decode arg1 = (Term.Var s T) → False := by
-  intro s T eq1
-  obtain ⟨s, T, v0, e0, e1⟩ := decode_Var_inv hI eq1
-  simp [m__eo_nameof_1, kguard, m_Var_of_view v0] at h
-
 theorem m__eo_is_var_internal_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h1 : arg1 < σ.size)
     (h : m__eo_is_var_internal_1 σ arg1 = some ()) :
@@ -10318,47 +10299,6 @@ theorem m__typed_list_element_type_1_none {σ : Store} (hI : Inv sem σ) {arg1 :
   have v1 := decode_leaf_inv (n := (.UOp UserOp._at__at_TypedList)) (d := σ.decode) hI rfl e1
   simp [m__typed_list_element_type_1, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
-theorem m__evaluate_internal_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
-    (h1 : arg1 < σ.size)
-    (h2 : arg2 < σ.size)
-    (h : m__evaluate_internal_1 σ arg1 arg2 = some ()) :
-    σ.decode arg1 = Term.Stuck := by
-  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
-
-theorem m__evaluate_internal_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h1 : arg1 < σ.size)
-    (h : m__evaluate_internal_1 σ arg1 arg2 = none) :
-    σ.decode arg1 = Term.Stuck → False := by
-  intro e; have := decode_stuck_inv hI h1 e; subst this
-  simp [m__evaluate_internal_1, stuck_of_zero] at h
-
-theorem m__evaluate_internal_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {r_tev : Id}
-    (h1 : arg1 < σ.size)
-    (h2 : arg2 < σ.size)
-    (h : m__evaluate_internal_2 σ arg1 arg2 = some r_tev) :
-    r_tev < σ.size ∧ σ.decode arg2 = (Term.Apply (Term.Apply Term.__eo_List_cons (σ.decode r_tev)) Term.__eo_List_nil) := by
-  unfold m__evaluate_internal_2 at h
-  obtain ⟨kp0, kp1, v0, h⟩ := m_Apply_some h
-  have w4 := valid_of_view (j := kp0) hI h2 v0 (by simp [Node.children])
-  obtain ⟨kp5, tev, v1, h⟩ := m_Apply_some h
-  have w8 := valid_of_view (j := kp5) hI w4 v1 (by simp [Node.children])
-  obtain ⟨v2, h⟩ := leaf_some h
-  have w9 := valid_of_view (j := tev) hI w4 v1 (by simp [Node.children])
-  have w10 := valid_of_view (j := kp1) hI h2 v0 (by simp [Node.children])
-  obtain ⟨v3, h⟩ := leaf_some h
-  simp only [Option.some.injEq] at h
-  subst h
-  refine ⟨w9, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, decode_of_view hI v3, Node.toTerm]
-
-theorem m__evaluate_internal_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
-    (h : m__evaluate_internal_2 σ arg1 arg2 = none) :
-    ∀ (tev : Term), σ.decode arg2 = (Term.Apply (Term.Apply Term.__eo_List_cons tev) Term.__eo_List_nil) → False := by
-  intro tev eq2
-  obtain ⟨kp0, kp1, v0, e2, e3⟩ := decode_Apply_inv hI eq2
-  obtain ⟨kp5, tev, v1, e6, e7⟩ := decode_Apply_inv hI e2
-  have v2 := decode_leaf_inv (n := .__eo_List_cons) (d := σ.decode) hI rfl e6
-  have v3 := decode_leaf_inv (n := .__eo_List_nil) (d := σ.decode) hI rfl e3
-  simp [m__evaluate_internal_2, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2, leaf_of_view v3] at h
-
 theorem m__get_arg_list_rec_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
     (h1 : arg1 < σ.size)
     (h2 : arg2 < σ.size)
@@ -10404,52 +10344,6 @@ theorem m__get_arg_list_rec_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {a
   intro f x eq1
   obtain ⟨f, x, v0, e0, e1⟩ := decode_Apply_inv hI eq1
   simp [m__get_arg_list_rec_3, kguard, m_Apply_of_view v0] at h
-
-theorem m__is_app_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
-    (h1 : arg1 < σ.size)
-    (h2 : arg2 < σ.size)
-    (h : m__is_app_1 σ arg1 arg2 = some ()) :
-    σ.decode arg1 = Term.Stuck := by
-  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
-
-theorem m__is_app_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h1 : arg1 < σ.size)
-    (h : m__is_app_1 σ arg1 arg2 = none) :
-    σ.decode arg1 = Term.Stuck → False := by
-  intro e; have := decode_stuck_inv hI h1 e; subst this
-  simp [m__is_app_1, stuck_of_zero] at h
-
-theorem m__is_app_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
-    (h1 : arg1 < σ.size)
-    (h2 : arg2 < σ.size)
-    (h : m__is_app_2 σ arg1 arg2 = some ()) :
-    σ.decode arg2 = Term.Stuck := by
-  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
-
-theorem m__is_app_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h2 : arg2 < σ.size)
-    (h : m__is_app_2 σ arg1 arg2 = none) :
-    σ.decode arg2 = Term.Stuck → False := by
-  intro e; have := decode_stuck_inv hI h2 e; subst this
-  simp [m__is_app_2, stuck_of_zero] at h
-
-theorem m__is_app_3_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {r_g : Id} {r_x : Id}
-    (h1 : arg1 < σ.size)
-    (h2 : arg2 < σ.size)
-    (h : m__is_app_3 σ arg1 arg2 = some (r_g, r_x)) :
-    r_g < σ.size ∧ r_x < σ.size ∧ σ.decode arg2 = (Term.Apply (σ.decode r_g) (σ.decode r_x)) := by
-  unfold m__is_app_3 at h
-  obtain ⟨g, x, v0, h⟩ := m_Apply_some h
-  have w2 := valid_of_view (j := g) hI h2 v0 (by simp [Node.children])
-  have w3 := valid_of_view (j := x) hI h2 v0 (by simp [Node.children])
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w2, w3, ?_⟩ <;> simp only [decode_of_view hI v0, Node.toTerm]
-
-theorem m__is_app_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
-    (h : m__is_app_3 σ arg1 arg2 = none) :
-    ∀ (g : Term) (x : Term), σ.decode arg2 = (Term.Apply g x) → False := by
-  intro g x eq2
-  obtain ⟨g, x, v0, e0, e1⟩ := decode_Apply_inv hI eq2
-  simp [m__is_app_3, kguard, m_Apply_of_view v0] at h
 
 theorem m__is_var_list_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_x : Id} {r_xs : Id}
     (h1 : arg1 < σ.size)
@@ -10547,6 +10441,110 @@ theorem m__extract_antec_rec_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {
     (h1 : arg1 < σ.size)
     (h2 : arg2 < σ.size)
     (h : m__extract_antec_rec_1 σ arg1 arg2 = some ()) :
+    σ.decode arg1 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__extract_antec_rec_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h1 : arg1 < σ.size)
+    (h : m__extract_antec_rec_1 σ arg1 arg2 = none) :
+    σ.decode arg1 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h1 e; subst this
+  simp [m__extract_antec_rec_1, stuck_of_zero] at h
+
+theorem m__extract_antec_rec_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h : m__extract_antec_rec_2 σ arg1 arg2 = some ()) :
+    σ.decode arg2 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__extract_antec_rec_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h2 : arg2 < σ.size)
+    (h : m__extract_antec_rec_2 σ arg1 arg2 = none) :
+    σ.decode arg2 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h2 e; subst this
+  simp [m__extract_antec_rec_2, stuck_of_zero] at h
+
+theorem m__eo_l_1___extract_antec_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h : m__eo_l_1___extract_antec_1 σ arg1 arg2 = some ()) :
+    σ.decode arg1 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_l_1___extract_antec_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h1 : arg1 < σ.size)
+    (h : m__eo_l_1___extract_antec_1 σ arg1 arg2 = none) :
+    σ.decode arg1 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h1 e; subst this
+  simp [m__eo_l_1___extract_antec_1, stuck_of_zero] at h
+
+theorem m__eo_l_1___extract_antec_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h : m__eo_l_1___extract_antec_2 σ arg1 arg2 = some ()) :
+    σ.decode arg2 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__eo_l_1___extract_antec_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h2 : arg2 < σ.size)
+    (h : m__eo_l_1___extract_antec_2 σ arg1 arg2 = none) :
+    σ.decode arg2 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h2 e; subst this
+  simp [m__eo_l_1___extract_antec_2, stuck_of_zero] at h
+
+theorem m__extract_antec_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h : m__extract_antec_1 σ arg1 arg2 = some ()) :
+    σ.decode arg1 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__extract_antec_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h1 : arg1 < σ.size)
+    (h : m__extract_antec_1 σ arg1 arg2 = none) :
+    σ.decode arg1 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h1 e; subst this
+  simp [m__extract_antec_1, stuck_of_zero] at h
+
+theorem m__extract_antec_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h : m__extract_antec_2 σ arg1 arg2 = some ()) :
+    σ.decode arg2 = Term.Stuck := by
+  obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
+
+theorem m__extract_antec_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} (h2 : arg2 < σ.size)
+    (h : m__extract_antec_2 σ arg1 arg2 = none) :
+    σ.decode arg2 = Term.Stuck → False := by
+  intro e; have := decode_stuck_inv hI h2 e; subst this
+  simp [m__extract_antec_2, stuck_of_zero] at h
+
+theorem m__extract_antec_3_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id} {r_F : Id} {r_C : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h : m__extract_antec_3 σ arg1 arg2 = some (r_F, r_C)) :
+    r_F < σ.size ∧ r_C < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.imp) (σ.decode r_F)) (σ.decode r_C)) := by
+  unfold m__extract_antec_3 at h
+  obtain ⟨kp0, C, v0, h⟩ := m_Apply_some h
+  have w3 := valid_of_view (j := kp0) hI h1 v0 (by simp [Node.children])
+  obtain ⟨kp4, F, v1, h⟩ := m_Apply_some h
+  have w7 := valid_of_view (j := kp4) hI w3 v1 (by simp [Node.children])
+  obtain ⟨v2, h⟩ := leaf_some h
+  have w8 := valid_of_view (j := F) hI w3 v1 (by simp [Node.children])
+  have w9 := valid_of_view (j := C) hI h1 v0 (by simp [Node.children])
+  simp only [Option.some.injEq, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  refine ⟨w8, w9, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
+
+theorem m__extract_antec_3_none {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
+    (h : m__extract_antec_3 σ arg1 arg2 = none) :
+    ∀ (F : Term) (C : Term), σ.decode arg1 = (Term.Apply (Term.Apply (Term.UOp UserOp.imp) F) C) → False := by
+  intro F C eq1
+  obtain ⟨kp0, C, v0, e1, e2⟩ := decode_Apply_inv hI eq1
+  obtain ⟨kp4, F, v1, e5, e6⟩ := decode_Apply_inv hI e1
+  have v2 := decode_leaf_inv (n := (.UOp UserOp.imp)) (d := σ.decode) hI rfl e5
+  simp [m__extract_antec_3, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
+
+theorem m__run_process_scope_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {arg2 : Id}
+    (h1 : arg1 < σ.size)
+    (h2 : arg2 < σ.size)
+    (h : m__run_process_scope_1 σ arg1 arg2 = some ()) :
     σ.decode arg1 = Term.Stuck := by
   obtain ⟨e, -⟩ := stuck_some h; subst e; exact decode_zero hI
 

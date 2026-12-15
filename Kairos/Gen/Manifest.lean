@@ -14,7 +14,7 @@ def declKinds : List (String × Nat) := [
 , ("EO_EMBED", 6)
 , ("EUNOIA", 216)
 , ("SMT", 149)
-, ("SMT_BUILTIN", 22)
+, ("SMT_BUILTIN", 20)
 , ("SMT_EMBED", 18)
 , ("SMT_MAP", 2)
 , ("SMT_SEQ", 2)
@@ -24,8 +24,8 @@ def declKinds : List (String × Nat) := [
 
 /-- Programs of the compiled signature, with their number of cases. -/
 def programs : List (String × Nat) := [
-  ("generated", 1139)
-, ("total", 1182)
+  ("generated", 1131)
+, ("total", 1171)
 ]
 
 end Kairos.Gen

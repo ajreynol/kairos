@@ -7,8 +7,13 @@ import KairosVerification.Runtime.ForceEqns
 /-! Equation lemmas of the Logos functions whose first use is in `KairosVerification.Gen.Programs.Spec9`. -/
 
 run_meta Kairos.forceEqns [`Eo, `Kairos, `Store, `SmtEval] [
+  "__eo_prog_bool_and_conf",
   "__eo_prog_bool_and_conf2",
   "__eo_prog_bool_and_de_morgan",
+  "__eo_prog_bool_dual_impl_eq",
+  "__eo_prog_bool_impl_elim",
+  "__eo_prog_bool_impl_true1",
+  "__eo_prog_bool_impl_true2",
   "__eo_prog_bool_implies_de_morgan",
   "__eo_prog_bool_implies_or_distrib",
   "__eo_prog_bool_not_eq_elim1",

@@ -35,10 +35,10 @@ theorem C__bv_mk_bitwise_slicing_rec {n : Nat} (hf : S__bv_mk_bitwise_slicing_re
     Sim sem σ (k__bv_mk_bitwise_slicing_rec n arg1 arg2 arg3 arg4 arg5 arg6 arg7) (__bv_mk_bitwise_slicing_rec A1 A2 A3 A4 A5 A6 A7) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4) (hΓ.valid p5) (hΓ.valid p6) (hΓ.valid p7)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4, hΓ.dec p5, hΓ.dec p6, hΓ.dec p7])
 
-structure Spec424 (n : Nat) : Prop where
+structure Spec417 (n : Nat) : Prop where
   s__bv_mk_bitwise_slicing_rec : S__bv_mk_bitwise_slicing_rec n
 
-theorem step__bv_mk_bitwise_slicing_rec {kn : Nat} (ih : Spec424 kn) : S__bv_mk_bitwise_slicing_rec (kn + 1) := by
+theorem step__bv_mk_bitwise_slicing_rec {kn : Nat} (ih : Spec417 kn) : S__bv_mk_bitwise_slicing_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 arg5 arg6 arg7 hI h1 h2 h3 h4 h5 h6 h7
   have hΓ := Ctx.arg h7 (Ctx.arg h6 (Ctx.arg h5 (Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))))))
   simp only [k__bv_mk_bitwise_slicing_rec]
@@ -146,17 +146,17 @@ theorem step__bv_mk_bitwise_slicing_rec {kn : Nat} (ih : Spec424 kn) : S__bv_mk_
   rw [__bv_mk_bitwise_slicing_rec.eq_9]; kside
   exact Sim.stuck hI
 
-theorem spec424 : ∀ n, Spec424 n
+theorem spec417 : ∀ n, Spec417 n
   | 0 => {
     s__bv_mk_bitwise_slicing_rec := fun _ _ _ _ _ _ _ _ => by simp only [k__bv_mk_bitwise_slicing_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec424 n
+    have ih := spec417 n
     {
     s__bv_mk_bitwise_slicing_rec := step__bv_mk_bitwise_slicing_rec ih
     }
 
-theorem allS__bv_mk_bitwise_slicing_rec (n : Nat) : S__bv_mk_bitwise_slicing_rec n := (spec424 n).s__bv_mk_bitwise_slicing_rec
+theorem allS__bv_mk_bitwise_slicing_rec (n : Nat) : S__bv_mk_bitwise_slicing_rec n := (spec417 n).s__bv_mk_bitwise_slicing_rec
 
 /-! ### 1 program: __bv_mk_bitwise_slicing -/
 
@@ -412,10 +412,10 @@ theorem C__is_closed_rec {n : Nat} (hf : S__is_closed_rec n) {σ : Store} {Γ : 
     Sim sem σ (k__is_closed_rec n arg1 arg2) (__is_closed_rec A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec430 (n : Nat) : Prop where
+structure Spec423 (n : Nat) : Prop where
   s__is_closed_rec : S__is_closed_rec n
 
-theorem step__is_closed_rec {kn : Nat} (ih : Spec430 kn) : S__is_closed_rec (kn + 1) := by
+theorem step__is_closed_rec {kn : Nat} (ih : Spec423 kn) : S__is_closed_rec (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__is_closed_rec]
@@ -504,17 +504,17 @@ theorem step__is_closed_rec {kn : Nat} (ih : Spec430 kn) : S__is_closed_rec (kn 
   rw [__is_closed_rec.eq_8]; kside
   exact intern_leaf hI rfl
 
-theorem spec430 : ∀ n, Spec430 n
+theorem spec423 : ∀ n, Spec423 n
   | 0 => {
     s__is_closed_rec := fun _ _ _ => by simp only [k__is_closed_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec430 n
+    have ih := spec423 n
     {
     s__is_closed_rec := step__is_closed_rec ih
     }
 
-theorem allS__is_closed_rec (n : Nat) : S__is_closed_rec n := (spec430 n).s__is_closed_rec
+theorem allS__is_closed_rec (n : Nat) : S__is_closed_rec n := (spec423 n).s__is_closed_rec
 
 /-! ### Recursive component 1 program: __contains_atomic_term_list_free_rec -/
 
@@ -529,10 +529,10 @@ theorem C__contains_atomic_term_list_free_rec {n : Nat} (hf : S__contains_atomic
     Sim sem σ (k__contains_atomic_term_list_free_rec n arg1 arg2 arg3) (__contains_atomic_term_list_free_rec A1 A2 A3) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3])
 
-structure Spec431 (n : Nat) : Prop where
+structure Spec424 (n : Nat) : Prop where
   s__contains_atomic_term_list_free_rec : S__contains_atomic_term_list_free_rec n
 
-theorem step__contains_atomic_term_list_free_rec {kn : Nat} (ih : Spec431 kn) : S__contains_atomic_term_list_free_rec (kn + 1) := by
+theorem step__contains_atomic_term_list_free_rec {kn : Nat} (ih : Spec424 kn) : S__contains_atomic_term_list_free_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 hI h1 h2 h3
   have hΓ := Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))
   simp only [k__contains_atomic_term_list_free_rec]
@@ -612,17 +612,17 @@ theorem step__contains_atomic_term_list_free_rec {kn : Nat} (ih : Spec431 kn) : 
   refine Sim.step hΓ79 (intern_leaf hI78 rfl) fun kt80 σ81 hI82 hΓ83 => ?_
   exact C__eo_requires (allS__eo_requires kn) hI82 hΓ83 (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
 
-theorem spec431 : ∀ n, Spec431 n
+theorem spec424 : ∀ n, Spec424 n
   | 0 => {
     s__contains_atomic_term_list_free_rec := fun _ _ _ _ => by simp only [k__contains_atomic_term_list_free_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec431 n
+    have ih := spec424 n
     {
     s__contains_atomic_term_list_free_rec := step__contains_atomic_term_list_free_rec ih
     }
 
-theorem allS__contains_atomic_term_list_free_rec (n : Nat) : S__contains_atomic_term_list_free_rec n := (spec431 n).s__contains_atomic_term_list_free_rec
+theorem allS__contains_atomic_term_list_free_rec (n : Nat) : S__contains_atomic_term_list_free_rec n := (spec424 n).s__contains_atomic_term_list_free_rec
 
 /-! ### Recursive component 1 program: __substitute_simul_rec -/
 
@@ -639,10 +639,10 @@ theorem C__substitute_simul_rec {n : Nat} (hf : S__substitute_simul_rec n) {σ :
     Sim sem σ (k__substitute_simul_rec n arg1 arg2 arg3 arg4 arg5) (__substitute_simul_rec A1 A2 A3 A4 A5) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4) (hΓ.valid p5)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4, hΓ.dec p5])
 
-structure Spec432 (n : Nat) : Prop where
+structure Spec425 (n : Nat) : Prop where
   s__substitute_simul_rec : S__substitute_simul_rec n
 
-theorem step__substitute_simul_rec {kn : Nat} (ih : Spec432 kn) : S__substitute_simul_rec (kn + 1) := by
+theorem step__substitute_simul_rec {kn : Nat} (ih : Spec425 kn) : S__substitute_simul_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 arg5 hI h1 h2 h3 h4 h5
   have hΓ := Ctx.arg h5 (Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))))
   simp only [k__substitute_simul_rec]
@@ -752,17 +752,17 @@ theorem step__substitute_simul_rec {kn : Nat} (ih : Spec432 kn) : S__substitute_
   refine Sim.step hΓ119 (intern_leaf hI118 rfl) fun kt120 σ121 hI122 hΓ123 => ?_
   exact C__eo_requires (allS__eo_requires kn) hI122 hΓ123 (.tail _ (.head _)) (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))
 
-theorem spec432 : ∀ n, Spec432 n
+theorem spec425 : ∀ n, Spec425 n
   | 0 => {
     s__substitute_simul_rec := fun _ _ _ _ _ _ => by simp only [k__substitute_simul_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec432 n
+    have ih := spec425 n
     {
     s__substitute_simul_rec := step__substitute_simul_rec ih
     }
 
-theorem allS__substitute_simul_rec (n : Nat) : S__substitute_simul_rec n := (spec432 n).s__substitute_simul_rec
+theorem allS__substitute_simul_rec (n : Nat) : S__substitute_simul_rec n := (spec425 n).s__substitute_simul_rec
 
 /-! ### 1 program: __str_is_empty -/
 
@@ -851,10 +851,10 @@ theorem C__is_seq_const_rec {n : Nat} (hf : S__is_seq_const_rec n) {σ : Store} 
     Sim sem σ (k__is_seq_const_rec n arg1) (__is_seq_const_rec A1) :=
   (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
 
-structure Spec435 (n : Nat) : Prop where
+structure Spec428 (n : Nat) : Prop where
   s__is_seq_const_rec : S__is_seq_const_rec n
 
-theorem step__is_seq_const_rec {kn : Nat} (ih : Spec435 kn) : S__is_seq_const_rec (kn + 1) := by
+theorem step__is_seq_const_rec {kn : Nat} (ih : Spec428 kn) : S__is_seq_const_rec (kn + 1) := by
   intro σ arg1 hI h1
   have hΓ := Ctx.arg h1 (Ctx.stuck hI)
   simp only [k__is_seq_const_rec]
@@ -887,17 +887,17 @@ theorem step__is_seq_const_rec {kn : Nat} (ih : Spec435 kn) : S__is_seq_const_re
   rw [__is_seq_const_rec.eq_4]; kside
   exact intern_leaf hI rfl
 
-theorem spec435 : ∀ n, Spec435 n
+theorem spec428 : ∀ n, Spec428 n
   | 0 => {
     s__is_seq_const_rec := fun _ _ => by simp only [k__is_seq_const_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec435 n
+    have ih := spec428 n
     {
     s__is_seq_const_rec := step__is_seq_const_rec ih
     }
 
-theorem allS__is_seq_const_rec (n : Nat) : S__is_seq_const_rec n := (spec435 n).s__is_seq_const_rec
+theorem allS__is_seq_const_rec (n : Nat) : S__is_seq_const_rec n := (spec428 n).s__is_seq_const_rec
 
 /-! ### 1 program: __is_seq_const -/
 
@@ -987,10 +987,10 @@ theorem C__str_fixed_len_re {n : Nat} (hf : S__str_fixed_len_re n) {σ : Store} 
     Sim sem σ (k__str_fixed_len_re n arg1) (__str_fixed_len_re A1) :=
   (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
 
-structure Spec438 (n : Nat) : Prop where
+structure Spec431 (n : Nat) : Prop where
   s__str_fixed_len_re : S__str_fixed_len_re n
 
-theorem step__str_fixed_len_re {kn : Nat} (ih : Spec438 kn) : S__str_fixed_len_re (kn + 1) := by
+theorem step__str_fixed_len_re {kn : Nat} (ih : Spec431 kn) : S__str_fixed_len_re (kn + 1) := by
   intro σ arg1 hI h1
   have hΓ := Ctx.arg h1 (Ctx.stuck hI)
   simp only [k__str_fixed_len_re]
@@ -1056,17 +1056,17 @@ theorem step__str_fixed_len_re {kn : Nat} (ih : Spec438 kn) : S__str_fixed_len_r
   rw [__str_fixed_len_re.eq_7]; kside
   exact Sim.stuck hI
 
-theorem spec438 : ∀ n, Spec438 n
+theorem spec431 : ∀ n, Spec431 n
   | 0 => {
     s__str_fixed_len_re := fun _ _ => by simp only [k__str_fixed_len_re]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec438 n
+    have ih := spec431 n
     {
     s__str_fixed_len_re := step__str_fixed_len_re ih
     }
 
-theorem allS__str_fixed_len_re (n : Nat) : S__str_fixed_len_re n := (spec438 n).s__str_fixed_len_re
+theorem allS__str_fixed_len_re (n : Nat) : S__str_fixed_len_re n := (spec431 n).s__str_fixed_len_re
 
 /-! ### 1 program: __str_membership_str -/
 
@@ -1143,10 +1143,10 @@ theorem C__re_nullable {n : Nat} (hf : S__re_nullable n) {σ : Store} {Γ : List
     Sim sem σ (k__re_nullable n arg1) (__re_nullable A1) :=
   (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
 
-structure Spec441 (n : Nat) : Prop where
+structure Spec434 (n : Nat) : Prop where
   s__re_nullable : S__re_nullable n
 
-theorem step__re_nullable {kn : Nat} (ih : Spec441 kn) : S__re_nullable (kn + 1) := by
+theorem step__re_nullable {kn : Nat} (ih : Spec434 kn) : S__re_nullable (kn + 1) := by
   intro σ arg1 hI h1
   have hΓ := Ctx.arg h1 (Ctx.stuck hI)
   simp only [k__re_nullable]
@@ -1247,17 +1247,17 @@ theorem step__re_nullable {kn : Nat} (ih : Spec441 kn) : S__re_nullable (kn + 1)
   rw [__re_nullable.eq_11]; kside
   exact Sim.stuck hI
 
-theorem spec441 : ∀ n, Spec441 n
+theorem spec434 : ∀ n, Spec434 n
   | 0 => {
     s__re_nullable := fun _ _ => by simp only [k__re_nullable]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec441 n
+    have ih := spec434 n
     {
     s__re_nullable := step__re_nullable ih
     }
 
-theorem allS__re_nullable (n : Nat) : S__re_nullable n := (spec441 n).s__re_nullable
+theorem allS__re_nullable (n : Nat) : S__re_nullable n := (spec434 n).s__re_nullable
 
 /-! ### 1 program: __eo_l_4___re_ac_merge -/
 
@@ -1678,10 +1678,10 @@ theorem C__derivative {n : Nat} (hf : S__derivative n) {σ : Store} {Γ : List F
     Sim sem σ (k__derivative n arg1 arg2) (__derivative A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec448 (n : Nat) : Prop where
+structure Spec441 (n : Nat) : Prop where
   s__derivative : S__derivative n
 
-theorem step__derivative {kn : Nat} (ih : Spec448 kn) : S__derivative (kn + 1) := by
+theorem step__derivative {kn : Nat} (ih : Spec441 kn) : S__derivative (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__derivative]
@@ -1822,17 +1822,17 @@ theorem step__derivative {kn : Nat} (ih : Spec448 kn) : S__derivative (kn + 1) :
   rw [__derivative.eq_13]; kside
   exact Sim.stuck hI
 
-theorem spec448 : ∀ n, Spec448 n
+theorem spec441 : ∀ n, Spec441 n
   | 0 => {
     s__derivative := fun _ _ _ => by simp only [k__derivative]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec448 n
+    have ih := spec441 n
     {
     s__derivative := step__derivative ih
     }
 
-theorem allS__derivative (n : Nat) : S__derivative n := (spec448 n).s__derivative
+theorem allS__derivative (n : Nat) : S__derivative n := (spec441 n).s__derivative
 
 /-! ### Recursive component 1 program: __str_eval_str_in_re_rec -/
 
@@ -1846,10 +1846,10 @@ theorem C__str_eval_str_in_re_rec {n : Nat} (hf : S__str_eval_str_in_re_rec n) {
     Sim sem σ (k__str_eval_str_in_re_rec n arg1 arg2) (__str_eval_str_in_re_rec A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec449 (n : Nat) : Prop where
+structure Spec442 (n : Nat) : Prop where
   s__str_eval_str_in_re_rec : S__str_eval_str_in_re_rec n
 
-theorem step__str_eval_str_in_re_rec {kn : Nat} (ih : Spec449 kn) : S__str_eval_str_in_re_rec (kn + 1) := by
+theorem step__str_eval_str_in_re_rec {kn : Nat} (ih : Spec442 kn) : S__str_eval_str_in_re_rec (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__str_eval_str_in_re_rec]
@@ -1902,17 +1902,17 @@ theorem step__str_eval_str_in_re_rec {kn : Nat} (ih : Spec449 kn) : S__str_eval_
   rw [__str_eval_str_in_re_rec.eq_6]; kside
   exact Sim.stuck hI
 
-theorem spec449 : ∀ n, Spec449 n
+theorem spec442 : ∀ n, Spec442 n
   | 0 => {
     s__str_eval_str_in_re_rec := fun _ _ _ => by simp only [k__str_eval_str_in_re_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec449 n
+    have ih := spec442 n
     {
     s__str_eval_str_in_re_rec := step__str_eval_str_in_re_rec ih
     }
 
-theorem allS__str_eval_str_in_re_rec (n : Nat) : S__str_eval_str_in_re_rec n := (spec449 n).s__str_eval_str_in_re_rec
+theorem allS__str_eval_str_in_re_rec (n : Nat) : S__str_eval_str_in_re_rec n := (spec442 n).s__str_eval_str_in_re_rec
 
 /-! ### Recursive component 1 program: __str_first_match_rec_smallest -/
 
@@ -1927,10 +1927,10 @@ theorem C__str_first_match_rec_smallest {n : Nat} (hf : S__str_first_match_rec_s
     Sim sem σ (k__str_first_match_rec_smallest n arg1 arg2 arg3) (__str_first_match_rec_smallest A1 A2 A3) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3])
 
-structure Spec450 (n : Nat) : Prop where
+structure Spec443 (n : Nat) : Prop where
   s__str_first_match_rec_smallest : S__str_first_match_rec_smallest n
 
-theorem step__str_first_match_rec_smallest {kn : Nat} (ih : Spec450 kn) : S__str_first_match_rec_smallest (kn + 1) := by
+theorem step__str_first_match_rec_smallest {kn : Nat} (ih : Spec443 kn) : S__str_first_match_rec_smallest (kn + 1) := by
   intro σ arg1 arg2 arg3 hI h1 h2 h3
   have hΓ := Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))
   simp only [k__str_first_match_rec_smallest]
@@ -1977,17 +1977,17 @@ theorem step__str_first_match_rec_smallest {kn : Nat} (ih : Spec450 kn) : S__str
   rw [__str_first_match_rec_smallest.eq_5]; kside
   exact Sim.stuck hI
 
-theorem spec450 : ∀ n, Spec450 n
+theorem spec443 : ∀ n, Spec443 n
   | 0 => {
     s__str_first_match_rec_smallest := fun _ _ _ _ => by simp only [k__str_first_match_rec_smallest]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec450 n
+    have ih := spec443 n
     {
     s__str_first_match_rec_smallest := step__str_first_match_rec_smallest ih
     }
 
-theorem allS__str_first_match_rec_smallest (n : Nat) : S__str_first_match_rec_smallest n := (spec450 n).s__str_first_match_rec_smallest
+theorem allS__str_first_match_rec_smallest (n : Nat) : S__str_first_match_rec_smallest n := (spec443 n).s__str_first_match_rec_smallest
 
 /-! ### Recursive component 1 program: __str_first_match_rec -/
 
@@ -2003,10 +2003,10 @@ theorem C__str_first_match_rec {n : Nat} (hf : S__str_first_match_rec n) {σ : S
     Sim sem σ (k__str_first_match_rec n arg1 arg2 arg3 arg4) (__str_first_match_rec A1 A2 A3 A4) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
 
-structure Spec451 (n : Nat) : Prop where
+structure Spec444 (n : Nat) : Prop where
   s__str_first_match_rec : S__str_first_match_rec n
 
-theorem step__str_first_match_rec {kn : Nat} (ih : Spec451 kn) : S__str_first_match_rec (kn + 1) := by
+theorem step__str_first_match_rec {kn : Nat} (ih : Spec444 kn) : S__str_first_match_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__str_first_match_rec]
@@ -2067,17 +2067,17 @@ theorem step__str_first_match_rec {kn : Nat} (ih : Spec451 kn) : S__str_first_ma
   rw [__str_first_match_rec.eq_6]; kside
   exact Sim.stuck hI
 
-theorem spec451 : ∀ n, Spec451 n
+theorem spec444 : ∀ n, Spec444 n
   | 0 => {
     s__str_first_match_rec := fun _ _ _ _ _ => by simp only [k__str_first_match_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec451 n
+    have ih := spec444 n
     {
     s__str_first_match_rec := step__str_first_match_rec ih
     }
 
-theorem allS__str_first_match_rec (n : Nat) : S__str_first_match_rec n := (spec451 n).s__str_first_match_rec
+theorem allS__str_first_match_rec (n : Nat) : S__str_first_match_rec n := (spec444 n).s__str_first_match_rec
 
 /-! ### 1 program: __str_unify_split -/
 

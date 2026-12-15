@@ -86,32 +86,6 @@ theorem allS__eo_prepend_if : ∀ n, S__eo_prepend_if n
   | 0 => fun _ _ _ _ _ => by simp only [k__eo_prepend_if]; exact Ok.throw
   | _ + 1 => step__eo_prepend_if
 
-/-! ### 1 program: __eo_mk_fun_type -/
-
-abbrev S__eo_mk_fun_type (n : Nat) : Prop :=
-  ∀ {σ : Store} {arg1 : Id} {arg2 : Id}, Inv sem σ → arg1 < σ.size → arg2 < σ.size →
-    Sim sem σ (k__eo_mk_fun_type n arg1 arg2) (__eo_mk_fun_type (σ.decode arg1) (σ.decode arg2))
-
-theorem C__eo_mk_fun_type {n : Nat} (hf : S__eo_mk_fun_type n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term} {arg2 : Id} {A2 : Term}
-    (p1 : Fact.term arg1 A1 ∈ Γ)
-    (p2 : Fact.term arg2 A2 ∈ Γ) :
-    Sim sem σ (k__eo_mk_fun_type n arg1 arg2) (__eo_mk_fun_type A1 A2) :=
-  (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
-
-theorem step__eo_mk_fun_type {kn : Nat} : S__eo_mk_fun_type (kn + 1) := by
-  intro σ arg1 arg2 hI h1 h2
-  have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
-  simp only [k__eo_mk_fun_type]
-  apply Sim.withStore
-  rw [__eo_mk_fun_type.eq_1]; kside
-  refine Sim.step hΓ (intern_leaf hI rfl) fun kt0 σ1 hI2 hΓ3 => ?_
-  refine Sim.step hΓ3 (intern_Apply hI2 hΓ3 (.head _) (.tail _ (.tail _ (.head _)))) fun kt4 σ5 hI6 hΓ7 => ?_
-  exact intern_Apply hI6 hΓ7 (.head _) (.tail _ (.tail _ (.head _)))
-
-theorem allS__eo_mk_fun_type : ∀ n, S__eo_mk_fun_type n
-  | 0 => fun _ _ _ => by simp only [k__eo_mk_fun_type]; exact Ok.throw
-  | _ + 1 => step__eo_mk_fun_type
-
 /-! ### 1 program: __eo_mk_apply -/
 
 abbrev S__eo_mk_apply (n : Nat) : Prop :=
@@ -1557,38 +1531,6 @@ theorem step__eo_var {kn : Nat} : S__eo_var (kn + 1) := by
 theorem allS__eo_var : ∀ n, S__eo_var n
   | 0 => fun _ _ _ => by simp only [k__eo_var]; exact Ok.throw
   | _ + 1 => step__eo_var
-
-/-! ### 1 program: __eo_nameof -/
-
-abbrev S__eo_nameof (n : Nat) : Prop :=
-  ∀ {σ : Store} {arg1 : Id}, Inv sem σ → arg1 < σ.size →
-    Sim sem σ (k__eo_nameof n arg1) (__eo_nameof (σ.decode arg1))
-
-theorem C__eo_nameof {n : Nat} (hf : S__eo_nameof n) {σ : Store} {Γ : List Fact} (hI : Inv sem σ) (hΓ : Ctx σ Γ) {arg1 : Id} {A1 : Term}
-    (p1 : Fact.term arg1 A1 ∈ Γ) :
-    Sim sem σ (k__eo_nameof n arg1) (__eo_nameof A1) :=
-  (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
-
-theorem step__eo_nameof {kn : Nat} : S__eo_nameof (kn + 1) := by
-  intro σ arg1 hI h1
-  have hΓ := Ctx.arg h1 (Ctx.stuck hI)
-  simp only [k__eo_nameof]
-  apply Sim.withStore
-  refine kcase_sim (fun v hm1 => ?_) (fun hm1 => ?_)
-  · obtain ⟨s, T⟩ := v
-    obtain ⟨hb_s, hb_T, d1⟩ := m__eo_nameof_1_some hI h1 hm1
-    have hΓb := Ctx.arg hb_T (Ctx.arg hb_s (hΓ))
-    try dsimp only
-    rw [d1, __eo_nameof.eq_1]; kside
-    exact Sim.ret hI hΓb (.tail _ (.head _))
-  have kneg1 := m__eo_nameof_1_none hI hm1
-  have o1 : ∀ (q_s : Term) (q_T : Term), (σ.decode arg1) = (Term.Var q_s q_T) → False := fun q_s q_T e1 => kneg1 q_s q_T (by simp only [e1])
-  rw [__eo_nameof.eq_2]; kside
-  exact Sim.stuck hI
-
-theorem allS__eo_nameof : ∀ n, S__eo_nameof n
-  | 0 => fun _ _ => by simp only [k__eo_nameof]; exact Ok.throw
-  | _ + 1 => step__eo_nameof
 
 /-! ### 1 program: __eo_is_var_internal -/
 
@@ -4559,10 +4501,10 @@ theorem C__get_lambda_type {n : Nat} (hf : S__get_lambda_type n) {σ : Store} {�
     Sim sem σ (k__get_lambda_type n arg1 arg2) (__get_lambda_type A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec125 (n : Nat) : Prop where
+structure Spec123 (n : Nat) : Prop where
   s__get_lambda_type : S__get_lambda_type n
 
-theorem step__get_lambda_type {kn : Nat} (ih : Spec125 kn) : S__get_lambda_type (kn + 1) := by
+theorem step__get_lambda_type {kn : Nat} (ih : Spec123 kn) : S__get_lambda_type (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__get_lambda_type]
@@ -4599,17 +4541,17 @@ theorem step__get_lambda_type {kn : Nat} (ih : Spec125 kn) : S__get_lambda_type 
   rw [__get_lambda_type.eq_4]; kside
   exact Sim.stuck hI
 
-theorem spec125 : ∀ n, Spec125 n
+theorem spec123 : ∀ n, Spec123 n
   | 0 => {
     s__get_lambda_type := fun _ _ _ => by simp only [k__get_lambda_type]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec125 n
+    have ih := spec123 n
     {
     s__get_lambda_type := step__get_lambda_type ih
     }
 
-theorem allS__get_lambda_type (n : Nat) : S__get_lambda_type n := (spec125 n).s__get_lambda_type
+theorem allS__get_lambda_type (n : Nat) : S__get_lambda_type n := (spec123 n).s__get_lambda_type
 
 /-! ### 1 program: __eo_typeof_lambda -/
 

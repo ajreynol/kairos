@@ -739,10 +739,10 @@ theorem C__bv_eval_concat {n : Nat} (hf : S__bv_eval_concat n) {σ : Store} {Γ 
     Sim sem σ (k__bv_eval_concat n arg1) (__bv_eval_concat A1) :=
   (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
 
-structure Spec386 (n : Nat) : Prop where
+structure Spec379 (n : Nat) : Prop where
   s__bv_eval_concat : S__bv_eval_concat n
 
-theorem step__bv_eval_concat {kn : Nat} (ih : Spec386 kn) : S__bv_eval_concat (kn + 1) := by
+theorem step__bv_eval_concat {kn : Nat} (ih : Spec379 kn) : S__bv_eval_concat (kn + 1) := by
   intro σ arg1 hI h1
   have hΓ := Ctx.arg h1 (Ctx.stuck hI)
   simp only [k__bv_eval_concat]
@@ -768,17 +768,17 @@ theorem step__bv_eval_concat {kn : Nat} (ih : Spec386 kn) : S__bv_eval_concat (k
   rw [__bv_eval_concat.eq_3]; kside
   exact Sim.stuck hI
 
-theorem spec386 : ∀ n, Spec386 n
+theorem spec379 : ∀ n, Spec379 n
   | 0 => {
     s__bv_eval_concat := fun _ _ => by simp only [k__bv_eval_concat]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec386 n
+    have ih := spec379 n
     {
     s__bv_eval_concat := step__bv_eval_concat ih
     }
 
-theorem allS__bv_eval_concat (n : Nat) : S__bv_eval_concat n := (spec386 n).s__bv_eval_concat
+theorem allS__bv_eval_concat (n : Nat) : S__bv_eval_concat n := (spec379 n).s__bv_eval_concat
 
 /-! ### Recursive component 1 program: __bv_get_first_const_child -/
 
@@ -791,10 +791,10 @@ theorem C__bv_get_first_const_child {n : Nat} (hf : S__bv_get_first_const_child 
     Sim sem σ (k__bv_get_first_const_child n arg1) (__bv_get_first_const_child A1) :=
   (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
 
-structure Spec387 (n : Nat) : Prop where
+structure Spec380 (n : Nat) : Prop where
   s__bv_get_first_const_child : S__bv_get_first_const_child n
 
-theorem step__bv_get_first_const_child {kn : Nat} (ih : Spec387 kn) : S__bv_get_first_const_child (kn + 1) := by
+theorem step__bv_get_first_const_child {kn : Nat} (ih : Spec380 kn) : S__bv_get_first_const_child (kn + 1) := by
   intro σ arg1 hI h1
   have hΓ := Ctx.arg h1 (Ctx.stuck hI)
   simp only [k__bv_get_first_const_child]
@@ -813,17 +813,17 @@ theorem step__bv_get_first_const_child {kn : Nat} (ih : Spec387 kn) : S__bv_get_
   rw [__bv_get_first_const_child.eq_2]; kside
   exact Sim.stuck hI
 
-theorem spec387 : ∀ n, Spec387 n
+theorem spec380 : ∀ n, Spec380 n
   | 0 => {
     s__bv_get_first_const_child := fun _ _ => by simp only [k__bv_get_first_const_child]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec387 n
+    have ih := spec380 n
     {
     s__bv_get_first_const_child := step__bv_get_first_const_child ih
     }
 
-theorem allS__bv_get_first_const_child (n : Nat) : S__bv_get_first_const_child n := (spec387 n).s__bv_get_first_const_child
+theorem allS__bv_get_first_const_child (n : Nat) : S__bv_get_first_const_child n := (spec380 n).s__bv_get_first_const_child
 
 /-! ### Recursive component 1 program: __bv_bitblast_concat -/
 
@@ -837,10 +837,10 @@ theorem C__bv_bitblast_concat {n : Nat} (hf : S__bv_bitblast_concat n) {σ : Sto
     Sim sem σ (k__bv_bitblast_concat n arg1 arg2) (__bv_bitblast_concat A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec388 (n : Nat) : Prop where
+structure Spec381 (n : Nat) : Prop where
   s__bv_bitblast_concat : S__bv_bitblast_concat n
 
-theorem step__bv_bitblast_concat {kn : Nat} (ih : Spec388 kn) : S__bv_bitblast_concat (kn + 1) := by
+theorem step__bv_bitblast_concat {kn : Nat} (ih : Spec381 kn) : S__bv_bitblast_concat (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__bv_bitblast_concat]
@@ -877,17 +877,17 @@ theorem step__bv_bitblast_concat {kn : Nat} (ih : Spec388 kn) : S__bv_bitblast_c
   rw [__bv_bitblast_concat.eq_4]; kside
   exact Sim.stuck hI
 
-theorem spec388 : ∀ n, Spec388 n
+theorem spec381 : ∀ n, Spec381 n
   | 0 => {
     s__bv_bitblast_concat := fun _ _ _ => by simp only [k__bv_bitblast_concat]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec388 n
+    have ih := spec381 n
     {
     s__bv_bitblast_concat := step__bv_bitblast_concat ih
     }
 
-theorem allS__bv_bitblast_concat (n : Nat) : S__bv_bitblast_concat n := (spec388 n).s__bv_bitblast_concat
+theorem allS__bv_bitblast_concat (n : Nat) : S__bv_bitblast_concat n := (spec381 n).s__bv_bitblast_concat
 
 /-! ### 1 program: __bv_bitblast_binary_app -/
 
@@ -991,10 +991,10 @@ theorem C__bv_bitblast_prefix {n : Nat} (hf : S__bv_bitblast_prefix n) {σ : Sto
     Sim sem σ (k__bv_bitblast_prefix n arg1 arg2) (__bv_bitblast_prefix A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec390 (n : Nat) : Prop where
+structure Spec383 (n : Nat) : Prop where
   s__bv_bitblast_prefix : S__bv_bitblast_prefix n
 
-theorem step__bv_bitblast_prefix {kn : Nat} (ih : Spec390 kn) : S__bv_bitblast_prefix (kn + 1) := by
+theorem step__bv_bitblast_prefix {kn : Nat} (ih : Spec383 kn) : S__bv_bitblast_prefix (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__bv_bitblast_prefix]
@@ -1051,17 +1051,17 @@ theorem step__bv_bitblast_prefix {kn : Nat} (ih : Spec390 kn) : S__bv_bitblast_p
   rw [__bv_bitblast_prefix.eq_6]; kside
   exact Sim.stuck hI
 
-theorem spec390 : ∀ n, Spec390 n
+theorem spec383 : ∀ n, Spec383 n
   | 0 => {
     s__bv_bitblast_prefix := fun _ _ _ => by simp only [k__bv_bitblast_prefix]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec390 n
+    have ih := spec383 n
     {
     s__bv_bitblast_prefix := step__bv_bitblast_prefix ih
     }
 
-theorem allS__bv_bitblast_prefix (n : Nat) : S__bv_bitblast_prefix n := (spec390 n).s__bv_bitblast_prefix
+theorem allS__bv_bitblast_prefix (n : Nat) : S__bv_bitblast_prefix n := (spec383 n).s__bv_bitblast_prefix
 
 /-! ### 1 program: __bv_bitblast_head -/
 
@@ -1140,10 +1140,10 @@ theorem C__bv_bitblast_subsequence {n : Nat} (hf : S__bv_bitblast_subsequence n)
     Sim sem σ (k__bv_bitblast_subsequence n arg1 arg2 arg3) (__bv_bitblast_subsequence A1 A2 A3) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3])
 
-structure Spec393 (n : Nat) : Prop where
+structure Spec386 (n : Nat) : Prop where
   s__bv_bitblast_subsequence : S__bv_bitblast_subsequence n
 
-theorem step__bv_bitblast_subsequence {kn : Nat} (ih : Spec393 kn) : S__bv_bitblast_subsequence (kn + 1) := by
+theorem step__bv_bitblast_subsequence {kn : Nat} (ih : Spec386 kn) : S__bv_bitblast_subsequence (kn + 1) := by
   intro σ arg1 arg2 arg3 hI h1 h2 h3
   have hΓ := Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))
   simp only [k__bv_bitblast_subsequence]
@@ -1212,17 +1212,17 @@ theorem step__bv_bitblast_subsequence {kn : Nat} (ih : Spec393 kn) : S__bv_bitbl
   rw [__bv_bitblast_subsequence.eq_7]; kside
   exact Sim.stuck hI
 
-theorem spec393 : ∀ n, Spec393 n
+theorem spec386 : ∀ n, Spec386 n
   | 0 => {
     s__bv_bitblast_subsequence := fun _ _ _ _ => by simp only [k__bv_bitblast_subsequence]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec393 n
+    have ih := spec386 n
     {
     s__bv_bitblast_subsequence := step__bv_bitblast_subsequence ih
     }
 
-theorem allS__bv_bitblast_subsequence (n : Nat) : S__bv_bitblast_subsequence n := (spec393 n).s__bv_bitblast_subsequence
+theorem allS__bv_bitblast_subsequence (n : Nat) : S__bv_bitblast_subsequence n := (spec386 n).s__bv_bitblast_subsequence
 
 /-! ### Recursive component 1 program: __bv_bitblast_apply_unary -/
 
@@ -1236,10 +1236,10 @@ theorem C__bv_bitblast_apply_unary {n : Nat} (hf : S__bv_bitblast_apply_unary n)
     Sim sem σ (k__bv_bitblast_apply_unary n arg1 arg2) (__bv_bitblast_apply_unary A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec394 (n : Nat) : Prop where
+structure Spec387 (n : Nat) : Prop where
   s__bv_bitblast_apply_unary : S__bv_bitblast_apply_unary n
 
-theorem step__bv_bitblast_apply_unary {kn : Nat} (ih : Spec394 kn) : S__bv_bitblast_apply_unary (kn + 1) := by
+theorem step__bv_bitblast_apply_unary {kn : Nat} (ih : Spec387 kn) : S__bv_bitblast_apply_unary (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__bv_bitblast_apply_unary]
@@ -1277,17 +1277,17 @@ theorem step__bv_bitblast_apply_unary {kn : Nat} (ih : Spec394 kn) : S__bv_bitbl
   rw [__bv_bitblast_apply_unary.eq_4]; kside
   exact Sim.stuck hI
 
-theorem spec394 : ∀ n, Spec394 n
+theorem spec387 : ∀ n, Spec387 n
   | 0 => {
     s__bv_bitblast_apply_unary := fun _ _ _ => by simp only [k__bv_bitblast_apply_unary]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec394 n
+    have ih := spec387 n
     {
     s__bv_bitblast_apply_unary := step__bv_bitblast_apply_unary ih
     }
 
-theorem allS__bv_bitblast_apply_unary (n : Nat) : S__bv_bitblast_apply_unary n := (spec394 n).s__bv_bitblast_apply_unary
+theorem allS__bv_bitblast_apply_unary (n : Nat) : S__bv_bitblast_apply_unary n := (spec387 n).s__bv_bitblast_apply_unary
 
 /-! ### Recursive component 1 program: __bv_bitblast_apply_binary -/
 
@@ -1302,10 +1302,10 @@ theorem C__bv_bitblast_apply_binary {n : Nat} (hf : S__bv_bitblast_apply_binary 
     Sim sem σ (k__bv_bitblast_apply_binary n arg1 arg2 arg3) (__bv_bitblast_apply_binary A1 A2 A3) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3])
 
-structure Spec395 (n : Nat) : Prop where
+structure Spec388 (n : Nat) : Prop where
   s__bv_bitblast_apply_binary : S__bv_bitblast_apply_binary n
 
-theorem step__bv_bitblast_apply_binary {kn : Nat} (ih : Spec395 kn) : S__bv_bitblast_apply_binary (kn + 1) := by
+theorem step__bv_bitblast_apply_binary {kn : Nat} (ih : Spec388 kn) : S__bv_bitblast_apply_binary (kn + 1) := by
   intro σ arg1 arg2 arg3 hI h1 h2 h3
   have hΓ := Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))
   simp only [k__bv_bitblast_apply_binary]
@@ -1343,17 +1343,17 @@ theorem step__bv_bitblast_apply_binary {kn : Nat} (ih : Spec395 kn) : S__bv_bitb
   rw [__bv_bitblast_apply_binary.eq_4]; kside
   exact Sim.stuck hI
 
-theorem spec395 : ∀ n, Spec395 n
+theorem spec388 : ∀ n, Spec388 n
   | 0 => {
     s__bv_bitblast_apply_binary := fun _ _ _ _ => by simp only [k__bv_bitblast_apply_binary]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec395 n
+    have ih := spec388 n
     {
     s__bv_bitblast_apply_binary := step__bv_bitblast_apply_binary ih
     }
 
-theorem allS__bv_bitblast_apply_binary (n : Nat) : S__bv_bitblast_apply_binary n := (spec395 n).s__bv_bitblast_apply_binary
+theorem allS__bv_bitblast_apply_binary (n : Nat) : S__bv_bitblast_apply_binary n := (spec388 n).s__bv_bitblast_apply_binary
 
 /-! ### Recursive component 1 program: __bv_bitblast_apply_ite -/
 
@@ -1368,10 +1368,10 @@ theorem C__bv_bitblast_apply_ite {n : Nat} (hf : S__bv_bitblast_apply_ite n) {σ
     Sim sem σ (k__bv_bitblast_apply_ite n arg1 arg2 arg3) (__bv_bitblast_apply_ite A1 A2 A3) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3])
 
-structure Spec396 (n : Nat) : Prop where
+structure Spec389 (n : Nat) : Prop where
   s__bv_bitblast_apply_ite : S__bv_bitblast_apply_ite n
 
-theorem step__bv_bitblast_apply_ite {kn : Nat} (ih : Spec396 kn) : S__bv_bitblast_apply_ite (kn + 1) := by
+theorem step__bv_bitblast_apply_ite {kn : Nat} (ih : Spec389 kn) : S__bv_bitblast_apply_ite (kn + 1) := by
   intro σ arg1 arg2 arg3 hI h1 h2 h3
   have hΓ := Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))
   simp only [k__bv_bitblast_apply_ite]
@@ -1412,17 +1412,17 @@ theorem step__bv_bitblast_apply_ite {kn : Nat} (ih : Spec396 kn) : S__bv_bitblas
   rw [__bv_bitblast_apply_ite.eq_4]; kside
   exact Sim.stuck hI
 
-theorem spec396 : ∀ n, Spec396 n
+theorem spec389 : ∀ n, Spec389 n
   | 0 => {
     s__bv_bitblast_apply_ite := fun _ _ _ _ => by simp only [k__bv_bitblast_apply_ite]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec396 n
+    have ih := spec389 n
     {
     s__bv_bitblast_apply_ite := step__bv_bitblast_apply_ite ih
     }
 
-theorem allS__bv_bitblast_apply_ite (n : Nat) : S__bv_bitblast_apply_ite n := (spec396 n).s__bv_bitblast_apply_ite
+theorem allS__bv_bitblast_apply_ite (n : Nat) : S__bv_bitblast_apply_ite n := (spec389 n).s__bv_bitblast_apply_ite
 
 /-! ### Recursive component 1 program: __bv_mk_bitblast_step_eq_rec -/
 
@@ -1436,10 +1436,10 @@ theorem C__bv_mk_bitblast_step_eq_rec {n : Nat} (hf : S__bv_mk_bitblast_step_eq_
     Sim sem σ (k__bv_mk_bitblast_step_eq_rec n arg1 arg2) (__bv_mk_bitblast_step_eq_rec A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec397 (n : Nat) : Prop where
+structure Spec390 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_eq_rec : S__bv_mk_bitblast_step_eq_rec n
 
-theorem step__bv_mk_bitblast_step_eq_rec {kn : Nat} (ih : Spec397 kn) : S__bv_mk_bitblast_step_eq_rec (kn + 1) := by
+theorem step__bv_mk_bitblast_step_eq_rec {kn : Nat} (ih : Spec390 kn) : S__bv_mk_bitblast_step_eq_rec (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__bv_mk_bitblast_step_eq_rec]
@@ -1470,17 +1470,17 @@ theorem step__bv_mk_bitblast_step_eq_rec {kn : Nat} (ih : Spec397 kn) : S__bv_mk
   rw [__bv_mk_bitblast_step_eq_rec.eq_3]; kside
   exact Sim.stuck hI
 
-theorem spec397 : ∀ n, Spec397 n
+theorem spec390 : ∀ n, Spec390 n
   | 0 => {
     s__bv_mk_bitblast_step_eq_rec := fun _ _ _ => by simp only [k__bv_mk_bitblast_step_eq_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec397 n
+    have ih := spec390 n
     {
     s__bv_mk_bitblast_step_eq_rec := step__bv_mk_bitblast_step_eq_rec ih
     }
 
-theorem allS__bv_mk_bitblast_step_eq_rec (n : Nat) : S__bv_mk_bitblast_step_eq_rec n := (spec397 n).s__bv_mk_bitblast_step_eq_rec
+theorem allS__bv_mk_bitblast_step_eq_rec (n : Nat) : S__bv_mk_bitblast_step_eq_rec n := (spec390 n).s__bv_mk_bitblast_step_eq_rec
 
 /-! ### Recursive component 1 program: __bv_bitblast_ult_rec -/
 
@@ -1495,10 +1495,10 @@ theorem C__bv_bitblast_ult_rec {n : Nat} (hf : S__bv_bitblast_ult_rec n) {σ : S
     Sim sem σ (k__bv_bitblast_ult_rec n arg1 arg2 arg3) (__bv_bitblast_ult_rec A1 A2 A3) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3])
 
-structure Spec398 (n : Nat) : Prop where
+structure Spec391 (n : Nat) : Prop where
   s__bv_bitblast_ult_rec : S__bv_bitblast_ult_rec n
 
-theorem step__bv_bitblast_ult_rec {kn : Nat} (ih : Spec398 kn) : S__bv_bitblast_ult_rec (kn + 1) := by
+theorem step__bv_bitblast_ult_rec {kn : Nat} (ih : Spec391 kn) : S__bv_bitblast_ult_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 hI h1 h2 h3
   have hΓ := Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))
   simp only [k__bv_bitblast_ult_rec]
@@ -1553,17 +1553,17 @@ theorem step__bv_bitblast_ult_rec {kn : Nat} (ih : Spec398 kn) : S__bv_bitblast_
   rw [__bv_bitblast_ult_rec.eq_4]; kside
   exact Sim.stuck hI
 
-theorem spec398 : ∀ n, Spec398 n
+theorem spec391 : ∀ n, Spec391 n
   | 0 => {
     s__bv_bitblast_ult_rec := fun _ _ _ _ => by simp only [k__bv_bitblast_ult_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec398 n
+    have ih := spec391 n
     {
     s__bv_bitblast_ult_rec := step__bv_bitblast_ult_rec ih
     }
 
-theorem allS__bv_bitblast_ult_rec (n : Nat) : S__bv_bitblast_ult_rec n := (spec398 n).s__bv_bitblast_ult_rec
+theorem allS__bv_bitblast_ult_rec (n : Nat) : S__bv_bitblast_ult_rec n := (spec391 n).s__bv_bitblast_ult_rec
 
 /-! ### 1 program: __bv_bitblast_ult -/
 
@@ -1696,10 +1696,10 @@ theorem C__bv_mk_bitblast_step_concat {n : Nat} (hf : S__bv_mk_bitblast_step_con
     Sim sem σ (k__bv_mk_bitblast_step_concat n arg1) (__bv_mk_bitblast_step_concat A1) :=
   (hf hI (hΓ.valid p1)).congr (by rw [hΓ.dec p1])
 
-structure Spec401 (n : Nat) : Prop where
+structure Spec394 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_concat : S__bv_mk_bitblast_step_concat n
 
-theorem step__bv_mk_bitblast_step_concat {kn : Nat} (ih : Spec401 kn) : S__bv_mk_bitblast_step_concat (kn + 1) := by
+theorem step__bv_mk_bitblast_step_concat {kn : Nat} (ih : Spec394 kn) : S__bv_mk_bitblast_step_concat (kn + 1) := by
   intro σ arg1 hI h1
   have hΓ := Ctx.arg h1 (Ctx.stuck hI)
   simp only [k__bv_mk_bitblast_step_concat]
@@ -1725,17 +1725,17 @@ theorem step__bv_mk_bitblast_step_concat {kn : Nat} (ih : Spec401 kn) : S__bv_mk
   rw [__bv_mk_bitblast_step_concat.eq_3]; kside
   exact Sim.stuck hI
 
-theorem spec401 : ∀ n, Spec401 n
+theorem spec394 : ∀ n, Spec394 n
   | 0 => {
     s__bv_mk_bitblast_step_concat := fun _ _ => by simp only [k__bv_mk_bitblast_step_concat]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec401 n
+    have ih := spec394 n
     {
     s__bv_mk_bitblast_step_concat := step__bv_mk_bitblast_step_concat ih
     }
 
-theorem allS__bv_mk_bitblast_step_concat (n : Nat) : S__bv_mk_bitblast_step_concat n := (spec401 n).s__bv_mk_bitblast_step_concat
+theorem allS__bv_mk_bitblast_step_concat (n : Nat) : S__bv_mk_bitblast_step_concat n := (spec394 n).s__bv_mk_bitblast_step_concat
 
 /-! ### 1 program: __eo_l_1___bv_mk_bitblast_step_bitwise -/
 
@@ -1813,10 +1813,10 @@ theorem C__bv_mk_bitblast_step_bitwise {n : Nat} (hf : S__bv_mk_bitblast_step_bi
     Sim sem σ (k__bv_mk_bitblast_step_bitwise n arg1 arg2 arg3 arg4) (__bv_mk_bitblast_step_bitwise A1 A2 A3 A4) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
 
-structure Spec403 (n : Nat) : Prop where
+structure Spec396 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_bitwise : S__bv_mk_bitblast_step_bitwise n
 
-theorem step__bv_mk_bitblast_step_bitwise {kn : Nat} (ih : Spec403 kn) : S__bv_mk_bitblast_step_bitwise (kn + 1) := by
+theorem step__bv_mk_bitblast_step_bitwise {kn : Nat} (ih : Spec396 kn) : S__bv_mk_bitblast_step_bitwise (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__bv_mk_bitblast_step_bitwise]
@@ -1872,17 +1872,17 @@ theorem step__bv_mk_bitblast_step_bitwise {kn : Nat} (ih : Spec403 kn) : S__bv_m
   rw [__bv_mk_bitblast_step_bitwise.eq_6]; kside
   exact C__eo_l_1___bv_mk_bitblast_step_bitwise (allS__eo_l_1___bv_mk_bitblast_step_bitwise kn) hI hΓ (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.head _))) (.tail _ (.head _)) (.head _)
 
-theorem spec403 : ∀ n, Spec403 n
+theorem spec396 : ∀ n, Spec396 n
   | 0 => {
     s__bv_mk_bitblast_step_bitwise := fun _ _ _ _ _ => by simp only [k__bv_mk_bitblast_step_bitwise]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec403 n
+    have ih := spec396 n
     {
     s__bv_mk_bitblast_step_bitwise := step__bv_mk_bitblast_step_bitwise ih
     }
 
-theorem allS__bv_mk_bitblast_step_bitwise (n : Nat) : S__bv_mk_bitblast_step_bitwise n := (spec403 n).s__bv_mk_bitblast_step_bitwise
+theorem allS__bv_mk_bitblast_step_bitwise (n : Nat) : S__bv_mk_bitblast_step_bitwise n := (spec396 n).s__bv_mk_bitblast_step_bitwise
 
 /-! ### Recursive component 1 program: __bv_ripple_carry_adder_2 -/
 
@@ -1898,10 +1898,10 @@ theorem C__bv_ripple_carry_adder_2 {n : Nat} (hf : S__bv_ripple_carry_adder_2 n)
     Sim sem σ (k__bv_ripple_carry_adder_2 n arg1 arg2 arg3 arg4) (__bv_ripple_carry_adder_2 A1 A2 A3 A4) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
 
-structure Spec404 (n : Nat) : Prop where
+structure Spec397 (n : Nat) : Prop where
   s__bv_ripple_carry_adder_2 : S__bv_ripple_carry_adder_2 n
 
-theorem step__bv_ripple_carry_adder_2 {kn : Nat} (ih : Spec404 kn) : S__bv_ripple_carry_adder_2 (kn + 1) := by
+theorem step__bv_ripple_carry_adder_2 {kn : Nat} (ih : Spec397 kn) : S__bv_ripple_carry_adder_2 (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__bv_ripple_carry_adder_2]
@@ -1973,17 +1973,17 @@ theorem step__bv_ripple_carry_adder_2 {kn : Nat} (ih : Spec404 kn) : S__bv_rippl
   rw [__bv_ripple_carry_adder_2.eq_5]; kside
   exact Sim.stuck hI
 
-theorem spec404 : ∀ n, Spec404 n
+theorem spec397 : ∀ n, Spec397 n
   | 0 => {
     s__bv_ripple_carry_adder_2 := fun _ _ _ _ _ => by simp only [k__bv_ripple_carry_adder_2]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec404 n
+    have ih := spec397 n
     {
     s__bv_ripple_carry_adder_2 := step__bv_ripple_carry_adder_2 ih
     }
 
-theorem allS__bv_ripple_carry_adder_2 (n : Nat) : S__bv_ripple_carry_adder_2 n := (spec404 n).s__bv_ripple_carry_adder_2
+theorem allS__bv_ripple_carry_adder_2 (n : Nat) : S__bv_ripple_carry_adder_2 n := (spec397 n).s__bv_ripple_carry_adder_2
 
 /-! ### Recursive component 1 program: __bv_mk_bitblast_step_add -/
 
@@ -1997,10 +1997,10 @@ theorem C__bv_mk_bitblast_step_add {n : Nat} (hf : S__bv_mk_bitblast_step_add n)
     Sim sem σ (k__bv_mk_bitblast_step_add n arg1 arg2) (__bv_mk_bitblast_step_add A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec405 (n : Nat) : Prop where
+structure Spec398 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_add : S__bv_mk_bitblast_step_add n
 
-theorem step__bv_mk_bitblast_step_add {kn : Nat} (ih : Spec405 kn) : S__bv_mk_bitblast_step_add (kn + 1) := by
+theorem step__bv_mk_bitblast_step_add {kn : Nat} (ih : Spec398 kn) : S__bv_mk_bitblast_step_add (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__bv_mk_bitblast_step_add]
@@ -2040,17 +2040,17 @@ theorem step__bv_mk_bitblast_step_add {kn : Nat} (ih : Spec405 kn) : S__bv_mk_bi
   refine Sim.step hΓ29 (intern_leaf hI28 rfl) fun kt30 σ31 hI32 hΓ33 => ?_
   exact C__eo_requires (allS__eo_requires kn) hI32 hΓ33 (.tail _ (.head _)) (.head _) (.tail _ (.tail _ (.head _)))
 
-theorem spec405 : ∀ n, Spec405 n
+theorem spec398 : ∀ n, Spec398 n
   | 0 => {
     s__bv_mk_bitblast_step_add := fun _ _ _ => by simp only [k__bv_mk_bitblast_step_add]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec405 n
+    have ih := spec398 n
     {
     s__bv_mk_bitblast_step_add := step__bv_mk_bitblast_step_add ih
     }
 
-theorem allS__bv_mk_bitblast_step_add (n : Nat) : S__bv_mk_bitblast_step_add n := (spec405 n).s__bv_mk_bitblast_step_add
+theorem allS__bv_mk_bitblast_step_add (n : Nat) : S__bv_mk_bitblast_step_add n := (spec398 n).s__bv_mk_bitblast_step_add
 
 /-! ### Recursive component 1 program: __bv_shift_add_multiplier_rec_step -/
 
@@ -2067,10 +2067,10 @@ theorem C__bv_shift_add_multiplier_rec_step {n : Nat} (hf : S__bv_shift_add_mult
     Sim sem σ (k__bv_shift_add_multiplier_rec_step n arg1 arg2 arg3 arg4 arg5) (__bv_shift_add_multiplier_rec_step A1 A2 A3 A4 A5) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4) (hΓ.valid p5)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4, hΓ.dec p5])
 
-structure Spec406 (n : Nat) : Prop where
+structure Spec399 (n : Nat) : Prop where
   s__bv_shift_add_multiplier_rec_step : S__bv_shift_add_multiplier_rec_step n
 
-theorem step__bv_shift_add_multiplier_rec_step {kn : Nat} (ih : Spec406 kn) : S__bv_shift_add_multiplier_rec_step (kn + 1) := by
+theorem step__bv_shift_add_multiplier_rec_step {kn : Nat} (ih : Spec399 kn) : S__bv_shift_add_multiplier_rec_step (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 arg5 hI h1 h2 h3 h4 h5
   have hΓ := Ctx.arg h5 (Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))))
   simp only [k__bv_shift_add_multiplier_rec_step]
@@ -2182,17 +2182,17 @@ theorem step__bv_shift_add_multiplier_rec_step {kn : Nat} (ih : Spec406 kn) : S_
   rw [__bv_shift_add_multiplier_rec_step.eq_8]; kside
   exact Sim.stuck hI
 
-theorem spec406 : ∀ n, Spec406 n
+theorem spec399 : ∀ n, Spec399 n
   | 0 => {
     s__bv_shift_add_multiplier_rec_step := fun _ _ _ _ _ _ => by simp only [k__bv_shift_add_multiplier_rec_step]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec406 n
+    have ih := spec399 n
     {
     s__bv_shift_add_multiplier_rec_step := step__bv_shift_add_multiplier_rec_step ih
     }
 
-theorem allS__bv_shift_add_multiplier_rec_step (n : Nat) : S__bv_shift_add_multiplier_rec_step n := (spec406 n).s__bv_shift_add_multiplier_rec_step
+theorem allS__bv_shift_add_multiplier_rec_step (n : Nat) : S__bv_shift_add_multiplier_rec_step n := (spec399 n).s__bv_shift_add_multiplier_rec_step
 
 /-! ### Recursive component 1 program: __bv_shift_add_multiplier_rec -/
 
@@ -2208,10 +2208,10 @@ theorem C__bv_shift_add_multiplier_rec {n : Nat} (hf : S__bv_shift_add_multiplie
     Sim sem σ (k__bv_shift_add_multiplier_rec n arg1 arg2 arg3 arg4) (__bv_shift_add_multiplier_rec A1 A2 A3 A4) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
 
-structure Spec407 (n : Nat) : Prop where
+structure Spec400 (n : Nat) : Prop where
   s__bv_shift_add_multiplier_rec : S__bv_shift_add_multiplier_rec n
 
-theorem step__bv_shift_add_multiplier_rec {kn : Nat} (ih : Spec407 kn) : S__bv_shift_add_multiplier_rec (kn + 1) := by
+theorem step__bv_shift_add_multiplier_rec {kn : Nat} (ih : Spec400 kn) : S__bv_shift_add_multiplier_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__bv_shift_add_multiplier_rec]
@@ -2270,17 +2270,17 @@ theorem step__bv_shift_add_multiplier_rec {kn : Nat} (ih : Spec407 kn) : S__bv_s
   rw [__bv_shift_add_multiplier_rec.eq_6]; kside
   exact Sim.stuck hI
 
-theorem spec407 : ∀ n, Spec407 n
+theorem spec400 : ∀ n, Spec400 n
   | 0 => {
     s__bv_shift_add_multiplier_rec := fun _ _ _ _ _ => by simp only [k__bv_shift_add_multiplier_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec407 n
+    have ih := spec400 n
     {
     s__bv_shift_add_multiplier_rec := step__bv_shift_add_multiplier_rec ih
     }
 
-theorem allS__bv_shift_add_multiplier_rec (n : Nat) : S__bv_shift_add_multiplier_rec n := (spec407 n).s__bv_shift_add_multiplier_rec
+theorem allS__bv_shift_add_multiplier_rec (n : Nat) : S__bv_shift_add_multiplier_rec n := (spec400 n).s__bv_shift_add_multiplier_rec
 
 /-! ### 1 program: __bv_shift_add_multiplier -/
 
@@ -2342,10 +2342,10 @@ theorem C__bv_mk_bitblast_step_mul {n : Nat} (hf : S__bv_mk_bitblast_step_mul n)
     Sim sem σ (k__bv_mk_bitblast_step_mul n arg1 arg2) (__bv_mk_bitblast_step_mul A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec409 (n : Nat) : Prop where
+structure Spec402 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_mul : S__bv_mk_bitblast_step_mul n
 
-theorem step__bv_mk_bitblast_step_mul {kn : Nat} (ih : Spec409 kn) : S__bv_mk_bitblast_step_mul (kn + 1) := by
+theorem step__bv_mk_bitblast_step_mul {kn : Nat} (ih : Spec402 kn) : S__bv_mk_bitblast_step_mul (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__bv_mk_bitblast_step_mul]
@@ -2382,17 +2382,17 @@ theorem step__bv_mk_bitblast_step_mul {kn : Nat} (ih : Spec409 kn) : S__bv_mk_bi
   refine Sim.step hΓ17 (intern_leaf hI16 rfl) fun kt18 σ19 hI20 hΓ21 => ?_
   exact C__eo_requires (allS__eo_requires kn) hI20 hΓ21 (.tail _ (.head _)) (.head _) (.tail _ (.tail _ (.head _)))
 
-theorem spec409 : ∀ n, Spec409 n
+theorem spec402 : ∀ n, Spec402 n
   | 0 => {
     s__bv_mk_bitblast_step_mul := fun _ _ _ => by simp only [k__bv_mk_bitblast_step_mul]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec409 n
+    have ih := spec402 n
     {
     s__bv_mk_bitblast_step_mul := step__bv_mk_bitblast_step_mul ih
     }
 
-theorem allS__bv_mk_bitblast_step_mul (n : Nat) : S__bv_mk_bitblast_step_mul n := (spec409 n).s__bv_mk_bitblast_step_mul
+theorem allS__bv_mk_bitblast_step_mul (n : Nat) : S__bv_mk_bitblast_step_mul n := (spec402 n).s__bv_mk_bitblast_step_mul
 
 /-! ### Recursive component 2 programs: __eo_l_1___bv_div_mod_impl, ... -/
 
@@ -2420,11 +2420,11 @@ theorem C__bv_div_mod_impl {n : Nat} (hf : S__bv_div_mod_impl n) {σ : Store} {�
     Sim sem σ (k__bv_div_mod_impl n arg1 arg2 arg3 arg4) (__bv_div_mod_impl A1 A2 A3 A4) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
 
-structure Spec410 (n : Nat) : Prop where
+structure Spec403 (n : Nat) : Prop where
   s__eo_l_1___bv_div_mod_impl : S__eo_l_1___bv_div_mod_impl n
   s__bv_div_mod_impl : S__bv_div_mod_impl n
 
-theorem step__eo_l_1___bv_div_mod_impl {kn : Nat} (ih : Spec410 kn) : S__eo_l_1___bv_div_mod_impl (kn + 1) := by
+theorem step__eo_l_1___bv_div_mod_impl {kn : Nat} (ih : Spec403 kn) : S__eo_l_1___bv_div_mod_impl (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__eo_l_1___bv_div_mod_impl]
@@ -2525,7 +2525,7 @@ theorem step__eo_l_1___bv_div_mod_impl {kn : Nat} (ih : Spec410 kn) : S__eo_l_1_
   rw [__eo_l_1___bv_div_mod_impl.eq_5]; kside
   exact Sim.stuck hI
 
-theorem step__bv_div_mod_impl {kn : Nat} (ih : Spec410 kn) : S__bv_div_mod_impl (kn + 1) := by
+theorem step__bv_div_mod_impl {kn : Nat} (ih : Spec403 kn) : S__bv_div_mod_impl (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__bv_div_mod_impl]
@@ -2581,21 +2581,21 @@ theorem step__bv_div_mod_impl {kn : Nat} (ih : Spec410 kn) : S__bv_div_mod_impl 
   refine Sim.step hΓ (C__eo_eq (allS__eo_eq kn) hI hΓ (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.head _))) fun kt14 σ15 hI16 hΓ17 => ?_
   exact k_ite_sim hI16 hΓ17 (.head _) (by apply Sim.step hΓ17 (intern_leaf hI16 rfl); intro kt18 σ19 hI20 hΓ21 ; apply Sim.step hΓ21 (intern_Apply hI20 hΓ21 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))); intro kt22 σ23 hI24 hΓ25 ; exact intern_Apply hI24 hΓ25 (.head _) (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))) (by exact C__eo_l_1___bv_div_mod_impl ih.s__eo_l_1___bv_div_mod_impl hI16 hΓ17 (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.head _))) (.tail _ (.head _)))
 
-theorem spec410 : ∀ n, Spec410 n
+theorem spec403 : ∀ n, Spec403 n
   | 0 => {
     s__eo_l_1___bv_div_mod_impl := fun _ _ _ _ _ => by simp only [k__eo_l_1___bv_div_mod_impl]; exact Ok.throw
     s__bv_div_mod_impl := fun _ _ _ _ _ => by simp only [k__bv_div_mod_impl]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec410 n
+    have ih := spec403 n
     {
     s__eo_l_1___bv_div_mod_impl := step__eo_l_1___bv_div_mod_impl ih
     s__bv_div_mod_impl := step__bv_div_mod_impl ih
     }
 
-theorem allS__eo_l_1___bv_div_mod_impl (n : Nat) : S__eo_l_1___bv_div_mod_impl n := (spec410 n).s__eo_l_1___bv_div_mod_impl
+theorem allS__eo_l_1___bv_div_mod_impl (n : Nat) : S__eo_l_1___bv_div_mod_impl n := (spec403 n).s__eo_l_1___bv_div_mod_impl
 
-theorem allS__bv_div_mod_impl (n : Nat) : S__bv_div_mod_impl n := (spec410 n).s__bv_div_mod_impl
+theorem allS__bv_div_mod_impl (n : Nat) : S__bv_div_mod_impl n := (spec403 n).s__bv_div_mod_impl
 
 /-! ### Recursive component 1 program: __bv_mk_bitblast_step_ite -/
 
@@ -2610,10 +2610,10 @@ theorem C__bv_mk_bitblast_step_ite {n : Nat} (hf : S__bv_mk_bitblast_step_ite n)
     Sim sem σ (k__bv_mk_bitblast_step_ite n arg1 arg2 arg3) (__bv_mk_bitblast_step_ite A1 A2 A3) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3])
 
-structure Spec411 (n : Nat) : Prop where
+structure Spec404 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_ite : S__bv_mk_bitblast_step_ite n
 
-theorem step__bv_mk_bitblast_step_ite {kn : Nat} (ih : Spec411 kn) : S__bv_mk_bitblast_step_ite (kn + 1) := by
+theorem step__bv_mk_bitblast_step_ite {kn : Nat} (ih : Spec404 kn) : S__bv_mk_bitblast_step_ite (kn + 1) := by
   intro σ arg1 arg2 arg3 hI h1 h2 h3
   have hΓ := Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))
   simp only [k__bv_mk_bitblast_step_ite]
@@ -2663,17 +2663,17 @@ theorem step__bv_mk_bitblast_step_ite {kn : Nat} (ih : Spec411 kn) : S__bv_mk_bi
   rw [__bv_mk_bitblast_step_ite.eq_3]; kside
   exact Sim.stuck hI
 
-theorem spec411 : ∀ n, Spec411 n
+theorem spec404 : ∀ n, Spec404 n
   | 0 => {
     s__bv_mk_bitblast_step_ite := fun _ _ _ _ => by simp only [k__bv_mk_bitblast_step_ite]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec411 n
+    have ih := spec404 n
     {
     s__bv_mk_bitblast_step_ite := step__bv_mk_bitblast_step_ite ih
     }
 
-theorem allS__bv_mk_bitblast_step_ite (n : Nat) : S__bv_mk_bitblast_step_ite n := (spec411 n).s__bv_mk_bitblast_step_ite
+theorem allS__bv_mk_bitblast_step_ite (n : Nat) : S__bv_mk_bitblast_step_ite n := (spec404 n).s__bv_mk_bitblast_step_ite
 
 /-! ### Recursive component 1 program: __bv_const_to_bitlist_rec -/
 
@@ -2687,10 +2687,10 @@ theorem C__bv_const_to_bitlist_rec {n : Nat} (hf : S__bv_const_to_bitlist_rec n)
     Sim sem σ (k__bv_const_to_bitlist_rec n arg1 arg2) (__bv_const_to_bitlist_rec A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec412 (n : Nat) : Prop where
+structure Spec405 (n : Nat) : Prop where
   s__bv_const_to_bitlist_rec : S__bv_const_to_bitlist_rec n
 
-theorem step__bv_const_to_bitlist_rec {kn : Nat} (ih : Spec412 kn) : S__bv_const_to_bitlist_rec (kn + 1) := by
+theorem step__bv_const_to_bitlist_rec {kn : Nat} (ih : Spec405 kn) : S__bv_const_to_bitlist_rec (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__bv_const_to_bitlist_rec]
@@ -2730,17 +2730,17 @@ theorem step__bv_const_to_bitlist_rec {kn : Nat} (ih : Spec412 kn) : S__bv_const
   rw [__bv_const_to_bitlist_rec.eq_4]; kside
   exact Sim.stuck hI
 
-theorem spec412 : ∀ n, Spec412 n
+theorem spec405 : ∀ n, Spec405 n
   | 0 => {
     s__bv_const_to_bitlist_rec := fun _ _ _ => by simp only [k__bv_const_to_bitlist_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec412 n
+    have ih := spec405 n
     {
     s__bv_const_to_bitlist_rec := step__bv_const_to_bitlist_rec ih
     }
 
-theorem allS__bv_const_to_bitlist_rec (n : Nat) : S__bv_const_to_bitlist_rec n := (spec412 n).s__bv_const_to_bitlist_rec
+theorem allS__bv_const_to_bitlist_rec (n : Nat) : S__bv_const_to_bitlist_rec n := (spec405 n).s__bv_const_to_bitlist_rec
 
 /-! ### Recursive component 1 program: __bv_mk_bitblast_step_shl_rec_step -/
 
@@ -2756,10 +2756,10 @@ theorem C__bv_mk_bitblast_step_shl_rec_step {n : Nat} (hf : S__bv_mk_bitblast_st
     Sim sem σ (k__bv_mk_bitblast_step_shl_rec_step n arg1 arg2 arg3 arg4) (__bv_mk_bitblast_step_shl_rec_step A1 A2 A3 A4) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
 
-structure Spec413 (n : Nat) : Prop where
+structure Spec406 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_shl_rec_step : S__bv_mk_bitblast_step_shl_rec_step n
 
-theorem step__bv_mk_bitblast_step_shl_rec_step {kn : Nat} (ih : Spec413 kn) : S__bv_mk_bitblast_step_shl_rec_step (kn + 1) := by
+theorem step__bv_mk_bitblast_step_shl_rec_step {kn : Nat} (ih : Spec406 kn) : S__bv_mk_bitblast_step_shl_rec_step (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__bv_mk_bitblast_step_shl_rec_step]
@@ -2843,17 +2843,17 @@ theorem step__bv_mk_bitblast_step_shl_rec_step {kn : Nat} (ih : Spec413 kn) : S_
   rw [__bv_mk_bitblast_step_shl_rec_step.eq_7]; kside
   exact Sim.stuck hI
 
-theorem spec413 : ∀ n, Spec413 n
+theorem spec406 : ∀ n, Spec406 n
   | 0 => {
     s__bv_mk_bitblast_step_shl_rec_step := fun _ _ _ _ _ => by simp only [k__bv_mk_bitblast_step_shl_rec_step]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec413 n
+    have ih := spec406 n
     {
     s__bv_mk_bitblast_step_shl_rec_step := step__bv_mk_bitblast_step_shl_rec_step ih
     }
 
-theorem allS__bv_mk_bitblast_step_shl_rec_step (n : Nat) : S__bv_mk_bitblast_step_shl_rec_step n := (spec413 n).s__bv_mk_bitblast_step_shl_rec_step
+theorem allS__bv_mk_bitblast_step_shl_rec_step (n : Nat) : S__bv_mk_bitblast_step_shl_rec_step n := (spec406 n).s__bv_mk_bitblast_step_shl_rec_step
 
 /-! ### Recursive component 2 programs: __eo_l_1___bv_mk_bitblast_step_shl_rec, ... -/
 
@@ -2881,11 +2881,11 @@ theorem C__bv_mk_bitblast_step_shl_rec {n : Nat} (hf : S__bv_mk_bitblast_step_sh
     Sim sem σ (k__bv_mk_bitblast_step_shl_rec n arg1 arg2 arg3 arg4) (__bv_mk_bitblast_step_shl_rec A1 A2 A3 A4) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4])
 
-structure Spec414 (n : Nat) : Prop where
+structure Spec407 (n : Nat) : Prop where
   s__eo_l_1___bv_mk_bitblast_step_shl_rec : S__eo_l_1___bv_mk_bitblast_step_shl_rec n
   s__bv_mk_bitblast_step_shl_rec : S__bv_mk_bitblast_step_shl_rec n
 
-theorem step__eo_l_1___bv_mk_bitblast_step_shl_rec {kn : Nat} (ih : Spec414 kn) : S__eo_l_1___bv_mk_bitblast_step_shl_rec (kn + 1) := by
+theorem step__eo_l_1___bv_mk_bitblast_step_shl_rec {kn : Nat} (ih : Spec407 kn) : S__eo_l_1___bv_mk_bitblast_step_shl_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__eo_l_1___bv_mk_bitblast_step_shl_rec]
@@ -2935,7 +2935,7 @@ theorem step__eo_l_1___bv_mk_bitblast_step_shl_rec {kn : Nat} (ih : Spec414 kn) 
   rw [__eo_l_1___bv_mk_bitblast_step_shl_rec.eq_5]; kside
   exact Sim.stuck hI
 
-theorem step__bv_mk_bitblast_step_shl_rec {kn : Nat} (ih : Spec414 kn) : S__bv_mk_bitblast_step_shl_rec (kn + 1) := by
+theorem step__bv_mk_bitblast_step_shl_rec {kn : Nat} (ih : Spec407 kn) : S__bv_mk_bitblast_step_shl_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 hI h1 h2 h3 h4
   have hΓ := Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))
   simp only [k__bv_mk_bitblast_step_shl_rec]
@@ -2979,21 +2979,21 @@ theorem step__bv_mk_bitblast_step_shl_rec {kn : Nat} (ih : Spec414 kn) : S__bv_m
   refine Sim.step hΓ (C__eo_eq (allS__eo_eq kn) hI hΓ (.tail _ (.head _)) (.head _)) fun kt0 σ1 hI2 hΓ3 => ?_
   exact k_ite_sim hI2 hΓ3 (.head _) (by exact Sim.ret hI2 hΓ3 (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (by exact C__eo_l_1___bv_mk_bitblast_step_shl_rec ih.s__eo_l_1___bv_mk_bitblast_step_shl_rec hI2 hΓ3 (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.head _))) (.tail _ (.head _)))
 
-theorem spec414 : ∀ n, Spec414 n
+theorem spec407 : ∀ n, Spec407 n
   | 0 => {
     s__eo_l_1___bv_mk_bitblast_step_shl_rec := fun _ _ _ _ _ => by simp only [k__eo_l_1___bv_mk_bitblast_step_shl_rec]; exact Ok.throw
     s__bv_mk_bitblast_step_shl_rec := fun _ _ _ _ _ => by simp only [k__bv_mk_bitblast_step_shl_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec414 n
+    have ih := spec407 n
     {
     s__eo_l_1___bv_mk_bitblast_step_shl_rec := step__eo_l_1___bv_mk_bitblast_step_shl_rec ih
     s__bv_mk_bitblast_step_shl_rec := step__bv_mk_bitblast_step_shl_rec ih
     }
 
-theorem allS__eo_l_1___bv_mk_bitblast_step_shl_rec (n : Nat) : S__eo_l_1___bv_mk_bitblast_step_shl_rec n := (spec414 n).s__eo_l_1___bv_mk_bitblast_step_shl_rec
+theorem allS__eo_l_1___bv_mk_bitblast_step_shl_rec (n : Nat) : S__eo_l_1___bv_mk_bitblast_step_shl_rec n := (spec407 n).s__eo_l_1___bv_mk_bitblast_step_shl_rec
 
-theorem allS__bv_mk_bitblast_step_shl_rec (n : Nat) : S__bv_mk_bitblast_step_shl_rec n := (spec414 n).s__bv_mk_bitblast_step_shl_rec
+theorem allS__bv_mk_bitblast_step_shl_rec (n : Nat) : S__bv_mk_bitblast_step_shl_rec n := (spec407 n).s__bv_mk_bitblast_step_shl_rec
 
 /-! ### Recursive component 1 program: __bv_mk_bitblast_step_shr_rec_step -/
 
@@ -3010,10 +3010,10 @@ theorem C__bv_mk_bitblast_step_shr_rec_step {n : Nat} (hf : S__bv_mk_bitblast_st
     Sim sem σ (k__bv_mk_bitblast_step_shr_rec_step n arg1 arg2 arg3 arg4 arg5) (__bv_mk_bitblast_step_shr_rec_step A1 A2 A3 A4 A5) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4) (hΓ.valid p5)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4, hΓ.dec p5])
 
-structure Spec415 (n : Nat) : Prop where
+structure Spec408 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_shr_rec_step : S__bv_mk_bitblast_step_shr_rec_step n
 
-theorem step__bv_mk_bitblast_step_shr_rec_step {kn : Nat} (ih : Spec415 kn) : S__bv_mk_bitblast_step_shr_rec_step (kn + 1) := by
+theorem step__bv_mk_bitblast_step_shr_rec_step {kn : Nat} (ih : Spec408 kn) : S__bv_mk_bitblast_step_shr_rec_step (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 arg5 hI h1 h2 h3 h4 h5
   have hΓ := Ctx.arg h5 (Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))))
   simp only [k__bv_mk_bitblast_step_shr_rec_step]
@@ -3136,17 +3136,17 @@ theorem step__bv_mk_bitblast_step_shr_rec_step {kn : Nat} (ih : Spec415 kn) : S_
   rw [__bv_mk_bitblast_step_shr_rec_step.eq_10]; kside
   exact Sim.stuck hI
 
-theorem spec415 : ∀ n, Spec415 n
+theorem spec408 : ∀ n, Spec408 n
   | 0 => {
     s__bv_mk_bitblast_step_shr_rec_step := fun _ _ _ _ _ _ => by simp only [k__bv_mk_bitblast_step_shr_rec_step]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec415 n
+    have ih := spec408 n
     {
     s__bv_mk_bitblast_step_shr_rec_step := step__bv_mk_bitblast_step_shr_rec_step ih
     }
 
-theorem allS__bv_mk_bitblast_step_shr_rec_step (n : Nat) : S__bv_mk_bitblast_step_shr_rec_step n := (spec415 n).s__bv_mk_bitblast_step_shr_rec_step
+theorem allS__bv_mk_bitblast_step_shr_rec_step (n : Nat) : S__bv_mk_bitblast_step_shr_rec_step n := (spec408 n).s__bv_mk_bitblast_step_shr_rec_step
 
 /-! ### Recursive component 2 programs: __eo_l_1___bv_mk_bitblast_step_shr_rec, ... -/
 
@@ -3176,11 +3176,11 @@ theorem C__bv_mk_bitblast_step_shr_rec {n : Nat} (hf : S__bv_mk_bitblast_step_sh
     Sim sem σ (k__bv_mk_bitblast_step_shr_rec n arg1 arg2 arg3 arg4 arg5) (__bv_mk_bitblast_step_shr_rec A1 A2 A3 A4 A5) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4) (hΓ.valid p5)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4, hΓ.dec p5])
 
-structure Spec416 (n : Nat) : Prop where
+structure Spec409 (n : Nat) : Prop where
   s__eo_l_1___bv_mk_bitblast_step_shr_rec : S__eo_l_1___bv_mk_bitblast_step_shr_rec n
   s__bv_mk_bitblast_step_shr_rec : S__bv_mk_bitblast_step_shr_rec n
 
-theorem step__eo_l_1___bv_mk_bitblast_step_shr_rec {kn : Nat} (ih : Spec416 kn) : S__eo_l_1___bv_mk_bitblast_step_shr_rec (kn + 1) := by
+theorem step__eo_l_1___bv_mk_bitblast_step_shr_rec {kn : Nat} (ih : Spec409 kn) : S__eo_l_1___bv_mk_bitblast_step_shr_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 arg5 hI h1 h2 h3 h4 h5
   have hΓ := Ctx.arg h5 (Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))))
   simp only [k__eo_l_1___bv_mk_bitblast_step_shr_rec]
@@ -3241,7 +3241,7 @@ theorem step__eo_l_1___bv_mk_bitblast_step_shr_rec {kn : Nat} (ih : Spec416 kn) 
   rw [__eo_l_1___bv_mk_bitblast_step_shr_rec.eq_6]; kside
   exact Sim.stuck hI
 
-theorem step__bv_mk_bitblast_step_shr_rec {kn : Nat} (ih : Spec416 kn) : S__bv_mk_bitblast_step_shr_rec (kn + 1) := by
+theorem step__bv_mk_bitblast_step_shr_rec {kn : Nat} (ih : Spec409 kn) : S__bv_mk_bitblast_step_shr_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 arg5 hI h1 h2 h3 h4 h5
   have hΓ := Ctx.arg h5 (Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI)))))
   simp only [k__bv_mk_bitblast_step_shr_rec]
@@ -3296,21 +3296,21 @@ theorem step__bv_mk_bitblast_step_shr_rec {kn : Nat} (ih : Spec416 kn) : S__bv_m
   refine Sim.step hΓ (C__eo_eq (allS__eo_eq kn) hI hΓ (.tail _ (.tail _ (.head _))) (.tail _ (.head _))) fun kt0 σ1 hI2 hΓ3 => ?_
   exact k_ite_sim hI2 hΓ3 (.head _) (by exact Sim.ret hI2 hΓ3 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) (by exact C__eo_l_1___bv_mk_bitblast_step_shr_rec ih.s__eo_l_1___bv_mk_bitblast_step_shr_rec hI2 hΓ3 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))) (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))) (.tail _ (.tail _ (.tail _ (.head _)))) (.tail _ (.tail _ (.head _))) (.tail _ (.head _)))
 
-theorem spec416 : ∀ n, Spec416 n
+theorem spec409 : ∀ n, Spec409 n
   | 0 => {
     s__eo_l_1___bv_mk_bitblast_step_shr_rec := fun _ _ _ _ _ _ => by simp only [k__eo_l_1___bv_mk_bitblast_step_shr_rec]; exact Ok.throw
     s__bv_mk_bitblast_step_shr_rec := fun _ _ _ _ _ _ => by simp only [k__bv_mk_bitblast_step_shr_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec416 n
+    have ih := spec409 n
     {
     s__eo_l_1___bv_mk_bitblast_step_shr_rec := step__eo_l_1___bv_mk_bitblast_step_shr_rec ih
     s__bv_mk_bitblast_step_shr_rec := step__bv_mk_bitblast_step_shr_rec ih
     }
 
-theorem allS__eo_l_1___bv_mk_bitblast_step_shr_rec (n : Nat) : S__eo_l_1___bv_mk_bitblast_step_shr_rec n := (spec416 n).s__eo_l_1___bv_mk_bitblast_step_shr_rec
+theorem allS__eo_l_1___bv_mk_bitblast_step_shr_rec (n : Nat) : S__eo_l_1___bv_mk_bitblast_step_shr_rec n := (spec409 n).s__eo_l_1___bv_mk_bitblast_step_shr_rec
 
-theorem allS__bv_mk_bitblast_step_shr_rec (n : Nat) : S__bv_mk_bitblast_step_shr_rec n := (spec416 n).s__bv_mk_bitblast_step_shr_rec
+theorem allS__bv_mk_bitblast_step_shr_rec (n : Nat) : S__bv_mk_bitblast_step_shr_rec n := (spec409 n).s__bv_mk_bitblast_step_shr_rec
 
 /-! ### Recursive component 1 program: __bv_mk_bitblast_step_var_rec -/
 
@@ -3324,10 +3324,10 @@ theorem C__bv_mk_bitblast_step_var_rec {n : Nat} (hf : S__bv_mk_bitblast_step_va
     Sim sem σ (k__bv_mk_bitblast_step_var_rec n arg1 arg2) (__bv_mk_bitblast_step_var_rec A1 A2) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2)).congr (by rw [hΓ.dec p1, hΓ.dec p2])
 
-structure Spec417 (n : Nat) : Prop where
+structure Spec410 (n : Nat) : Prop where
   s__bv_mk_bitblast_step_var_rec : S__bv_mk_bitblast_step_var_rec n
 
-theorem step__bv_mk_bitblast_step_var_rec {kn : Nat} (ih : Spec417 kn) : S__bv_mk_bitblast_step_var_rec (kn + 1) := by
+theorem step__bv_mk_bitblast_step_var_rec {kn : Nat} (ih : Spec410 kn) : S__bv_mk_bitblast_step_var_rec (kn + 1) := by
   intro σ arg1 arg2 hI h1 h2
   have hΓ := Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))
   simp only [k__bv_mk_bitblast_step_var_rec]
@@ -3366,17 +3366,17 @@ theorem step__bv_mk_bitblast_step_var_rec {kn : Nat} (ih : Spec417 kn) : S__bv_m
   rw [__bv_mk_bitblast_step_var_rec.eq_4]; kside
   exact Sim.stuck hI
 
-theorem spec417 : ∀ n, Spec417 n
+theorem spec410 : ∀ n, Spec410 n
   | 0 => {
     s__bv_mk_bitblast_step_var_rec := fun _ _ _ => by simp only [k__bv_mk_bitblast_step_var_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec417 n
+    have ih := spec410 n
     {
     s__bv_mk_bitblast_step_var_rec := step__bv_mk_bitblast_step_var_rec ih
     }
 
-theorem allS__bv_mk_bitblast_step_var_rec (n : Nat) : S__bv_mk_bitblast_step_var_rec n := (spec417 n).s__bv_mk_bitblast_step_var_rec
+theorem allS__bv_mk_bitblast_step_var_rec (n : Nat) : S__bv_mk_bitblast_step_var_rec n := (spec410 n).s__bv_mk_bitblast_step_var_rec
 
 /-! ### 1 program: __bv_mk_bitblast_step -/
 
@@ -3854,10 +3854,10 @@ theorem C__bv_smulo_elim_rec {n : Nat} (hf : S__bv_smulo_elim_rec n) {σ : Store
     Sim sem σ (k__bv_smulo_elim_rec n arg1 arg2 arg3 arg4 arg5 arg6) (__bv_smulo_elim_rec A1 A2 A3 A4 A5 A6) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4) (hΓ.valid p5) (hΓ.valid p6)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4, hΓ.dec p5, hΓ.dec p6])
 
-structure Spec420 (n : Nat) : Prop where
+structure Spec413 (n : Nat) : Prop where
   s__bv_smulo_elim_rec : S__bv_smulo_elim_rec n
 
-theorem step__bv_smulo_elim_rec {kn : Nat} (ih : Spec420 kn) : S__bv_smulo_elim_rec (kn + 1) := by
+theorem step__bv_smulo_elim_rec {kn : Nat} (ih : Spec413 kn) : S__bv_smulo_elim_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 arg5 arg6 hI h1 h2 h3 h4 h5 h6
   have hΓ := Ctx.arg h6 (Ctx.arg h5 (Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))))
   simp only [k__bv_smulo_elim_rec]
@@ -3962,17 +3962,17 @@ theorem step__bv_smulo_elim_rec {kn : Nat} (ih : Spec420 kn) : S__bv_smulo_elim_
   rw [__bv_smulo_elim_rec.eq_8]; kside
   exact Sim.stuck hI
 
-theorem spec420 : ∀ n, Spec420 n
+theorem spec413 : ∀ n, Spec413 n
   | 0 => {
     s__bv_smulo_elim_rec := fun _ _ _ _ _ _ _ => by simp only [k__bv_smulo_elim_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec420 n
+    have ih := spec413 n
     {
     s__bv_smulo_elim_rec := step__bv_smulo_elim_rec ih
     }
 
-theorem allS__bv_smulo_elim_rec (n : Nat) : S__bv_smulo_elim_rec n := (spec420 n).s__bv_smulo_elim_rec
+theorem allS__bv_smulo_elim_rec (n : Nat) : S__bv_smulo_elim_rec n := (spec413 n).s__bv_smulo_elim_rec
 
 /-! ### 1 program: __eo_prog_bv_smulo_elim -/
 
@@ -4033,10 +4033,10 @@ theorem C__bv_umulo_elim_rec {n : Nat} (hf : S__bv_umulo_elim_rec n) {σ : Store
     Sim sem σ (k__bv_umulo_elim_rec n arg1 arg2 arg3 arg4 arg5 arg6) (__bv_umulo_elim_rec A1 A2 A3 A4 A5 A6) :=
   (hf hI (hΓ.valid p1) (hΓ.valid p2) (hΓ.valid p3) (hΓ.valid p4) (hΓ.valid p5) (hΓ.valid p6)).congr (by rw [hΓ.dec p1, hΓ.dec p2, hΓ.dec p3, hΓ.dec p4, hΓ.dec p5, hΓ.dec p6])
 
-structure Spec422 (n : Nat) : Prop where
+structure Spec415 (n : Nat) : Prop where
   s__bv_umulo_elim_rec : S__bv_umulo_elim_rec n
 
-theorem step__bv_umulo_elim_rec {kn : Nat} (ih : Spec422 kn) : S__bv_umulo_elim_rec (kn + 1) := by
+theorem step__bv_umulo_elim_rec {kn : Nat} (ih : Spec415 kn) : S__bv_umulo_elim_rec (kn + 1) := by
   intro σ arg1 arg2 arg3 arg4 arg5 arg6 hI h1 h2 h3 h4 h5 h6
   have hΓ := Ctx.arg h6 (Ctx.arg h5 (Ctx.arg h4 (Ctx.arg h3 (Ctx.arg h2 (Ctx.arg h1 (Ctx.stuck hI))))))
   simp only [k__bv_umulo_elim_rec]
@@ -4140,17 +4140,17 @@ theorem step__bv_umulo_elim_rec {kn : Nat} (ih : Spec422 kn) : S__bv_umulo_elim_
   rw [__bv_umulo_elim_rec.eq_8]; kside
   exact Sim.stuck hI
 
-theorem spec422 : ∀ n, Spec422 n
+theorem spec415 : ∀ n, Spec415 n
   | 0 => {
     s__bv_umulo_elim_rec := fun _ _ _ _ _ _ _ => by simp only [k__bv_umulo_elim_rec]; exact Ok.throw
     }
   | n + 1 =>
-    have ih := spec422 n
+    have ih := spec415 n
     {
     s__bv_umulo_elim_rec := step__bv_umulo_elim_rec ih
     }
 
-theorem allS__bv_umulo_elim_rec (n : Nat) : S__bv_umulo_elim_rec n := (spec422 n).s__bv_umulo_elim_rec
+theorem allS__bv_umulo_elim_rec (n : Nat) : S__bv_umulo_elim_rec n := (spec415 n).s__bv_umulo_elim_rec
 
 /-! ### 1 program: __eo_prog_bv_umulo_elim -/
 

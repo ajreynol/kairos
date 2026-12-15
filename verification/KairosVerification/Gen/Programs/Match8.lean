@@ -5209,46 +5209,6 @@ theorem m__run_evaluate_78_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
   have v1 := decode_leaf_inv (n := (.UOp UserOp.sbv_to_int)) (d := σ.decode) hI rfl e3207
   simp [m__run_evaluate_78, kguard, m_Apply_of_view v0, leaf_of_view v1] at h
 
-theorem m__evaluate_list_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id} {r_t : Id} {r_ts : Id}
-    (h1 : arg1 < σ.size)
-    (h : m__evaluate_list_1 σ arg1 = some (r_t, r_ts)) :
-    r_t < σ.size ∧ r_ts < σ.size ∧ σ.decode arg1 = (Term.Apply (Term.Apply Term.__eo_List_cons (σ.decode r_t)) (σ.decode r_ts)) := by
-  unfold m__evaluate_list_1 at h
-  obtain ⟨kp0, ts, v0, h⟩ := m_Apply_some h
-  have w3 := valid_of_view (j := kp0) hI h1 v0 (by simp [Node.children])
-  obtain ⟨kp4, t, v1, h⟩ := m_Apply_some h
-  have w7 := valid_of_view (j := kp4) hI w3 v1 (by simp [Node.children])
-  obtain ⟨v2, h⟩ := leaf_some h
-  have w8 := valid_of_view (j := t) hI w3 v1 (by simp [Node.children])
-  have w9 := valid_of_view (j := ts) hI h1 v0 (by simp [Node.children])
-  simp only [Option.some.injEq, Prod.mk.injEq] at h
-  obtain ⟨rfl, rfl⟩ := h
-  refine ⟨w8, w9, ?_⟩ <;> simp only [decode_of_view hI v0, decode_of_view hI v1, decode_of_view hI v2, Node.toTerm]
-
-theorem m__evaluate_list_1_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
-    (h : m__evaluate_list_1 σ arg1 = none) :
-    ∀ (t : Term) (ts : Term), σ.decode arg1 = (Term.Apply (Term.Apply Term.__eo_List_cons t) ts) → False := by
-  intro t ts eq1
-  obtain ⟨kp0, ts, v0, e1, e2⟩ := decode_Apply_inv hI eq1
-  obtain ⟨kp4, t, v1, e5, e6⟩ := decode_Apply_inv hI e1
-  have v2 := decode_leaf_inv (n := .__eo_List_cons) (d := σ.decode) hI rfl e5
-  simp [m__evaluate_list_1, kguard, m_Apply_of_view v0, m_Apply_of_view v1, leaf_of_view v2] at h
-
-theorem m__evaluate_list_2_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
-    (h1 : arg1 < σ.size)
-    (h : m__evaluate_list_2 σ arg1 = some ()) :
-    σ.decode arg1 = Term.__eo_List_nil := by
-  unfold m__evaluate_list_2 at h
-  obtain ⟨v0, h⟩ := leaf_some h
-  simp only [decode_of_view hI v0, Node.toTerm]
-
-theorem m__evaluate_list_2_none {σ : Store} (hI : Inv sem σ) {arg1 : Id}
-    (h : m__evaluate_list_2 σ arg1 = none) :
-    σ.decode arg1 = Term.__eo_List_nil → False := by
-  intro eq1
-  have v0 := decode_leaf_inv (n := .__eo_List_nil) (d := σ.decode) hI rfl eq1
-  simp [m__evaluate_list_2, kguard, leaf_of_view v0] at h
-
 theorem m__eo_prog_evaluate_1_some {σ : Store} (hI : Inv sem σ) {arg1 : Id}
     (h1 : arg1 < σ.size)
     (h : m__eo_prog_evaluate_1 σ arg1 = some ()) :

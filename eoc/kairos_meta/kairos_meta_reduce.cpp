@@ -4024,8 +4024,6 @@ void KairosMetaReduce::finalize()
        {3, "Native.findIdx kfuel arg1 arg2 arg3", "Native.findIdx_sim hI h1 h2", {}}},
       {"__eo_list_minclude_rec",
        {3, "Native.minclude kfuel arg1 arg2 arg3", "Native.minclude_sim hI h1 h2", {}}},
-      {"__eo_list_inter_rec",
-       {2, "Native.inter kfuel arg1 arg2", "Native.inter_sim hI h1 h2", {}}},
       {"__eo_list_repeat_rec",
        {3, "Native.rep (k__eo_typeof kfuel) (k__eo_nil kfuel) arg1 arg2 arg3",
         "Native.rep_sim (allS__eo_typeof kn) (allS__eo_nil kn) hI h1 h2",

@@ -131,7 +131,9 @@ check_package "${STAGE}" Cpc
 check_package "${STAGE_MINI}" CpcMini
 
 echo "==> [3/3] kairos-eoc on Cpc"
-KAIROS_CALC=Cpc ETHOS_PLUGIN_OUTPUT_DIR="${OUT}" "${KAIROS_EOC}" "${STAGE}/lean-cpc-final.eo" >/dev/null
+# Ethos reads a *.eo file only with --parse-signature (Ethos #319).
+KAIROS_CALC=Cpc ETHOS_PLUGIN_OUTPUT_DIR="${OUT}" "${KAIROS_EOC}" --parse-signature \
+  "${STAGE}/lean-cpc-final.eo" >/dev/null
 [ -d "${OUT}/${GEN_REL}" ] || { echo "error: kairos-eoc wrote nothing" >&2; exit 1; }
 sed -n 's/^\/-! \(Generated .*\)\. Left out:$/    \1/p' "${OUT}/${GEN_REL}/Programs.lean"
 # Equation lemmas Lean cannot generate, for the Logos functions whose proofs
