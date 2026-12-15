@@ -46,7 +46,18 @@ and reports differences. CI runs it on Logos's regressions.
 By default, `correct` is about the assumptions the parser read out of the
 proof. This trusts the proof parser to read the intended assumptions. With
 `--reference=problem.smt2`, as with Ethos's option of the same name, the
-conclusion concerns the assertions of the SMT-LIB input in scope at its query.
+conclusion concerns the assertions read from the SMT-LIB input in scope at
+its query.
+
+To generate a CPC proof that uses the reference file's declarations, run:
+
+```sh
+cvc5 --safe-mode=safe --dump-proofs --check-proofs --dag-thresh=0 \
+  --proof-print-reference problem.smt2
+```
+
+For a single `unsat` response, save the commands inside the outer parentheses
+as `proof.cpc`, then run `lake exe kairos --reference=problem.smt2 proof.cpc`.
 
 - [Kairos/Reference.lean](../Kairos/Reference.lean) translates the SMT-LIB
   input into the Eunoia commands Logos's parser reads, then parses both the
@@ -73,6 +84,10 @@ proves that the assertions are then unsatisfiable. This trusts
 `Kairos/Reference.lean` and Logos's term parser to read the reference. Supply
 the reference through `--reference`. A `(reference ...)` command in the proof
 causes a parse error.
+
+The [planned Noesis integration](https://github.com/ajreynol/noesis/blob/ec96b96/docs/spec.md#what-comes-next)
+extends the theorem to the original SMT-LIB text for the initial fragment
+with one `check-sat`.
 
 ## The translation side conditions
 

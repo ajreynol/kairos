@@ -64,9 +64,9 @@ lake exe kairos --reference=problem.smt2 proof.cpc
 ```
 
 The reference must contain exactly one `check-sat` or `check-sat-assuming`
-query. In this mode, `correct` means the assertions in scope at that query,
-including any `check-sat-assuming` formulas, are unsatisfiable.
-[Parsing and trust](docs/internal.md#checking-against-the-input-problem).
+query. In this mode, `correct` means the assertions read from the file and in
+scope at that query, including any `check-sat-assuming` formulas, are
+unsatisfiable. [Proof generation, parsing and trust](docs/internal.md#checking-against-the-input-problem).
 
 ## Performance
 

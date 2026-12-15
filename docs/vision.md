@@ -10,10 +10,10 @@ so it inherits Logos's soundness theorem and trusts exactly what Logos trusts.
 ## Why it exists
 
 Kairos is an experiment. [Pathos](https://github.com/daniel-larraz/pathos)
-already builds a fast, generated CPC checker in Rust (Ethos's `rust-meta`
-stage) and plans to prove it equivalent to Logos through Charon and Aeneas.
-Kairos makes the same bet in Lean. The question is how useful Rust is compared
-with Lean for this kind of artifact, measured on:
+builds a fast, generated CPC checker in Rust (Ethos's `rust-meta` stage) and
+proves its accepted refutations sound against Logos's semantics using Charon
+and Aeneas. Kairos makes the same bet in Lean. The question is how useful Rust
+is compared with Lean for this kind of artifact, measured on:
 
 - **speed**, where Rust is expected to win and we accept that;
 - **trust**: what each checker's guarantee rests on beyond Logos's own
@@ -222,8 +222,22 @@ on 553 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
 4. **All of CPC, proven.** *(done for the checker: `kairos_refines_logos`
    for all 634 rules, with Lean's standard axioms only.)* Every simulation
    lemma generated and closed, and the top theorem with Logos's axioms only.
-5. **Telos oracle.** The library API and the interning boundary for Telos
+5. **Reference-file theorem with Noesis.** The next milestone is to extend
+   `--reference` to a theorem about the original SMT-LIB text for
+   quantifier-free Boolean and integer input with one `check-sat`. Connect the
+   Noesis reader to Kairos's membership and translation checks. Use real
+   cvc5-generated pairs and include a mismatched pair that must fail.
+   [Noesis roadmap](https://github.com/ajreynol/noesis/blob/ec96b96/docs/spec.md#what-comes-next)
+6. **Telos oracle.** The library API and the interning boundary for Telos
    nodes, measured on Telos workloads.
+
+## Potential project
+
+**`kairos-eo`** is a lower-priority candidate for a general Eunoia checker
+in Lean, on the model of Ethos and `pathos-eo`. It would load a supplied
+signature at runtime and check proofs against it. An initial comparison would
+use CPC and one small non-CPC signature. Its home and implementation are open.
+[Proposal](https://github.com/ajreynol/kanon/blob/main/tools/ynoia/docs/tools.md#kairos-eo--a-general-eunoia-checker-in-lean)
 
 ## Open questions
 
@@ -232,9 +246,9 @@ on 553 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
   measured intern plus cached recursion ([design.md](design.md)). The
   current checker is a little faster than Ethos, the C++ reference checker, on
   [one corpus](bench/2026-12-11/README.md); Pathos is not measured beside it yet.
-- **Parser.** Write our own, reading straight into the store with a proven
-  agreement with Logos's parser, or keep it outside the theorem? For now,
-  `kairos` uses Logos's parser, outside the theorem.
+- **Parser.** Kairos uses Logos's parser today. The next theorem uses Noesis
+  for the supported reference fragment. Broader reader coverage and integration
+  with the term store can follow once the model link is exercised.
 - **Cache across calls.** For Telos, does one long-lived store across many
   oracle calls stay within memory, and what eviction policy keeps refinement
   intact?
