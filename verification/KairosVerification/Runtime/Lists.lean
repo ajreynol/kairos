@@ -2,11 +2,13 @@
 Proofs of the native list operations (`Kairos/Runtime/Lists.lean`): each
 computes Logos's function on the decoded arguments. They are stated against
 Logos's definitions (`__eo_list_erase_rec` and the others), so a change to
-those breaks this file, not the checker.
+those breaks this file, not the checker. A native for a program CPC has
+dropped is stated against a copy of Logos's definition (`Dropped.lean`).
 -/
 import Kairos.Runtime.Lists
 import KairosVerification.Gen.Intern
 import KairosVerification.Runtime.ListModel
+import KairosVerification.Runtime.Dropped
 
 namespace Kairos.Native
 open Eo Kairos Store SmtEval
@@ -1652,6 +1654,118 @@ theorem minclude_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {y z b : Id} (hy :
     first
     | assumption
     | (intros; first | exact h1 (by assumption) | exact h2 (by assumption))
+
+/-! ## `__eo_list_inter_rec` -/
+theorem interR_spec :
+    ∀ (n : Nat) {σ : Store} {l b : Id}, Inv sem σ → l < σ.size → b < σ.size →
+      Ok (interR n l b) σ (OPost sem σ l (__eo_list_inter_rec (σ.decode l) (σ.decode b)))
+  | 0, _, _, _, _, _, _ => Ok.throw
+  | n + 1, σ, l, b, hI, hl, hb => by
+    unfold interR
+    apply Ok.withStore'
+    by_cases hb0 : b = 0
+    · simp only [hb0, ↓reduceIte]
+      subst hb0
+      rw [decode_zero hI]
+      by_cases hl0 : l = 0
+      · subst hl0; rw [decode_zero hI, __eo_list_inter_rec.eq_1]
+        exact Ok.pure (OPost.some_zero hI)
+      · rw [__eo_list_inter_rec.eq_2 _ (ns hI hl hl0)]
+        exact Ok.pure (OPost.some_zero hI)
+    simp only [hb0, ↓reduceIte]
+    have hB := ns hI hb hb0
+    split
+    · rename_i fx y hv
+      split
+      · rename_i f x hfx
+        obtain ⟨hfxv, hy, hf, hx⟩ := cell_valid hI hl hv hfx
+        rw [cell_dec hI hv hfx, __eo_list_inter_rec.eq_3 _ _ _ _ hB]
+        by_cases hfx0 : f = 0 ∨ x = 0
+        · simp only [hfx0, ↓reduceIte]
+          by_cases hf0 : f = 0
+          · subst hf0; rw [decode_zero hI, __eo_prepend_if.eq_1]
+            exact Ok.pure (OPost.some_zero hI)
+          · have hx0 : x = 0 := hfx0.resolve_left hf0
+            subst hx0; rw [decode_zero hI, __eo_prepend_if.eq_2 _ _ _ (ns hI hf hf0)]
+            exact Ok.pure (OPost.some_zero hI)
+        · simp only [hfx0, ↓reduceIte]
+          have hf0 : f ≠ 0 := fun e => hfx0 (.inl e)
+          have hx0 : x ≠ 0 := fun e => hfx0 (.inr e)
+          have hF := ns hI hf hf0
+          have hX := ns hI hx hx0
+          apply Ok.bind
+          apply Ok.mono (erase_sim (n := n) hI hb hx)
+          intro v σ1 ⟨hI1, hE1, hvv, hvd⟩
+          rw [← hvd]
+          by_cases hv0 : v = 0
+          · simp only [hv0, ↓reduceIte]
+            subst hv0
+            rw [decode_zero hI1, __eo_eq.eq_1, not_stuck]
+            have : __eo_list_inter_rec (σ.decode y) .Stuck = .Stuck := by
+              by_cases hy0 : y = 0
+              · subst hy0; rw [decode_zero hI, __eo_list_inter_rec.eq_1]
+              · rw [__eo_list_inter_rec.eq_2 _ (ns hI hy hy0)]
+            rw [this, __eo_prepend_if.eq_3 _ _ _ hF hX]
+            exact Ok.pure ⟨hI1, hE1, size_pos hI1, decode_zero hI1⟩
+          · simp only [hv0, ↓reduceIte]
+            have hy1 := Nat.lt_of_lt_of_le hy hE1.size_le
+            have hb1 := Nat.lt_of_lt_of_le hb hE1.size_le
+            apply Ok.bind
+            apply Ok.mono (interR_spec n hI1 hy1 hvv)
+            intro r? σ2 hp
+            obtain ⟨hI2, hE2, hresv, hresd⟩ := hp.getD hy1
+            rw [decode_extends hE1 y hy] at hresd
+            have hE12 := hE1.trans hE2
+            rw [← decode_extends hE1 b hb, eo_eq_ids hI1 hvv hb1 hv0 hb0, not_bool]
+            by_cases hres0 : r?.getD y = 0
+            · simp only [hres0, ↓reduceIte]
+              rw [hres0, decode_zero hI2] at hresd
+              rw [← hresd, __eo_prepend_if.eq_3 _ _ _ hF hX]
+              exact Ok.pure ⟨hI2, hE12, size_pos hI2, decode_zero hI2⟩
+            · simp only [hres0, ↓reduceIte]
+              have hR := ns hI2 hresv hres0
+              by_cases hvb : v = b
+              · simp only [hvb, ↓reduceIte, decide_true, Bool.not_true]
+                rw [hvb] at hresd
+                rw [← hresd, __eo_prepend_if.eq_5 _ _ _ hF hX hR]
+                exact Ok.pure ⟨hI2, hE12, hresv, rfl⟩
+              · simp only [hvb, ↓reduceIte, decide_false, Bool.not_false]
+                rw [← hresd, __eo_prepend_if.eq_4 _ _ _ hF hX hR]
+                cases r? with
+                | none =>
+                  refine Ok.pure ⟨hI2, hE12, ?_, ne_zero_of_app hI hv⟩
+                  simp only [Option.getD_none] at hresd ⊢
+                  rw [cell_dec hI hv hfx, decode_extends hE12 y hy]
+                | some r =>
+                  simp only [Option.getD_some] at hresv ⊢
+                  refine intern_cell hI2 hE12 hfxv hresv ?_
+                  rw [decode_of_view hI hfx]; rfl
+      · rename_i hfx
+        have hl0 := ne_zero_of_app hI hv
+        simp only [hl0, ↓reduceIte]
+        refine Ok.pure (OPost.none_of hI ?_ hl0)
+        rw [__eo_list_inter_rec.eq_4 _ _ (ns hI hl hl0)
+          (not_cell_of_head hI hv fun f x h => hfx f x h) hB]
+    · rename_i hv
+      by_cases hl0 : l = 0
+      · simp only [hl0, ↓reduceIte]
+        subst hl0
+        rw [decode_zero hI, __eo_list_inter_rec.eq_1]
+        exact Ok.pure (OPost.some_zero hI)
+      · simp only [hl0, ↓reduceIte]
+        refine Ok.pure (OPost.none_of hI ?_ hl0)
+        rw [__eo_list_inter_rec.eq_4 _ _ (ns hI hl hl0)
+          (not_cell_of_view hI fun fx y h => hv fx y h) hB]
+
+theorem inter_sim {n : Nat} {σ : Store} (hI : Inv sem σ) {l b : Id} (hl : l < σ.size)
+    (hb : b < σ.size) :
+    Sim sem σ (inter n l b) (__eo_list_inter_rec (σ.decode l) (σ.decode b)) := by
+  unfold inter
+  apply Ok.bind
+  apply Ok.mono (interR_spec n hI hl hb)
+  intro r? σ1 hp
+  have := hp.sim hl
+  cases r? <;> exact Ok.pure this
 
 /-! ## `__eo_list_repeat_rec` -/
 theorem repeatR_spec {fa e : Id} {F A E : Term} (hF : F = .Stuck → False)
