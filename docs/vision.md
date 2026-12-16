@@ -224,9 +224,10 @@ on 553 safe-mode cvc5 proofs of SMT-LIB benchmarks, not yet on Pathos's corpora.
    Ethos in [bench/2026-12-11](bench/2026-12-11/README.md). Remaining:
    Pathos's row, in its harness.)*
    Generate the whole checker, plus the parser and the CLI.
-4. **All of CPC, proven.** *(done for the checker: `kairos_refines_logos`
-   for all 634 rules, with Lean's standard axioms only.)* Every simulation
-   lemma generated and closed, and the top theorem with Logos's axioms only.
+4. **All of CPC, proven.** *(done for the checker)* Every simulation lemma
+   has been generated and proved. The proof of `kairos_refines_logos` covers
+   every CPC rule in the pinned version of Logos and uses only Lean's
+   standard axioms.
 5. **Reference-file theorem with Noesis.** The next milestone is to extend
    `--reference` to a theorem about the original SMT-LIB text for
    quantifier-free Boolean and integer input with one `check-sat`. Connect the
