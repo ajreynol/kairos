@@ -12,7 +12,7 @@ verdict, as Logos's `logos` executable does, with Kairos's checker in place of
 Logos's.
 
 * Parsing is Logos's parser (`Eo.parseProof`, or
-  `Logos.Parser.parseProofWithReference` with a reference), unchanged.
+  `Eo.parseProofWithReference` with a reference), unchanged.
 * The refutation check is `kairos_checker_verdict`. When it answers, Logos's
   checker gives the same answer (`kairos_agrees_with_logos`). When it gives up,
   the verdict is `incomplete`, never `incorrect`.

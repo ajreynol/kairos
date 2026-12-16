@@ -11,7 +11,7 @@ defaultTargets = ["Kairos"]
 [[require]]
 name = "Cpc"
 git = "https://github.com/cvc5/logos"
-rev = "84912200716d4905103e5cd504c2f9322e164c0c"
+rev = "6876501694e0ba4d6fb069b17564b105f10b3ce8"
 
 [[lean_lib]]
 name = "Kairos"
