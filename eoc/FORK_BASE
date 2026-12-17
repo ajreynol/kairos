@@ -9,6 +9,6 @@
 # lean-meta's: the generated proofs rewrite with the
 # equation lemmas of Logos's definitions, which that layout numbers. Port any
 # upstream change to them.
-ETHOS_COMMIT=01cb82e794792c544ce6307be79c5a5064db7578
-plugins/lean_meta/lean_meta_reduce.cpp 122610653e7cef28b7342bc9626cf4bb67476bab0eb4bd570e3e659be4ec50e0
-plugins/lean_meta/lean_meta_reduce.h af49ede9e97cc26271941a4d081515270f2f9a3e6f0784f3e5615ed9531c74bb
+ETHOS_COMMIT=ea487f3da6424b92acd068e5611fc6e10c732962
+plugins/lean_meta/lean_meta_reduce.cpp 0c1d9f0543cec533d169c32c0be036c48a0eee4e824c95ef08f5b88f018251af
+plugins/lean_meta/lean_meta_reduce.h bad4259f9251bf1cc9d8143e758d379a078c0598e5e12ac64ef3e393b1fefcdf

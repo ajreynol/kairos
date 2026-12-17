@@ -38,7 +38,7 @@ name = "LogosVerification"
 git = "https://github.com/cvc5/logos"
 # The revision the root lakefile.toml pins; keep the two equal
 # (scripts/get-logos-proofs.sh checks).
-rev = "84912200716d4905103e5cd504c2f9322e164c0c"
+rev = "0da292a9ae331fabc740e39e9d805ddea9ec515d"
 subDir = "verification"
 
 [[lean_lib]]

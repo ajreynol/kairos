@@ -447,14 +447,14 @@ structure Parsed where
 
 /--
 Read `proof` against the reference input `reference`: the reference is read
-first, with SMT-LIB's `let` (`Logos.Parser.parseProofWithReference`), and the
+first, with SMT-LIB's `let` (`Eo.parseProofWithReference`), and the
 proof is read in the state it leaves, so the proof uses the reference's symbols
 and must not declare them again.
 -/
 def parseProof (reference proof : String) : Except String Parsed := do
   let tr ← translate reference |>.mapError (s!"Error in the reference: {·}")
   let (assertions, assums, cmds) ←
-    Logos.Parser.parseProofWithReference Eo.parserConfig tr.cmds.toList proof
+    Eo.parseProofWithReference tr.cmds.toList proof
   return { assertions, assums, cmds }
 
 end Kairos.Reference
