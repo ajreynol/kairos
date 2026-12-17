@@ -52,9 +52,8 @@ and records the paths in `install/deps/eoc-env.sh`.
    parallel (`split-gen.py`, cut by size and by the names
    each piece declares and uses, so the same for any signature); and installs
    (or, under `--check`, compares) `Kairos/Gen/` and
-   `verification/KairosVerification/Gen/`; on install, it then updates the rule
-   and program counts quoted in the documentation
-   (`scripts/doc-counts.py`, which CI runs with `--check`).
+   `verification/KairosVerification/Gen/`. On install, `scripts/doc-counts.py`
+   updates the program counts in `docs/internal.md`. CI runs it with `--check`.
 
 It exits 0 when it did what it was asked (under `--check`: when `Kairos/Gen/`
 is up to date) and 1 otherwise. CI runs `--check` on every push (the

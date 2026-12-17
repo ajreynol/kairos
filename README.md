@@ -85,7 +85,7 @@ Lean projects can use Kairos to turn a CPC proof into a theorem, as the
 
 ## Documentation
 
-- [Project goals and comparison with Pathos](docs/vision.md)
+- [Project goals and roadmap](docs/vision.md)
 - [Checker and proof design](docs/design.md)
 - [Maintainer guide](docs/internal.md) for CLI details, builds, and regeneration
 
