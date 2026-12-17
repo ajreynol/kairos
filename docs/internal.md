@@ -25,21 +25,31 @@ lake build kairos
 lake exe kairos [--time] [--no-translation] [--reference=problem.smt2] proof.cpc
 ```
 
-`kairos` reads a CPC proof in s-expression syntax with Logos's parser, checks
-it with Kairos's checker, and decides Logos's two translation side conditions.
-Its verdicts and exit codes match Logos's `logos` executable. `correct` exits
-with 0, `incorrect` with 1, and `incomplete` with 2. It runs
-`kairos_checker_verdict`, which is `none` when the checker gives up; then the
-verdict is `incomplete`, and stderr says that Kairos gave up.
+[Kairos.Parser.parseProof](../Kairos/Parser.lean) uses Logos's grammar,
+operator tables, macros and rule names. Its builder interns terms directly
+in a Kairos store. Assumptions and command arguments hold term IDs.
+[`Input.verdict`](../Kairos/Checker/Input.lean) checks the refutation in
+that store, reusing the type information computed during parsing.
 
-- `--time` reports each phase on stderr.
+After a successful refutation, `Input.translation` builds a shared array
+of Logos terms in store order and checks the SMT translation conditions.
+`correct` exits with 0, `incorrect` with 1, and `incomplete` with 2.
+If elaboration or checking runs out of resources, Kairos reports
+`incomplete` and explains where it gave up on stderr.
+
+- `--time` includes interning in the parse time and decoding in the
+  translation time.
 - `--no-translation` skips the side conditions to time the checker alone. If
   the checker accepts the proof, it reports `correct (translation not checked)`
   and exits with code 4. The soundness theorems for `correct` require the side
   conditions to hold.
 
-`scripts/compare-logos.sh [paths]` runs both executables over a set of proofs
-and reports differences. CI runs it on Logos's regressions.
+[`Input.agrees`](../verification/KairosVerification/Checker/Input.lean)
+proves agreement with Logos on the decoded input. The proof covers store
+construction and cached results. Interpreting the text remains part of the
+trusted parser. CI compares both builders' outputs with
+`lake env lean --run test/Parser.lean` and both executables' verdicts with
+`scripts/compare-logos.sh`.
 
 ## Checking against the input problem
 
@@ -60,9 +70,9 @@ For a single `unsat` response, save the commands inside the outer parentheses
 as `proof.cpc`, then run `lake exe kairos --reference=problem.smt2 proof.cpc`.
 
 - [Kairos/Reference.lean](../Kairos/Reference.lean) translates the SMT-LIB
-  input into the Eunoia commands Logos's parser reads, then parses both the
-  reference and the proof in one parser state. Use the reference's declarations
-  in the proof, since redeclaring a symbol creates a distinct symbol. The file
+  input into Eunoia commands. The parser reads the reference and proof
+  in one state and store. Use the reference's declarations in the proof.
+  Redeclaring a symbol creates a distinct symbol. The file
   documents the supported commands and syntax. As in Ethos, `define-fun` is
   asserted as an equation, numerals are rationals in real-only logics,
   `define-sort` is expanded, and attributes such as `:named` are ignored.
@@ -71,19 +81,15 @@ as `proof.cpc`, then run `lake exe kairos --reference=problem.smt2 proof.cpc`.
   after the query leave the assertions unchanged.
 - String literals must be printable ASCII, as in Ethos and cvc5. Write tabs,
   newlines, and non-ASCII characters with escapes such as `\u{9}`.
-- `kairos_in_reference` compares each proof assumption with the assertions by
-  interned ID in
-  [Kairos/Checker/Reference.lean](../Kairos/Checker/Reference.lean). Any
-  assumption missing from the assertions yields `incorrect`.
+- `Input.inReference` compares each proof assumption with the assertions by
+  ID. Any assumption missing from the assertions yields `incorrect`.
   `kairos_check_reference_translation` checks that every assertion translates
   to a Boolean SMT term.
 
-In the verification project, `kairos_in_reference_sound` proves that each
-accepted assumption is an assertion, and `correct___kairos_check_reference`
-proves that the assertions are then unsatisfiable. This trusts
-`Kairos/Reference.lean` and Logos's term parser to read the reference. Supply
-the reference through `--reference`. A `(reference ...)` command in the proof
-causes a parse error.
+`Input.reference_mem` proves that each accepted assumption is an assertion.
+`correct___kairos_input` then establishes unsatisfiability of the parsed
+assertions when all checks pass. Supply the reference through `--reference`.
+A `(reference ...)` command in the proof causes a parse error.
 
 The [planned Noesis integration](https://github.com/ajreynol/noesis/blob/ec96b96/docs/spec.md#what-comes-next)
 extends the theorem to the original SMT-LIB text for the initial fragment
@@ -121,17 +127,19 @@ theorem kairos_check_translation_eq (assums : List Term) (cmds : CCmdList) :
 - [Kids.lean](../Kairos/Translate/Kids.lean) defines `derive_kids`, which derives
   the children of an `SmtTerm` node from its constructors.
 
-`Soundness.lean` combines the equality theorem with Logos's lemmas on the two
-checks. `correct___kairos_check` states that what `kairos` reports as `correct`
-is unsatisfiable.
+[`Soundness.lean`](../verification/KairosVerification/Soundness.lean) combines
+these equality theorems with Logos's lemmas on the two checks.
 
 ## Using Kairos from Lean
 
 A Lean project can check a CPC proof inside Lean and use the result as a
 theorem, as the `kairos` tactic of
-[Hermeneia](https://github.com/ajreynol/hermeneia) does. Require `verification/`,
-parse the proof with Logos's `parseProof`, decide the two checks by
-`native_decide`, and conclude with `correct___kairos_check` (`Soundness.lean`).
+[Hermeneia](https://github.com/ajreynol/hermeneia) does. Require `verification/`.
+For an input `p` from `Kairos.Parser.parseProof`, use `native_decide` to show
+`p.inReference = true`, `p.verdict = some true` and `p.translation = true`,
+then apply `correct___kairos_input`. For inputs already parsed as Logos terms,
+use `kairos_checker_verdict`, `kairos_check_translation` and
+`correct___kairos_check`.
 
 Kairos enables `precompileLibrary` in `lakefile.toml`. A file that imports it
 runs the checker and Logos's parser as compiled code with the default settings
@@ -181,6 +189,7 @@ starting with `pinned` in the release notes. Add a line such as
 | `eoc/kairos_meta/` | The stage (`kairos_meta_reduce.{h,cpp}`) and its Lean templates |
 | `eoc/FORK_BASE` | The upstream Ethos files the stage is forked from and the commit they were forked at |
 | `Kairos/Runtime/`, `Kairos/Checker/` | Hand-written code for the store, matching and program primitives, and the checker's datatypes and functions |
+| `Kairos/Parser.lean`, `Kairos/Reference.lean` | Logos parser builder for Kairos IDs and SMT-LIB reference translation |
 | `Kairos/Translate/` | The translation checks using one-level copies of Logos's `__eo_to_smt` and `__smtx_typeof`, with results memoized by address |
 | `Kairos/Gen/` | Generated code committed to the repository |
 | `verification/KairosVerification/` | Proofs with the same layout. `install/split-gen.py` splits the two large generated proof files into `Gen/Programs/` and `Gen/Dispatch/` so they build in parallel. `Soundness.lean` composes Kairos's proofs with Logos's soundness theorem. |
@@ -223,6 +232,10 @@ from their sources. When a bump breaks CI, update the hand-written code or
 proofs to follow the change in Logos. See the
 [pin update instructions](../install/README.md#moving-the-logos-pin), and
 [`scripts/README.md`](../scripts/README.md) for what to do when a step fails.
+
+If the parser comparison flags an operator or binder, check the defined
+heads in `Kairos.Parser.defn` against `Eo.parserDefn` in the pinned
+`Cpc/Parser.lean`. The CPC generator assigns their indices.
 
 The Logos pin determines the Ethos version too. `ethos-eoc` and the Ethos tree
 `kairos-eoc` builds against both use the commit that the pinned Logos names as

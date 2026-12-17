@@ -66,7 +66,7 @@ expect_ref let-capture-define-fun  1 "the let would capture it"
 nt="$ROOT/test/no-translation/set-fun.cpc"
 expect 2 incomplete "$nt"
 expect 4 "correct (translation not checked)" --no-translation "$nt"
-expect 4 "correct (translation not checked)" --no-translation "$nt"
+expect 4 "input store:" --stats --no-translation "$nt"
 
 echo "pass: $pass, fail: $fail"
 [ "$fail" -eq 0 ]

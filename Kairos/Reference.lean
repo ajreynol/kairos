@@ -15,15 +15,12 @@ refute. When one is given, each assumption of the proof must be one of its
 assertions. This file reads one, following Ethos (`reference` in its user
 manual), so that Kairos accepts the references Ethos accepts.
 
-It does not parse terms itself. It translates the reference into the Eunoia
-commands that Logos's parser reads, and parses that translation and then the
-proof in one parser state (`Logos.Parser.parseProofWithReference`), with
-SMT-LIB's `let` in the translation only, as Ethos lexes `let` in a reference
-file and not in a proof. So the
-reference's declarations are the symbols the proof uses, and its assertions
-are terms built exactly as the proof's are. The proof must therefore not
-declare the reference's symbols again: a second declaration is a new symbol,
-as in Ethos, and assumptions that use it match no assertion.
+`translate` turns the reference into Eunoia commands for Logos's parser.
+`Kairos.Parser.parseProof` reads them and the proof in one state, building
+Kairos IDs. The `parseProof` function in this file provides the same interface
+to clients that need Logos terms. Both allow SMT-LIB's `let` in the reference
+only. The proof uses the reference's declarations. Redeclaring a symbol creates
+a new symbol, so assumptions that use it match no assertion.
 
 The translation, command by command:
 

@@ -30,6 +30,10 @@ theorem kairos_agrees_with_logos (F : CArgList) (C : CCmdList) (b : Bool) :
     kairos_checker_verdict F C = some b → __eo_checker_is_refutation F C = b
 ```
 
+The executable uses Logos's parser to build Kairos term IDs directly.
+[`Input.agrees`](verification/KairosVerification/Checker/Input.lean) proves
+the same agreement for the resulting store and its decoded input.
+
 Combining refinement with Logos's soundness theorem shows that the assumptions
 are unsatisfiable when Kairos accepts the refutation and the SMT-LIB translation
 conditions hold. [Soundness proof](verification/KairosVerification/Soundness.lean).

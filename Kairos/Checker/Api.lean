@@ -132,9 +132,8 @@ theorem kairos_checker_is_refutation_eq (F : CArgList) (C : CCmdList) :
   rename_i as cs σ e _ _
   rw [bind_ok e]
 
-/-- Kairos's verdict on Logos's values, from an empty store: `some b` when its
-checker finishes with the answer `b`, `none` when it gives up. The `kairos`
-executable runs this. -/
+/-- Kairos's verdict on Logos values, starting with an empty store.
+Use `Input.verdict` for a proof parsed directly into a Kairos store. -/
 def kairos_checker_verdict (F : CArgList) (C : CCmdList) : Option Bool :=
   match sharedInput F C with
   | ⟨(as, cs), σ, _, _⟩ =>

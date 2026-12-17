@@ -1,26 +1,19 @@
 module
 
-public import Kairos.Checker.Api
-public import Kairos.Checker.Reference
-public import Kairos.Translate.Check
-public import Kairos.Reference
-public import Cpc.Api
+public import Kairos.Parser
 
 /-!
 The `kairos` executable: read a CPC proof in s-expression syntax and report a
 verdict, as Logos's `logos` executable does, with Kairos's checker in place of
 Logos's.
 
-* Parsing is Logos's parser (`Eo.parseProof`, or
-  `Eo.parseProofWithReference` with a reference), unchanged.
-* The refutation check is `kairos_checker_verdict`. When it answers, Logos's
-  checker gives the same answer (`kairos_agrees_with_logos`). When it gives up,
+* Logos's parser builds Kairos IDs and commands directly in the store.
+* `Input.verdict` checks the refutation in that store. When it answers,
+  Logos's checker gives the same answer on the decoded input. When it gives up,
   the verdict is `incomplete`, never `incorrect`.
 * The two translation side conditions of Logos's theorem are decided by
-  `kairos_check_translation`, which `kairos_check_translation_eq` proves
-  equal to Logos's checks (`logos_check_translatableAssumptionList`,
-  `logos_check_cmdListTranslationOk`); unlike them, it visits each shared
-  term once.
+  `Input.translation` after the refutation succeeds. Only this step reads
+  the input back as shared Logos terms.
 
 So the verdicts and exit codes are Logos's: `correct` (0), `incorrect` (1),
 `incomplete` (2); a parse error exits 1. `--no-translation` adds a verdict of
@@ -33,14 +26,14 @@ Options:
 * `--time`: report the time of each phase on stderr.
 * `--no-translation`: skip the translation checks, to time the checker alone.
   When the checker accepts, the verdict is `correct (translation not checked)`
-  and the exit code 4, not `correct` and 0: `correct___kairos_check` covers a
+  and the exit code 4, not `correct` and 0: `correct___kairos_input` covers a
   `correct` only when both translation checks pass, so a timing run must not
   be mistaken for a check.
 * `--reference=<file.smt2>`: check the proof against its input problem, as
   Ethos's option of the same name does (`Kairos/Reference.lean`). The
   reference is read first and declares the symbols, which the proof then must
   not declare again. Each assumption of the proof must be one of the
-  reference's assertions (`kairos_in_reference`), and each assertion must
+  reference's assertions (`Input.inReference`), and each assertion must
   translate to a Boolean SMT term; then `correct` means that the assertions
   are unsatisfiable. An assumption that is not an assertion is reported and
   the proof is `incorrect`.
@@ -102,23 +95,22 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
     pure (s, (t1 - t0).toFloat / 1.0e6)
   note s!"read:        {ms tRead}"
   let reference ← o.reference.mapM IO.FS.readFile
-  let (parsed, tParse) ← timed fun _ =>
-    (match reference with
-    | none => (Eo.parseProof proof).map fun (assums, cmds) => (none, assums, cmds)
-    | some r => (Kairos.Reference.parseProof r proof).map fun p =>
-        (some p.assertions, p.assums, p.cmds) :
-      Except String (Option (List Term) × List Term × CCmdList))
+  let (parsed, tParse) ← timed fun _ => Kairos.Parser.parseProof proof reference
   note s!"parse:       {ms tParse}"
   match parsed with
   | .error e =>
     IO.eprintln s!"Error parsing proof: {e}"
     return 1
-  | .ok (assertions, assums, cmds) =>
-    if let some assertions := assertions then
-      let (inRef, tRef) ← timed fun _ => kairos_in_reference assertions assums
+  | .ok none =>
+    IO.eprintln "Kairos gave up during parser elaboration"
+    IO.println Kairos.Verdict.incomplete.word
+    return Kairos.Verdict.incomplete.status
+  | .ok (some input) =>
+    if input.assertions.isSome then
+      let (inRef, tRef) ← timed fun _ => input.inReference
       note s!"reference:   {ms tRef}  ({inRef})"
       if !inRef then
-        let which := match firstNotInReference assertions assums with
+        let which := match input.firstMissing with
           | some i => s!"assumption {i + 1}"
           | none => "an assumption"
         IO.eprintln s!"Error: {which} of the proof is not an assertion of the reference \
@@ -127,46 +119,44 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
         out.putStrLn Kairos.Verdict.incorrect.word
         out.flush
         return Kairos.Verdict.incorrect.status
-    let F := logos_assumption_arglist assums
     if o.stats then
-      match sharedInput F cmds with
-      | ⟨(as, cs), σ0, _, _⟩ =>
-        err.putStrLn s!"input store: {σ0.nodes.size} nodes"
-        -- run the commands one at a time, charging new nodes, cache entries
-        -- and time to each command's rule
-        let rec go (S : Kairos.KState) (σ : Kairos.Store) (cs : Kairos.KCmdList)
-            (acc : Std.HashMap String (Nat × Nat × Nat × Nat)) :
-            IO (Kairos.Store × Std.HashMap String (Nat × Nat × Nat × Nat)) := do
-          match cs with
-          | .nil => pure (σ, acc)
-          | .cons c cs =>
-            let key := match c with
-              | .step r _ _ => reprStr r
-              | .step_pop r _ _ => reprStr r ++ " (pop)"
-              | .assume_push _ => "assume_push"
-              | .check_proven _ => "check_proven"
-            let n0 := σ.nodes.size
-            let c0 := σ.cache.size
-            let t0 ← IO.monoNanosNow
-            match Kairos.Checker.k_invoke_cmd defaultFuel S c σ with
-            | .ok S' σ' =>
-              let t1 ← IO.monoNanosNow
-              let (k, n, ce, t) := acc.getD key (0, 0, 0, 0)
-              let acc := acc.insert key
-                (k + 1, n + (σ'.nodes.size - n0), ce + (σ'.cache.size - c0), t + (t1 - t0))
-              if σ'.nodes.size - n0 > 1000000 then
-                err.putStrLn s!"  big step: {key} (+{σ'.nodes.size - n0} nodes, {(t1 - t0) / 1000000} ms)"
-              go S' σ' cs acc
-            | .error _ σ' => pure (σ', acc)
-        match Kairos.Checker.k_invoke_assume_list defaultFuel .nil as σ0 with
-        | .ok S σ1 =>
-          let (σ, acc) ← go S σ1 cs {}
-          err.putStrLn s!"final store: {σ.nodes.size} nodes, {σ.cache.size} cache entries"
-          let rows := acc.toList.toArray.qsort (fun a b => a.2.2.1 > b.2.2.1)
-          for (name, (k, n, ce, t)) in rows.toList.take 25 do
-            err.putStrLn s!"  {name}: {k} steps, {n} nodes, {ce} cache, {t / 1000000} ms"
-        | .error _ _ => err.putStrLn "out of fuel in the assumptions"
-    let (v, tK) ← timed fun _ => kairos_checker_verdict F cmds
+      let (as, cs, σ0) := (input.args, input.cmds, input.store)
+      err.putStrLn s!"input store: {σ0.nodes.size} nodes"
+      -- run the commands one at a time, charging new nodes, cache entries
+      -- and time to each command's rule
+      let rec go (S : Kairos.KState) (σ : Kairos.Store) (cs : Kairos.KCmdList)
+          (acc : Std.HashMap String (Nat × Nat × Nat × Nat)) :
+          IO (Kairos.Store × Std.HashMap String (Nat × Nat × Nat × Nat)) := do
+        match cs with
+        | .nil => pure (σ, acc)
+        | .cons c cs =>
+          let key := match c with
+            | .step r _ _ => reprStr r
+            | .step_pop r _ _ => reprStr r ++ " (pop)"
+            | .assume_push _ => "assume_push"
+            | .check_proven _ => "check_proven"
+          let n0 := σ.nodes.size
+          let c0 := σ.cache.size
+          let t0 ← IO.monoNanosNow
+          match Kairos.Checker.k_invoke_cmd defaultFuel S c σ with
+          | .ok S' σ' =>
+            let t1 ← IO.monoNanosNow
+            let (k, n, ce, t) := acc.getD key (0, 0, 0, 0)
+            let acc := acc.insert key
+              (k + 1, n + (σ'.nodes.size - n0), ce + (σ'.cache.size - c0), t + (t1 - t0))
+            if σ'.nodes.size - n0 > 1000000 then
+              err.putStrLn s!"  big step: {key} (+{σ'.nodes.size - n0} nodes, {(t1 - t0) / 1000000} ms)"
+            go S' σ' cs acc
+          | .error _ σ' => pure (σ', acc)
+      match Kairos.Checker.k_invoke_assume_list defaultFuel .nil as σ0 with
+      | .ok S σ1 =>
+        let (σ, acc) ← go S σ1 cs {}
+        err.putStrLn s!"final store: {σ.nodes.size} nodes, {σ.cache.size} cache entries"
+        let rows := acc.toList.toArray.qsort (fun a b => a.2.2.1 > b.2.2.1)
+        for (name, (k, n, ce, t)) in rows.toList.take 25 do
+          err.putStrLn s!"  {name}: {k} steps, {n} nodes, {ce} cache, {t / 1000000} ms"
+      | .error _ _ => err.putStrLn "out of fuel in the assumptions"
+    let (v, tK) ← timed fun _ => input.verdict
     note s!"kairos:      {ms tK}  ({v})"
     if v == some true && !o.translation then
       let out ← IO.getStdout
@@ -180,11 +170,7 @@ def checkProof (o : Opts) (path : String) : IO UInt32 := do
         pure Kairos.Verdict.incomplete
       | some false => pure Kairos.Verdict.incorrect
       | some true =>
-        let (tr, tT) ← timed fun _ =>
-          match assertions with
-          | none => Kairos.Translate.kairos_check_translation assums cmds
-          | some assertions =>
-            Kairos.Translate.kairos_check_reference_translation assertions assums cmds
+        let (tr, tT) ← timed fun _ => input.translation
         note s!"translation: {ms tT}  ({tr})"
         pure (if tr then Kairos.Verdict.correct else Kairos.Verdict.incomplete)
     let out ← IO.getStdout

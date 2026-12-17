@@ -69,6 +69,9 @@ jobs:
       - name: Build the executables
         run: lake build kairos Cpc/logos
 
+      - name: Compare parsed terms and commands with Logos
+        run: lake env lean --run test/Parser.lean
+
       - name: Kairos and Logos agree on Logos's regressions
         run: scripts/compare-logos.sh
 
@@ -175,9 +178,10 @@ jobs:
           #print axioms Kairos.Soundness.correct___kairos_is_refutation
           #print axioms Kairos.Soundness.correct___kairos_check
           #print axioms Kairos.Soundness.correct___kairos_check_reference
+          #print axioms Kairos.Soundness.correct___kairos_input
           EOF
           lake lean CiAxioms.lean 2>&1 | grep "depends on axioms" | tee axioms.txt
-          [ "$(wc -l < axioms.txt)" -eq 3 ]
+          [ "$(wc -l < axioms.txt)" -eq 4 ]
           if grep -v "depends on axioms: \\[propext, Classical.choice, Quot.sound\\]$" axioms.txt; then
             echo "::error::A soundness theorem depends on an axiom beyond Lean's standard ones."
             exit 1

@@ -12,6 +12,7 @@ by Lean, not trusted.)
 -/
 import KairosVerification.Checker.Api
 import KairosVerification.Checker.Reference
+import KairosVerification.Checker.Input
 import Kairos.Translate.Check
 import Lean
 
@@ -45,6 +46,8 @@ elab "#check_statement_base " id:ident : command => do
 
 #check_statement_base Kairos.Checker.kairos_refines_logos
 #check_statement_base Kairos.Checker.kairos_agrees_with_logos
+#check_statement_base Kairos.Input.agrees
+#check_statement_base Kairos.Input.reference_mem
 #check_statement_base Kairos.Translate.kairos_check_translation_eq
 #check_statement_base Kairos.Checker.kairos_in_reference_sound
 #check_statement_base Kairos.Translate.kairos_check_reference_translation_eq

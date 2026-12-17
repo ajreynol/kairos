@@ -1,20 +1,17 @@
 /-
-Kairos is sound: if its checker accepts a refutation, the assumptions are
-unsatisfiable. This composes Kairos's refinement theorem
-(`Kairos.Checker.kairos_refines_logos`, Checker/Api.lean) with Logos's
-soundness theorem (`correct___eo_is_refutation`, in Logos's verification
-project), and, for what the `kairos` executable checks, Kairos's translation
-check (`Kairos.Translate.kairos_check_translation_eq`) with Logos's lemmas on
-its two translation checks (`Cpc/ApiChecks.lean`). With a reference input
-(`--reference`), the same holds of the reference's assertions
-(`correct___kairos_check_reference`), which takes in addition that a
-conjunction of Booleans with a `false` conjunct is `false`.
+When the checker accepts and the translation checks pass, the parsed
+assumptions are unsatisfiable. With a reference, the conclusion concerns
+its assertions. `correct___kairos_input` covers the executable's checks on
+the parser's store. `correct___kairos_check` and `correct___kairos_check_reference`
+cover the API on Logos values. Both paths use Logos's soundness theorem
+(`correct___eo_is_refutation`) and translation lemmas (`Cpc/ApiChecks.lean`).
 
-The only module of this project that needs Logos's proofs and Mathlib; build
-it against Logos's published proof build (scripts/get-logos-proofs.sh).
+This is the only module here that needs Logos's proofs and Mathlib.
+Build it against Logos's published proof build (scripts/get-logos-proofs.sh).
 -/
 import KairosVerification.Checker.Api
 import KairosVerification.Checker.Reference
+import KairosVerification.Checker.Input
 import Kairos.Translate.Check
 import Cpc.Proofs.Checker
 import Cpc.Proofs.Common
@@ -37,15 +34,13 @@ theorem correct___kairos_is_refutation (F : CArgList) (C : CCmdList) :
   fun htr hok h =>
     correct___eo_is_refutation F C htr hok (eo_is_refutation.intro F C (kairos_refines_logos F C h))
 
-/-- What the executable runs: Kairos's verdict `some true` is acceptance. -/
+/-- On Logos inputs, Kairos's verdict `some true` is acceptance. -/
 theorem accepts_of_verdict {F : CArgList} {C : CCmdList}
     (h : kairos_checker_verdict F C = some true) : kairos_checker_is_refutation F C = true := by
   simp [kairos_checker_is_refutation_eq_verdict, h]
 
-/-- **What the `kairos` executable reports as `correct` is unsatisfiable.** It
-reports `correct` when Kairos's verdict on the parsed assumptions `assums` and
-commands `cmds` is `some true`, and Kairos's translation check accepts them
-(`KairosMain.lean`); then the assumptions are unsatisfiable. -/
+/-- **Soundness on parsed Logos terms.** The assumptions are unsatisfiable
+when the checker accepts and the translation checks pass. -/
 theorem correct___kairos_check (assums : List Term) (cmds : CCmdList)
     (hK : kairos_checker_verdict (logos_assumption_arglist assums) cmds = some true)
     (hT : Kairos.Translate.kairos_check_translation assums cmds = true) :
@@ -59,7 +54,7 @@ theorem correct___kairos_check (assums : List Term) (cmds : CCmdList)
 
 With `--reference`, the conclusion is about the reference's assertions. If the
 proof's assumptions are unsatisfiable, every assumption is an assertion
-(`kairos_in_reference_mem`, Checker/Reference.lean), and every assertion is Boolean,
+(`Input.reference_mem` or `kairos_in_reference_sound`), and every assertion is Boolean,
 then the assertions are unsatisfiable: in a model where the conjunction of the
 assumptions is `false`, one assumption is `false`, so the conjunction of the
 assertions, a conjunction of Booleans with that conjunct, is `false` too. -/
@@ -136,12 +131,24 @@ theorem conj_false (M : SmtModel) :
       cases hr
       cases b <;> rfl
 
-/-- **What the `kairos` executable reports as `correct` against a reference
-input is unsatisfiable.** With `--reference`, it reports `correct` when every
-assumption of the proof is an assertion of the reference
-(`kairos_in_reference`), Kairos's verdict on the proof is `some true`, and the
-translation check accepts it, every assertion translating to a Boolean
-(`KairosMain.lean`); then the reference's assertions are unsatisfiable. -/
+private theorem unsat_of_subset (assertions assums : List Term)
+    (hA : assertions.all (fun a => __smtx_typeof (__eo_to_smt a) == SmtType.Bool) = true)
+    (hR : ∀ t ∈ assums, t ∈ assertions)
+    (hUnsat : eo_satisfiability (argListAssumes (logos_assumption_arglist assums)) false) :
+    eo_satisfiability (argListAssumes (logos_assumption_arglist assertions)) false := by
+  unfold eo_satisfiability at hUnsat ⊢
+  cases hUnsat with
+  | intro_false hAll =>
+    refine smt_satisfiability.intro_false _ fun M hM => ?_
+    obtain ⟨c, hc, hf⟩ := false_conjunct M _ (hAll M hM)
+    have hc' := (mem_logos_assumption_arglist c _).mpr
+      (hR c ((mem_logos_assumption_arglist c _).mp hc))
+    refine conj_false M _ (fun a ha => ?_) c hc' hf
+    have ha' := (mem_logos_assumption_arglist a _).mp ha
+    exact RuleProofs.eo_eval_is_boolean_of_has_bool_type M hM a
+      (by unfold RuleProofs.eo_has_bool_type; simpa using List.all_eq_true.mp hA a ha')
+
+/-- Soundness on parsed Logos terms with a reference input. -/
 theorem correct___kairos_check_reference (assertions assums : List Term) (cmds : CCmdList)
     (hR : kairos_in_reference assertions assums = true)
     (hK : kairos_checker_verdict (logos_assumption_arglist assums) cmds = some true)
@@ -153,14 +160,24 @@ theorem correct___kairos_check_reference (assertions assums : List Term) (cmds :
   have hUnsat := correct___kairos_is_refutation _ _
     (translatableAssumptionList_of_check _ hF) (cmdListTranslationOk_of_check _ hC)
     (accepts_of_verdict hK)
-  unfold eo_satisfiability at hUnsat ⊢
-  cases hUnsat with
-  | intro_false hAll =>
-    refine smt_satisfiability.intro_false _ fun M hM => ?_
-    obtain ⟨c, hc, hf⟩ := false_conjunct M _ (hAll M hM)
-    refine conj_false M _ (fun a ha => ?_) c (kairos_in_reference_mem _ _ hR c hc) hf
-    have ha' := (mem_logos_assumption_arglist a _).mp ha
-    exact RuleProofs.eo_eval_is_boolean_of_has_bool_type M hM a
-      (by unfold RuleProofs.eo_has_bool_type; simpa using List.all_eq_true.mp hA a ha')
+  exact unsat_of_subset assertions assums hA (kairos_in_reference_sound _ _ hR) hUnsat
+
+/-- The executable's checks on an input built directly in the store. For
+`--reference` the conclusion concerns the assertions, otherwise the assumptions.
+The parser need not be trusted to establish the store invariant. -/
+theorem correct___kairos_input (p : Input) (hR : p.inReference = true)
+    (hK : p.verdict = some true) (hT : p.translation = true) :
+    eo_satisfiability (logos_assumption_term
+      (if p.assertions.isSome then p.toLogos.assertions else p.toLogos.assums)) false := by
+  unfold Input.translation at hT
+  rw [Translate.kairos_check_reference_translation_eq, Bool.and_eq_true, Bool.and_eq_true] at hT
+  obtain ⟨⟨hA, hF⟩, hC⟩ := hT
+  have hUnsat := correct___eo_is_refutation _ _
+    (translatableAssumptionList_of_check _ hF) (cmdListTranslationOk_of_check _ hC)
+    (eo_is_refutation.intro _ _ (p.agrees true hK))
+  split
+  · rename_i hr
+    exact unsat_of_subset _ _ hA (p.reference_mem hR hr) hUnsat
+  · exact hUnsat
 
 end Kairos.Soundness
