@@ -93,7 +93,6 @@ distinct node.
 
 - The translation check (`Kairos/Translate/`) still runs on the parser's
   Logos terms; it should run on the store.
-- A benchmark of the current checker. It needs a parser first.
 - Compaction runs between commands only, so a single step's garbage stays
   until the step ends: on the Sturm-MBO proofs one `arith_poly_norm` step
   builds up to ~40M nodes, and as many cache entries.

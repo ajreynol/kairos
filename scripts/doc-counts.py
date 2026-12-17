@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Keep the counts the documents quote in step with the generated manifest.
+"""Keep the maintainer guide's program counts in sync with the generated code.
 
-    scripts/doc-counts.py           # rewrite the counts in README.md and docs/
+    scripts/doc-counts.py           # rewrite the counts in docs/internal.md
     scripts/doc-counts.py --check   # write nothing; exit 1 if any count is stale
 
 The counts come from what install/install-cpc.sh generates:
 
-- Kairos/Gen/Manifest.lean: the number of rules (CHECKER_RULE) and of
-  programs (generated, total);
+- Kairos/Gen/Manifest.lean: generated and total programs.
 - the summary at the top of Kairos/Gen/Programs.lean: lifted and native.
 
 Each sentence that quotes them is matched by a pattern below. A pattern that
@@ -32,8 +31,8 @@ def counts():
                      read("Kairos/Gen/Programs.lean"))
     if not summ:
         sys.exit("error: no summary line in Kairos/Gen/Programs.lean")
-    c = dict(rules=pairs["CHECKER_RULE"], generated=pairs["generated"],
-             total=pairs["total"], lifted=int(summ.group(3)), native=int(summ.group(4)))
+    c = dict(generated=pairs["generated"], total=pairs["total"],
+             lifted=int(summ.group(3)), native=int(summ.group(4)))
     if (c["generated"], c["total"]) != (int(summ.group(1)), int(summ.group(2))):
         sys.exit("error: Manifest.lean and Programs.lean disagree on the program counts")
     return c
@@ -42,12 +41,10 @@ def counts():
 # (file, pattern, replacement); each pattern's groups are the counts it quotes.
 def edits(c):
     return [
-        ("README.md", r"all (\d+) CPC rules", f"all {c['rules']} CPC rules"),
         ("docs/internal.md", r"generates (\d+) of (\d+) term programs",
          f"generates {c['generated']} of {c['total']} term programs"),
         ("docs/internal.md", r"(\d+) lifted and (\d+) native programs",
          f"{c['lifted']} lifted and {c['native']} native programs"),
-        ("docs/vision.md", r"for all (\d+) rules", f"for all {c['rules']} rules"),
     ]
 
 

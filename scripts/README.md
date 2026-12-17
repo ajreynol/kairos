@@ -113,7 +113,7 @@ definitions in `Cpc/Logos.lean`, and `install/split-gen.py` reads the generated
 proofs. One of them changed form, and the script must follow.
 
 **`scripts/doc-counts.py`: a pattern no longer matches.** A sentence in
-`README.md` or `docs/` that quotes a count was reworded. Update its pattern in
+`docs/internal.md` that quotes a program count was reworded. Update its pattern in
 `scripts/doc-counts.py`, then run the script.
 
 **`the Ethos files eoc/ is forked from are not as recorded`.** The diff above

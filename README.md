@@ -1,8 +1,9 @@
 # Kairos
 
 Kairos is a fast checker for cvc5 proofs in the Cooperating Proof Calculus
-(CPC). Written in Lean and generated from CPC, it supports all 634 CPC rules
-in the pinned version of [Logos](https://github.com/cvc5/logos).
+(CPC), formally verified against the semantics of SMT as defined by
+[Logos](https://github.com/cvc5/logos). Written in Lean and generated from CPC,
+it supports every CPC rule in the pinned version of Logos.
 
 ## Correctness and trust
 
@@ -84,7 +85,7 @@ Lean projects can use Kairos to turn a CPC proof into a theorem, as the
 
 ## Documentation
 
-- [Project goals and comparison with Pathos](docs/vision.md)
+- [Project goals and roadmap](docs/vision.md)
 - [Checker and proof design](docs/design.md)
 - [Maintainer guide](docs/internal.md) for CLI details, builds, and regeneration
 
