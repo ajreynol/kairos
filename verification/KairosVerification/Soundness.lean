@@ -169,8 +169,8 @@ theorem correct___kairos_input (p : Input) (hR : p.inReference = true)
     (hK : p.verdict = some true) (hT : p.translation = true) :
     eo_satisfiability (logos_assumption_term
       (if p.assertions.isSome then p.toLogos.assertions else p.toLogos.assums)) false := by
-  unfold Input.translation at hT
-  rw [Translate.kairos_check_reference_translation_eq, Bool.and_eq_true, Bool.and_eq_true] at hT
+  rw [p.translation_eq, Translate.kairos_check_reference_translation_eq,
+    Bool.and_eq_true, Bool.and_eq_true] at hT
   obtain ⟨⟨hA, hF⟩, hC⟩ := hT
   have hUnsat := correct___eo_is_refutation _ _
     (translatableAssumptionList_of_check _ hF) (cmdListTranslationOk_of_check _ hC)

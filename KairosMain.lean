@@ -11,9 +11,8 @@ Logos's.
 * `Input.verdict` checks the refutation in that store. When it answers,
   Logos's checker gives the same answer on the decoded input. When it gives up,
   the verdict is `incomplete`, never `incorrect`.
-* The two translation side conditions of Logos's theorem are decided by
-  `Input.translation` after the refutation succeeds. Only this step reads
-  the input back as shared Logos terms.
+* After the refutation succeeds, `Input.translation` checks the SMT translation
+  conditions on IDs. Only the fallback needs shared Logos terms.
 
 So the verdicts and exit codes are Logos's: `correct` (0), `incorrect` (1),
 `incomplete` (2); a parse error exits 1. `--no-translation` adds a verdict of

@@ -31,13 +31,14 @@ in a Kairos store. Assumptions and command arguments hold term IDs.
 [`Input.verdict`](../Kairos/Checker/Input.lean) checks the refutation in
 that store, reusing the type information computed during parsing.
 
-After a successful refutation, `Input.translation` builds a shared array
-of Logos terms in store order and checks the SMT translation conditions.
+After a successful refutation, `Input.translation` first checks the SMT
+translation conditions on IDs. When a required entry is unknown, it
+decodes the shared input and runs the full translation check.
 `correct` exits with 0, `incorrect` with 1, and `incomplete` with 2.
 If elaboration or checking runs out of resources, Kairos reports
 `incomplete` and explains where it gave up on stderr.
 
-- `--time` includes interning in the parse time and decoding in the
+- `--time` includes interning in the parse time and any decoding in the
   translation time.
 - `--no-translation` skips the side conditions to time the checker alone. If
   the checker accepts the proof, it reports `correct (translation not checked)`
@@ -96,6 +97,16 @@ extends the theorem to the original SMT-LIB text for the initial fragment
 with one `check-sat`.
 
 ## The translation side conditions
+
+[`Input.directTranslation`](../Kairos/Checker/Input.lean) uses a
+[table indexed by term ID](../Kairos/Translate/Store.lean).
+[`derive_type`](../Kairos/Translate/Derive.lean) combines one case of
+Logos's translation and typing equations at build time. When the result
+depends only on argument types and supported indices, Lean checks the
+specialized function against those equations. Both `some true` and
+`some false` are final. Only `none` invokes the full procedure below.
+[`Input.translation_eq`](../verification/KairosVerification/Checker/Input.lean)
+proves that the combined check agrees with the full procedure.
 
 Logos's theorem requires an SMT-LIB translation for the assumptions and rule
 arguments (`TranslatableAssumptionList` and `CmdListTranslationOk`). Logos

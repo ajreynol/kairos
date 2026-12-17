@@ -69,7 +69,7 @@ jobs:
       - name: Build the executables
         run: lake build kairos Cpc/logos
 
-      - name: Compare parsed terms and commands with Logos
+      - name: Compare parsed inputs and translation results with Logos
         run: lake env lean --run test/Parser.lean
 
       - name: Kairos and Logos agree on Logos's regressions

@@ -1,5 +1,6 @@
 import Kairos.Checker.Input
 import KairosVerification.Checker.Reference
+import KairosVerification.Translate.Store
 
 /-!
 A parser can choose any sequence of calls to the builder. The resulting store
@@ -110,7 +111,18 @@ theorem agrees (p : Input) (b : Bool) (hv : p.verdict = some b) :
     · contradiction
   · contradiction
 
-/-- ID membership implies membership of the terms passed to translation. -/
+/-- Both the direct check and the fallback decide the same conditions. -/
+theorem translation_eq (p : Input) :
+    p.translation = Translate.kairos_check_reference_translation
+      p.toLogos.assertions p.toLogos.assums p.toLogos.cmds := by
+  unfold translation
+  split
+  · rename_i b hb
+    simp only [toLogos, terms_decode, readCmds_dec]
+    exact Translate.Direct.check_ok p.built.inv (p.assertions.getD []) p.assums p.cmds b hb
+  · rfl
+
+/-- ID membership implies membership of the decoded terms. -/
 theorem reference_mem (p : Input) (h : p.inReference = true) (hr : p.assertions.isSome)
     (t : Term) (ht : t ∈ p.toLogos.assums) : t ∈ p.toLogos.assertions := by
   obtain ⟨refs, he⟩ := Option.isSome_iff_exists.mp hr

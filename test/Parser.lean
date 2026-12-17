@@ -34,6 +34,13 @@ def checkProof (name proof : String) (reference : Option String := none) : IO Un
     unless p.assertions.isSome == reference.isSome && a.assertions == b.assertions &&
         a.assums == b.assums && a.cmds == b.cmds do
       throw <| IO.userError s!"{name}: different assertions, assumptions or commands"
+    let expected := Translate.kairos_check_reference_translation a.assertions a.assums a.cmds
+    unless p.translation == expected do
+      throw <| IO.userError s!"{name}: different translation result"
+    if ["test-simple.cpc", "test-ho-apply.cpc", "test-indexed-op.cpc",
+        "test-distinct-elim-simple.cpc", "one-query.cpc", "set-fun.cpc"].contains name then
+      unless p.directTranslation == some expected do
+        throw <| IO.userError s!"{name}: expected a direct translation answer"
     if reference.isSome then
       unless p.inReference == Checker.kairos_in_reference a.assertions a.assums do
         throw <| IO.userError s!"{name}: different reference membership"
@@ -50,7 +57,7 @@ def checkSharing : IO Unit := do
   proof := proof ++ "(assume p t50)(assume q (not t50))(step s false :rule contra :premises (p q))"
   let .ok (some p) := Kairos.Parser.parseProof proof
     | throw <| IO.userError "shared proof failed to parse"
-  unless p.store.size < 500 && p.verdict == some true && p.translation do
+  unless p.store.size < 500 && p.verdict == some true && p.directTranslation == some true do
     throw <| IO.userError "sharing lost in parsing, checking or translation"
   let invalid := p.store.size
   unless { p with assums := [invalid] }.verdict.isNone &&
@@ -76,4 +83,4 @@ def main : IO Unit := do
   checkProof "unknown identifier" "(assume a unknown)"
   checkProof "missing premise" "(step s :rule refl :premises (bad))"
   checkSharing
-  IO.println "Parser comparisons and sharing checks passed."
+  IO.println "Parser, translation and sharing checks passed."

@@ -33,7 +33,7 @@ by the generated code and is no longer in the tree.
 | Known lists | `Store.lists[l] = f + 1` records that `__eo_is_list f l` is true. `isListR` stops at a cell recorded so, and records every cell of a list it finds to be one; the invariant (`Inv.lists`) says each entry is right | `__eo_cons`, `__eo_list_concat` and `__eo_list_diff` check `__eo_is_list` on lists that mostly share their tails with lists already checked; walking each anew was quadratic (17% of a bit-vector proof) |
 | Not cached | Eunoia's list walkers (`__eo_list_*`, `__eo_get_elements_rec`) are not cached | Their hit rate is low and every miss costs a lookup and an insert |
 | Compaction | Between commands, once the store has more than twice its live size plus 4M ids, the checker keeps the input's ids (every command argument is one of them, so the commands are not renamed) and what the checker state refers to, interning it again above them and renaming the state; cache entries on input ids survive (`Kairos/Runtime/Compact.lean`, `k_compact`) | The store forgets nothing, and long proofs build hundreds of millions of intermediate nodes that are never used again; Logos frees its by reference counting. What is copied is interned like any node, so it reads as it did (`compact_spec`); nothing is proven of the marking, since an id it misses is not renamed and the checker gives up |
-| Translation side conditions | After a successful refutation, `Input.toLogos` decodes each node once in ID order. The translation checks memoize `__eo_to_smt` and `__smtx_typeof` by address. [`derive_open`](../Kairos/Translate/Open.lean) copies one level of each Logos function so recursive calls use the memo table. A direct type query for `distinct` uses its elements. | Sharing survives decoding. `kairos_check_translation_eq` proves agreement with Logos. Typing `distinct` from its elements avoids building quadratically many disequalities. |
+| Translation side conditions | [Store.lean](../Kairos/Translate/Store.lean) computes SMT types in ID order with [specialized operators](../Kairos/Translate/Operators.lean). If a required result is unknown, `Input.toLogos` decodes each node once and the full check memoizes `__eo_to_smt` and `__smtx_typeof` by address. | The direct check can skip constructing terms. [`Input.translation_eq`](../verification/KairosVerification/Checker/Input.lean) proves both paths agree. Both can type `distinct` from its elements without building quadratically many disequalities. |
 | Lean modules | Every file of `Kairos/`, and `KairosMain.lean`, is a Lean `module` whose definitions are public and exposed. The two that need Lean itself, for `derive_open` and `derive_kids`, are imported with `meta import`, so they are used when Kairos is compiled and are no part of the `kairos` executable. `verification/` is not made of modules, and sees everything | Imported plainly, they linked all of Lean into the executable (138 MB, now 21 MB) and initialized it on every run: 30 ms before reading the proof, now 2 ms, more than it takes to check most small proofs |
 
 ## How a generated proof goes
@@ -92,7 +92,7 @@ distinct node.
 
 ## Open items
 
-- Run the translation checks directly on IDs to avoid decoding the store.
+- Extend the direct type table to cover the remaining translation checks.
 - Compaction runs between commands only, so a single step's garbage stays
   until the step ends: on the Sturm-MBO proofs one `arith_poly_norm` step
   builds up to ~40M nodes, and as many cache entries.
