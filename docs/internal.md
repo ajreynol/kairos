@@ -31,15 +31,14 @@ in a Kairos store. Assumptions and command arguments hold term IDs.
 [`Input.verdict`](../Kairos/Checker/Input.lean) checks the refutation in
 that store, reusing the type information computed during parsing.
 
-After a successful refutation, `Input.translation` first checks the SMT
-translation conditions on IDs. When a required entry is unknown, it
-decodes the shared input and runs the full translation check.
+After a successful refutation, `Input.translation` checks all the SMT
+translation conditions on the same IDs.
 `correct` exits with 0, `incorrect` with 1, and `incomplete` with 2.
 If elaboration or checking runs out of resources, Kairos reports
 `incomplete` and explains where it gave up on stderr.
 
-- `--time` includes interning in the parse time and any decoding in the
-  translation time.
+- `--time` includes interning in the parse time and building the SMT type
+  table in the translation time.
 - `--no-translation` skips the side conditions to time the checker alone. If
   the checker accepts the proof, it reports `correct (translation not checked)`
   and exits with code 4. The soundness theorems for `correct` require the side
@@ -84,7 +83,7 @@ as `proof.cpc`, then run `lake exe kairos --reference=problem.smt2 proof.cpc`.
   newlines, and non-ASCII characters with escapes such as `\u{9}`.
 - `Input.inReference` compares each proof assumption with the assertions by
   ID. Any assumption missing from the assertions yields `incorrect`.
-  `kairos_check_reference_translation` checks that every assertion translates
+  `Input.translation` checks that every assertion translates
   to a Boolean SMT term.
 
 `Input.reference_mem` proves that each accepted assumption is an assertion.
@@ -98,22 +97,37 @@ with one `check-sat`.
 
 ## The translation side conditions
 
-[`Input.directTranslation`](../Kairos/Checker/Input.lean) uses a
-[table indexed by term ID](../Kairos/Translate/Store.lean).
-[`derive_type`](../Kairos/Translate/Derive.lean) combines one case of
-Logos's translation and typing equations at build time. When the result
-depends only on argument types and supported indices, Lean checks the
-specialized function against those equations. Both `some true` and
-`some false` are final. Only `none` invokes the full procedure below.
-[`Input.translation_eq`](../verification/KairosVerification/Checker/Input.lean)
-proves that the combined check agrees with the full procedure.
+Logos's theorem requires `TranslatableAssumptionList` and
+`CmdListTranslationOk`. The executable decides these conditions and the
+Boolean type requirement for reference assertions in
+[`Input.translation`](../Kairos/Checker/Input.lean).
 
-Logos's theorem requires an SMT-LIB translation for the assumptions and rule
-arguments (`TranslatableAssumptionList` and `CmdListTranslationOk`). Logos
-checks them by computing `__smtx_typeof (__eo_to_smt t)`, which walks `t` as a
-tree. Real proofs share terms, and expanding them into trees can produce
-10^40 nodes or more. Kairos decides the same propositions with each shared
-object translated and typed once.
+[Store.lean](../Kairos/Translate/Store.lean) visits each node once in ID
+order. Its entry records the type of the translated value, the translation
+as a sort, and information a parent can inspect. For example, a selector
+application needs the datatype declaration and field index. A quantifier
+needs the ordered list of bound variable sorts. Partial applications keep
+the operator and the argument information needed to recognize a builtin
+when fully applied. An invalid translation has SMT type `None`.
+
+At build time [`derive_type`](../Kairos/Translate/Derive.lean) specializes
+Logos's translation and typing equations, including intermediate SMT
+operations. [`derive_rules`](../Kairos/Translate/Rules.lean) reads the
+argument checks from the pinned rule table. The arity bound applies only
+to discovering fixed lists of argument kinds. Ordinary rules can have
+arbitrarily many arguments. [`rule_eq`](../verification/KairosVerification/Translate/Rules.lean)
+checks the result for every rule and argument list, including wrong arities.
+
+[`Input.translation_eq`](../verification/KairosVerification/Checker/Input.lean)
+proves that the result is exactly the check on the decoded input.
+The executable uses Logos's SMT types and typing helpers without building
+`Eo.Term` or `SmtTerm` values.
+
+### Lean clients with Logos terms
+
+Clients that already have Logos terms can still use the memoized checks.
+They preserve sharing when the tree denoted by a proof is too large to
+traverse directly.
 
 ```lean
 theorem kairos_check_translation_eq (assums : List Term) (cmds : CCmdList) :
@@ -201,7 +215,7 @@ starting with `pinned` in the release notes. Add a line such as
 | `eoc/FORK_BASE` | The upstream Ethos files the stage is forked from and the commit they were forked at |
 | `Kairos/Runtime/`, `Kairos/Checker/` | Hand-written code for the store, matching and program primitives, and the checker's datatypes and functions |
 | `Kairos/Parser.lean`, `Kairos/Reference.lean` | Logos parser builder for Kairos IDs and SMT-LIB reference translation |
-| `Kairos/Translate/` | The translation checks using one-level copies of Logos's `__eo_to_smt` and `__smtx_typeof`, with results memoized by address |
+| `Kairos/Translate/` | SMT translation checks on store IDs and a memoized API for clients with Logos terms |
 | `Kairos/Gen/` | Generated code committed to the repository |
 | `verification/KairosVerification/` | Proofs with the same layout. `install/split-gen.py` splits the two large generated proof files into `Gen/Programs/` and `Gen/Dispatch/` so they build in parallel. `Soundness.lean` composes Kairos's proofs with Logos's soundness theorem. |
 | `install/` | Regeneration with `get-eo-compiler.sh` and `install-cpc.sh`, laid out like Logos |

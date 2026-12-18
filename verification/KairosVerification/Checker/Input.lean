@@ -111,16 +111,12 @@ theorem agrees (p : Input) (b : Bool) (hv : p.verdict = some b) :
     · contradiction
   · contradiction
 
-/-- Both the direct check and the fallback decide the same conditions. -/
+/-- The store check decides exactly the translation conditions on the decoded input. -/
 theorem translation_eq (p : Input) :
     p.translation = Translate.kairos_check_reference_translation
       p.toLogos.assertions p.toLogos.assums p.toLogos.cmds := by
-  unfold translation
-  split
-  · rename_i b hb
-    simp only [toLogos, terms_decode, readCmds_dec]
-    exact Translate.Direct.check_ok p.built.inv (p.assertions.getD []) p.assums p.cmds b hb
-  · rfl
+  simp only [toLogos, terms_decode, readCmds_dec]
+  exact Translate.Direct.check_eq p.store (p.assertions.getD []) p.assums p.cmds
 
 /-- ID membership implies membership of the decoded terms. -/
 theorem reference_mem (p : Input) (h : p.inReference = true) (hr : p.assertions.isSome)

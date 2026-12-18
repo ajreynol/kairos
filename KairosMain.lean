@@ -12,7 +12,7 @@ Logos's.
   Logos's checker gives the same answer on the decoded input. When it gives up,
   the verdict is `incomplete`, never `incorrect`.
 * After the refutation succeeds, `Input.translation` checks the SMT translation
-  conditions on IDs. Only the fallback needs shared Logos terms.
+  conditions on the same IDs, without constructing Logos or SMT terms.
 
 So the verdicts and exit codes are Logos's: `correct` (0), `incorrect` (1),
 `incomplete` (2); a parse error exits 1. `--no-translation` adds a verdict of

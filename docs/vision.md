@@ -26,8 +26,9 @@ applies to the assertions read from the supplied SMT-LIB problem.
 
 Logos's parser calls a Kairos builder that interns terms directly in the
 checker's store. Parsing and checking share term IDs and cached results.
-Kairos checks SMT translation on IDs when it can compute the required
-types directly. Otherwise it builds shared Logos terms for the full check.
+Kairos checks all SMT translation conditions in the same store. Each ID
+gets a summary of its translation, so the executable never needs to
+reconstruct Logos terms or build SMT expressions.
 
 See the [implementation design](design.md) and [benchmarks](bench/).
 
@@ -46,8 +47,6 @@ rules.
   assertions to the original SMT-LIB text using
   [Noesis](https://github.com/ajreynol/noesis/blob/ec96b96/docs/spec.md#what-comes-next),
   starting with quantifier-free Boolean and integer problems with one `check-sat`.
-- **Finish SMT translation on IDs.** Cover the remaining cases, including
-  datatypes and quantifiers, so every check can skip rebuilding Logos terms.
 - **Prove parser agreement.** Show that decoding the Kairos builder's output
   gives the same terms and commands as Logos's default builder.
 - **Prove completeness.** Show that with enough fuel the refutation checker

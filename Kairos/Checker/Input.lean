@@ -2,8 +2,7 @@ module
 
 public import Kairos.Checker.Api
 public import Kairos.Reference
-public import Kairos.Translate.Check
-public import Kairos.Translate.Store
+public import Kairos.Translate.Rules
 
 @[expose] public section
 
@@ -78,8 +77,7 @@ def verdict (p : Input) : Option Bool :=
     | .error .. => none
   else none
 
-/-! Shared readback for the specification, Lean clients and the fallback
-for checks that cannot be decided from the store's type table. -/
+/-! Shared readback for the specification and Lean clients. -/
 
 def terms (nodes : Array Node) : Array Term :=
   nodes.foldl (fun a n => a.push (n.toTerm fun i => a[i]?.getD .Stuck))
@@ -111,16 +109,12 @@ def toLogos (p : Input) : Reference.Parsed :=
   let d := fun i => ts[i]?.getD .Stuck
   ⟨(p.assertions.getD []).map d, p.assums.map d, readCmds d p.cmds⟩
 
-/-- A definite answer checks both translation conditions on IDs alone. -/
-def directTranslation (p : Input) : Option Bool :=
+/-- Check every translation condition in the parser's store. -/
+def translation (p : Input) : Bool :=
   Translate.Direct.check p.store (p.assertions.getD []) p.assums p.cmds
 
-def translation (p : Input) : Bool :=
-  match p.directTranslation with
-  | some b => b
-  | none =>
-    let q := p.toLogos
-    Translate.kairos_check_reference_translation q.assertions q.assums q.cmds
+/-- Compatibility with callers that previously distinguished a fallback. -/
+def directTranslation (p : Input) : Option Bool := some p.translation
 
 end Input
 end Kairos
