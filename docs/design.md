@@ -7,6 +7,25 @@ proofs that `kairos-eoc` generates (`Kairos/Gen/`,
 hand-written prototype at milestone 2a. That prototype has since been replaced
 by the generated code and is no longer in the tree.
 
+## Runtime term representation
+
+**By design, the `kairos` executable uses Kairos term IDs throughout parsing,
+refutation checking and SMT translation checking.** It never builds Logos
+terms (`Eo.Term`) or SMT expressions (`Smtm.SmtTerm`), even as a fallback.
+This preserves sharing across all three stages. A term with two references
+to the same child at each level can have a linear number of nodes in the
+store but exponentially many occurrences in its tree.
+
+The executable still uses Logos's parser with a Kairos builder, the CPC
+signature and SMT types. The agreement proofs use decoded Logos terms to
+state what the IDs mean. Lean clients can also use the term-based API.
+
+When a new CPC rule or operator needs more information, extend the
+[store summaries](../Kairos/Translate/Store.lean) or the
+[rule checks](../Kairos/Translate/Rules.lean) and prove that
+[`Input.translation_eq`](../verification/KairosVerification/Checker/Input.lean)
+still holds. Keep decoding out of the executable.
+
 ## Design decisions
 
 | Decision | Choice | Why |

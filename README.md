@@ -30,9 +30,10 @@ theorem kairos_agrees_with_logos (F : CArgList) (C : CCmdList) (b : Bool) :
     kairos_checker_verdict F C = some b → __eo_checker_is_refutation F C = b
 ```
 
-The executable uses Logos's parser to build Kairos term IDs directly.
-It checks the refutation and the SMT translation conditions on those IDs
-without constructing Logos or SMT terms. [`Input.agrees` and
+By [design](docs/design.md#runtime-term-representation), the executable uses
+Logos's parser to build Kairos term IDs directly and checks both the refutation
+and the SMT translation conditions on those IDs. It never constructs Logos
+or SMT terms. [`Input.agrees` and
 `Input.translation_eq`](verification/KairosVerification/Checker/Input.lean)
 prove agreement with Logos on the decoded input.
 
